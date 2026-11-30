@@ -111,12 +111,58 @@ def load_topics():
     try:
         with open(TOPICS_PATH, encoding='utf-8') as f:
             t = json.load(f)
-        return {fmt: t.get(fmt, {'real': [], 'fake': []}) for fmt in ROUNDS}
+        out = {fmt: t.get(fmt, {'real': [], 'fake': []}) for fmt in ROUNDS}
+        for fmt in out.values():
+            for kind in ('real', 'fake'):
+                for tp in fmt.get(kind, []):
+                    tp.setdefault('keep', ''); tp.setdefault('catch', ''); tp.setdefault('tip', '')
+                    # brief: 옛 화면·옛 배정과 맞추려고 한 줄로도 둔다 (요령은 넣지 않음)
+                    tp.setdefault('brief', ('그대로 쓸 것: ' + tp['keep']) if tp['keep'] else ('들통나는 곳: ' + tp['catch']) if tp['catch'] else '')
+        return out
     except (OSError, json.JSONDecodeError):
         return {fmt: {'real': [], 'fake': []} for fmt in ROUNDS}
 
 
 TOPICS = load_topics()
+
+
+def topic_fields(topic):
+    """배정에 실어 보내는 주제 칸. keep=그대로 쓸 것, catch=들통나는 곳, tip=쓰는 요령(해설에는 안 나옴)."""
+    return {'topicId': topic.get('id', ''), 'title': topic.get('title', ''), 'doc': topic.get('doc', ''), 'brief': topic.get('brief', ''),
+            'keep': topic.get('keep', ''), 'catch': topic.get('catch', ''), 'tip': topic.get('tip', '')}
+
+
+# 도로랜드 사진첩: seed_images 사진을 장소별로 묶어 아이들이 골라 쓰게 한다 (2026-11-30). 파일 이름(확장자 뺀 것) → 장소
+ALBUM_PLACES = {
+    '롤러코스터': ['n-coaster-stop-main', 's-coaster-stuck-b', 's-coaster-stuck-main', 's-wait-main', 't-coaster-b', 't-coaster-main'],
+    '관람차': ['n-million-main', 's-choco-main', 's-night-wheel-b', 's-wheel-rescue-b', 's-wheel-rescue-main', 't-fireworks-main', 't-kidsfree-main', 't-popup-b'],
+    '사파리': ['n-lion-escape-main', 'n-lion-report-main', 's-meerkat-b', 's-police-b'],
+    '입구·거리': ['n-closing-main', 'n-free-entry-main', 's-pass-b', 's-pass-main', 's-meerkat-main', 't-popup-main', 's-wait-b'],
+    '바다·항구': ['n-coaster-crash-main', 's-night-wheel-main', 's-police-main', 't-ferry-late-main', 't-fog-main', 't-official-main'],
+    '먹거리·물건': ['n-turtle-main', 's-choco-b', 't-event-main'],
+}
+ALBUM = []       # [{'img': 업로드 폴더 파일 이름, 'place': 장소, 'wide': 가로 사진인지}]
+ALBUM_IDS = set()
+
+
+def load_album():
+    """seed_images 사진을 내용 해시 이름으로 업로드 폴더에 복사해 둔다(이름이 늘 같아 다시 시작해도 겹쳐 쌓이지 않음)."""
+    import hashlib
+    ALBUM.clear(); ALBUM_IDS.clear()
+    for place, stems in ALBUM_PLACES.items():
+        for stem in stems:
+            fp = os.path.join(SEED_IMG_DIR, stem + '.jpg')
+            if not os.path.exists(fp):
+                continue
+            with open(fp, 'rb') as f:
+                raw = f.read()
+            name = hashlib.md5(raw).hexdigest() + '.jpg'
+            dst = os.path.join(UPLOAD_DIR, name)
+            if not os.path.exists(dst):
+                with open(dst, 'wb') as f:
+                    f.write(raw)
+            ALBUM.append({'img': name, 'place': place, 'wide': stem.startswith('n-')})
+            ALBUM_IDS.add(name)
 
 
 def make_assignment(fmt, n):
@@ -133,7 +179,7 @@ def make_assignment(fmt, n):
         pool = pools[truth]
         topic = pool[used[truth] % len(pool)] if pool else {'id': '', 'title': '', 'doc': '', 'brief': ''}
         used[truth] += 1
-        out[str(team)] = {'truth': truth, 'topicId': topic.get('id', ''), 'title': topic.get('title', ''), 'doc': topic.get('doc', ''), 'brief': topic.get('brief', '')}
+        out[str(team)] = dict(topic_fields(topic), truth=truth)
     return out
 
 
@@ -220,7 +266,7 @@ def remove_posts(posts):
         still.update(p.get('extraImages') or [])
     for p in posts:
         for img in (p.get('imageId'), p.get('thumbImageId'), *(p.get('extraImages') or [])):
-            if img and img not in still and re.fullmatch(r'[a-f0-9]{32}\.(jpg|png|webp)', img):
+            if img and img not in still and img not in ALBUM_IDS and re.fullmatch(r'[a-f0-9]{32}\.(jpg|png|webp)', img):
                 try:
                     os.remove(os.path.join(UPLOAD_DIR, img))
                 except OSError:
@@ -368,7 +414,7 @@ def public_post(p, team, admin=False):
         out.update(seed=bool(p.get('seed')), team=p['team'], secret=p.get('secret'), answer=p.get('answer'),
                    aiGenerated=p.get('aiGenerated'), aiPrompt=p.get('aiPrompt'), counts=verdict_counts(p['id']))
     if admin:
-        out.update(createdAt=p.get('createdAt'), seedKey=p.get('seedKey'), note=p.get('note') or '')
+        out.update(createdAt=p.get('createdAt'), updatedAt=p.get('updatedAt'), seedKey=p.get('seedKey'), note=p.get('note') or '', reviewed=bool(p.get('reviewed')))
     return out
 
 
@@ -401,6 +447,8 @@ def state_for(team, admin=False):
     asg = (DB.get('assign') or {}).get(DB.get('round')) or {}
     if team and DB['phase'] in ('make', 'judge', 'reveal'):
         res['assignment'] = asg.get(str(team))
+    if team and DB['phase'] == 'make':
+        res['album'] = ALBUM
     q = quiz()
     if q and DB['phase'] in ('judge', 'reveal'):
         cur = quiz_current()
@@ -743,7 +791,7 @@ class Handler(BaseHTTPRequestHandler):
                 ai_meta = {k: old.get(k) for k in ('aiGenerated', 'aiPrompt')}
                 if post['imageId'] != old.get('imageId'):
                     ai_meta = self.image_meta(post['imageId'])
-                old.update(post, **ai_meta, updatedAt=now_ms(), status='approved' if old.get('status') == 'returned' else old.get('status', 'approved'), note='')   # 돌려보낸 글을 고쳐 올리면 다시 올라감
+                old.update(post, **ai_meta, updatedAt=now_ms(), status='approved' if old.get('status') == 'returned' else old.get('status', 'approved'), note='', reviewed=False)   # 돌려보낸 글을 고쳐 올리면 다시 올라감 (검토도 다시)
                 saved = old
             else:
                 active = [p for p in DB['posts'] if p['team'] == team and p['format'] == fmt]
@@ -891,22 +939,27 @@ class Handler(BaseHTTPRequestHandler):
             if not pool:
                 raise ValueError('바꿀 주제가 없습니다.')
             t = random.choice(pool)
-            cur.update(topicId=t['id'], title=t['title'], doc=t['doc'], brief=t['brief'])
+            cur.update(topic_fields(t))
             save_and_broadcast()
             self.send_json({'assignment': cur})
 
     def admin_moderate(self, b):
         action = b.get('action')
-        if action not in ('hide', 'show', 'return'):
+        if action not in ('hide', 'show', 'return', 'pass', 'unpass'):
             raise ValueError('없는 동작입니다.')
         with lock:
             p = find_post(b.get('postId'))
             if not p:
                 raise ValueError('없는 게시글입니다.')
-            if p.get('seed') and action == 'return':
-                raise ValueError('예시는 돌려보낼 수 없습니다.')
-            p['status'] = {'hide': 'hidden', 'show': 'approved', 'return': 'returned'}[action]
-            p['note'] = clean_text(b.get('note'), 120)
+            if p.get('seed') and action in ('return', 'pass', 'unpass'):
+                raise ValueError('예시에는 쓸 수 없는 동작입니다.')
+            if action in ('pass', 'unpass'):   # 관리자 검토 표시 (진행판의 「검토 끝」). 글 상태는 그대로
+                p['reviewed'] = action == 'pass'
+            else:
+                p['status'] = {'hide': 'hidden', 'show': 'approved', 'return': 'returned'}[action]
+                p['note'] = clean_text(b.get('note'), 120)
+                if action == 'return':
+                    p['reviewed'] = False
             save_and_broadcast()
             self.send_json({'ok': True})
 
@@ -981,7 +1034,8 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     global DB
     DB = read_db()
-    srv = ThreadingHTTPServer((HOST, PORT), Handler)
+    load_album()
+    srv =ThreadingHTTPServer((HOST, PORT), Handler)
     srv.daemon_threads = True
     print(f'도로그램 서버: http://{HOST}:{PORT}/chapter05/feed.html  (운영자: /chapter05/feed-admin.html)')
     print(f'AI 이미지: {"켜짐 (" + IMAGE_MODEL + ")" if GEMINI_KEY else "꺼짐 (GEMINI_API_KEY 없음)"}')

@@ -334,7 +334,7 @@
     .nw-by .outlet { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #111; } .nw-by .outlet .hd { font-weight: 500; color: #666; }
     .nw-by .sep { flex-basis: 100%; height: 0; }
     .post-media.light { background: #e9ecef; }
-    @media (prefers-color-scheme: dark) { .nw-by { background: #1e1e1e; } .nw-by .outlet { color: #f5f5f5; } .post-media.light { background: #1a1a1a; } }
+    @media (prefers-color-scheme: dark) { .nw-by { background: #1e1e1e; } .nw-by .outlet { color: #f5f5f5; } .nw-by .rp { color: #f5f5f5; } .nw-by { color: #c8c8c8; } .post-media.light { background: #1a1a1a; } }
     .nc-thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--surface-2); }
     .nc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; } .nc:hover .nc-thumb img { transform: scale(1.03); }
     .nc-thumb .ph { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; } .nc-thumb .ph .icon { width: 34px; height: 34px; opacity: .85; }
@@ -698,8 +698,9 @@
 
     /* ---------- 점수 ---------- */
     .scores { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
-    .scores th, .scores td { padding: 12px 14px; text-align: center; } .scores thead th { background: var(--surface-2); } .scores tbody tr + tr td { border-top: 1px solid var(--line); }
-    .scores td.big { font-size: 22px; font-weight: 900; font-family: var(--mono); }
+    .scores th, .scores td { padding: 12px 14px; text-align: left; } .scores thead th { background: var(--surface-2); font-size: 13px; color: var(--muted); } .scores tbody tr + tr td { border-top: 1px solid var(--line); }
+    .scores th.num, .scores td.num { text-align: right; font-variant-numeric: tabular-nums; } .scores th:first-child, .scores td:first-child { width: 64px; }
+    .scores td.big { font-size: 22px; font-weight: 900; }
 
     /* ---------- 관리자 ---------- */
     .ad-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
@@ -768,7 +769,7 @@
     .board-hero { background: linear-gradient(135deg, #962fbf, #d62976 55%, #fa7e1e); color: #fff; border-radius: 14px; padding: 18px 20px; display: grid; gap: 6px; } .board-hero h2 { margin: 0; font-size: 20px; } .board-hero p { margin: 0; font-size: 14px; opacity: .92; }
     .board-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 760px) { .board-grid { grid-template-columns: 1fr; } }
     .board-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; } .board-card h3 { margin: 0 0 8px; font-size: 15px; }
-    .board table { width: 100%; border-collapse: collapse; font-size: 14px; } .board th, .board td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; } .board th { font-size: 12px; color: var(--muted); } .board td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; } .board tr.me td { background: var(--surface-2); }
+    .board table { width: 100%; border-collapse: collapse; font-size: 14px; } .board th, .board td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; } .board th { font-size: 12px; color: var(--muted); } .board th.num { text-align: right; } .board th:first-child, .board td:first-child { width: 40px; } .board td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; } .board tr.me td { background: var(--surface-2); }
     .board .rank { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2); font-weight: 900; font-size: 12px; } .board tr:nth-child(1) .rank { background: #ffd700; color: #5a4500; }
     .opbar .qz-ctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     /* 튜토리얼 (단계에 처음 들어올 때, 노트북마다 한 번) */
@@ -852,12 +853,15 @@
     .modal-box { background: var(--surface); border-radius: 20px; padding: 24px; width: min(460px, 100%); } .modal-box h2 { margin: 0 0 4px; }
     .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 12px; }
     .team-grid button { aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 2px #d62976; background: var(--surface-2); font-weight: 800; font-size: 20px; }
-    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #262626; color: #fff; padding: 10px 18px; border-radius: 8px; font-weight: 700; z-index: 80; max-width: calc(100% - 32px); }
+    /* 알림은 화면 위쪽에 (2026-11-30: 아래에 뜨면 「다음」·「올리기」 버튼을 가렸음) */
+    .toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: #262626; color: #fff; padding: 10px 18px; border-radius: 8px; font-weight: 700; z-index: 80; max-width: calc(100% - 32px); pointer-events: none; box-shadow: rgba(0,0,0,.18) 0 6px 18px; }
+    @media (min-width: 1024px) { .toast { left: calc(50% + 116px); } }
     .skeleton { height: 220px; border-radius: 12px; background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); background-size: 200% 100%; animation: sk 1.4s infinite; }
     @keyframes sk { to { background-position: -200% 0; } }
     @media (prefers-reduced-motion: reduce) { .skeleton, .sc-img.kb, .sc-disc { animation: none !important; } .btn, .sf, .nc-thumb img, .sc-cm { transition: none; } }
     body.screen main { font-size: 17px; }
   </style>
+  <link rel="stylesheet" href="feed-plus.css">
 </head>
 <body>
   <aside class="sidebar" aria-label="메뉴">
@@ -870,7 +874,8 @@
       <button class="sb-btn" role="tab" data-tab="help" aria-selected="false"><i data-lucide="circle-help" class="icon"></i>도움말</button>
     </nav>
     <button class="sb-team" id="sbTeam" type="button"><span class="team-av" id="sbTeamAv">?</span><span id="sbTeamTxt">조 선택</span></button>
-    <button class="sb-small" role="tab" data-tab="admin" aria-selected="false"><i data-lucide="settings" class="icon"></i>관리자</button>
+    <button class="sb-small" role="tab" data-tab="admin" aria-selected="false"><i data-lucide="gauge" class="icon"></i><span id="sbAdminTxt">관리자</span></button>
+    <button class="sb-small" role="tab" data-tab="adset" aria-selected="false" id="sbAdset" hidden><i data-lucide="settings" class="icon"></i>설정</button>
   </aside>
 
   <header class="top">
@@ -882,7 +887,8 @@
         <button class="nav-btn" role="tab" data-tab="make" aria-selected="false" aria-label="만들기"><i data-lucide="square-plus" class="icon"></i></button>
         <button class="nav-btn" role="tab" data-tab="score" aria-selected="false" aria-label="점수" hidden><i data-lucide="trophy" class="icon"></i></button>
         <button class="nav-btn" role="tab" data-tab="help" aria-selected="false" aria-label="도움말"><i data-lucide="circle-help" class="icon"></i></button>
-        <button class="nav-btn" role="tab" data-tab="admin" aria-selected="false" aria-label="관리자"><i data-lucide="settings" class="icon"></i></button>
+        <button class="nav-btn" role="tab" data-tab="admin" aria-selected="false" aria-label="관리자 진행판"><i data-lucide="gauge" class="icon"></i></button>
+        <button class="nav-btn" role="tab" data-tab="adset" aria-selected="false" aria-label="관리자 설정" id="navAdset" hidden><i data-lucide="settings" class="icon"></i></button>
       </nav>
       <button class="team-chip" id="teamChip" type="button" aria-label="조 바꾸기"><span id="teamChipTxt">?</span></button>
     </div>
@@ -942,7 +948,7 @@
               <div class="igc-row" id="subheadField"><label class="sr" for="fSubhead">부제</label><i data-lucide="text" class="icon"></i><input id="fSubhead" maxlength="120" placeholder="부제 (제목 아래 한 줄 요약)"></div>
               <label class="sr" for="fBody" id="fBodyLabel">문구</label>
               <textarea id="fBody" class="igc-caption" maxlength="1200" placeholder="문구를 입력하세요..."></textarea>
-              <div class="igc-cap-tools"><span class="igc-count" id="bodyCount">0/1,200</span></div>
+              <div class="igc-cap-tools"><button type="button" class="opt" data-plus="frame-open"><i data-lucide="layout-list" class="icon"></i>빈칸 틀로 쓰기</button><span class="igc-count" id="bodyCount">0/1,200</span></div>
               <div id="newsExtra" class="mk-stack">
                 <div class="igc-row"><label class="sr" for="fQuoteText">인용문</label><i data-lucide="quote" class="icon"></i><input id="fQuoteText" maxlength="200" placeholder="인용문 (누군가가 한 말 한 문장)"></div>
                 <div class="igc-row"><label class="sr" for="fQuoteWho">말한 사람</label><i data-lucide="user-round" class="icon"></i><input id="fQuoteWho" maxlength="40" placeholder="말한 사람 (예: 운영실 관계자, 방문객 김모 씨(34))"></div>
@@ -959,8 +965,8 @@
               <div class="igc-row"><label class="sr" for="fPosted">게시 시점</label><i data-lucide="clock-3" class="icon"></i><input id="fPosted" maxlength="20" placeholder="게시 시점 (예: 1시간 전, 어제 오후 5:52)"></div>
               <div class="mk-h" style="margin-top:6px"><i data-lucide="image" class="icon"></i>사진</div>
               <div class="mk-drop" id="dropZone">
-                <div id="dropCta" class="mk-dropcta"><label class="btn btn-ghost" for="fFile"><i data-lucide="upload" class="icon"></i>사진 고르기</label><span class="small muted">끌어다 놓아도 됩니다. 사진 없이 글만 올려도 됩니다.</span></div>
-                <div class="thumb-row" id="thumb" hidden><img id="thumbImg" alt="넣은 사진"><span class="small muted" style="flex:1">대표 사진</span><button type="button" class="btn btn-ghost" id="btnRmImg">빼기</button></div>
+                <div id="dropCta" class="mk-dropcta"><button type="button" class="btn btn-primary" data-plus="album-open"><i data-lucide="images" class="icon"></i>사진첩에서 고르기</button><label class="btn btn-ghost" for="fFile"><i data-lucide="upload" class="icon"></i>내 사진 올리기</label></div>
+                <div class="thumb-row" id="thumb" hidden><img id="thumbImg" alt="넣은 사진"><span class="small muted" style="flex:1">대표 사진</span><button type="button" class="btn btn-ghost" data-plus="edit-open"><i data-lucide="wand-sparkles" class="icon"></i>손보기</button><button type="button" class="btn btn-ghost" data-plus="album-open">바꾸기</button><button type="button" class="btn btn-ghost" id="btnRmImg">빼기</button></div>
               </div>
               <input type="file" id="fFile" accept="image/*" hidden>
               <div class="extra-row" id="extraRow"><span class="small muted" id="extraHint">장면·슬라이드마다 다른 사진을 쓰려면</span><label class="opt" for="fExtraFile" style="cursor:pointer"><i data-lucide="images" class="icon"></i>사진 더 넣기</label><input type="file" id="fExtraFile" accept="image/*" hidden><span id="extraThumbs" style="display:contents"></span></div>
@@ -1040,20 +1046,19 @@
         <p class="err" id="adPwErr"></p>
         <button class="btn btn-primary" id="adLoginBtn" type="button">들어가기</button>
       </div>
-      <div id="adApp" hidden>
-        <div class="ad-card"><h2><i data-lucide="flag" class="icon"></i>진행 단계 <span class="small muted" style="font-weight:400">누르면 모든 노트북 화면이 바로 바뀝니다</span></h2><div class="ad-phases" id="adPhases"></div></div>
+      <div id="adApp" hidden><div class="ab" id="adBoard"></div></div>
+    </section>
+
+    <!-- 관리자 설정 -->
+    <section id="tab-adset" hidden>
+      <div class="ad-set">
         <div class="ad-card"><h2><i data-lucide="users" class="icon"></i>오늘 참여하는 조</h2><div class="ad-teams" id="adTeams"></div></div>
-        <div class="ad-card"><h2><i data-lucide="shuffle" class="icon"></i>이번 라운드 배정 <span class="small muted" style="font-weight:400">만들기 단계를 열면 서버가 진짜·가짜와 주제를 뽑습니다. 글을 올리기 전이면 주제를 다시 뽑을 수 있습니다.</span></h2><table class="ad-table"><thead><tr><th>조</th><th>배정</th><th>주제</th><th>기록부 문서</th><th>올림</th><th></th></tr></thead><tbody id="adAssign"></tbody></table></div>
-        <div class="ad-grid">
-          <div class="ad-card"><h2><i data-lucide="list-checks" class="icon"></i>조별 현황</h2>
-            <table class="ad-table"><thead><tr><th>조</th><th>이번 라운드</th><th class="num">스토리</th><th class="num">쇼츠</th><th class="num">기사</th><th class="num">판별</th></tr></thead><tbody id="adTeamRows"></tbody></table></div>
-          <div class="ad-card"><h2><i data-lucide="trophy" class="icon"></i>점수 <span class="small muted" style="font-weight:400">아이들에게는 정답 공개 때만 보임</span></h2>
-            <table class="ad-table"><thead><tr><th>순위</th><th>조</th><th class="num">합계</th><th class="num">맞힌 수</th><th class="num">속인 조 수</th></tr></thead><tbody id="adScores"></tbody></table></div>
-        </div>
-        <div class="ad-card"><h2><i data-lucide="users" class="icon"></i>조가 올린 게시물 <span id="adTeamCount" class="ad-b team">0</span></h2>
-          <div class="ad-posts" id="adPosts"></div></div>
-        <div class="ad-card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h2 style="margin:0"><i data-lucide="rotate-ccw" class="icon"></i>전부 초기화</h2><p class="small muted" style="margin:4px 0 0">조 게시물·판별·점수를 모두 지우고 1라운드 예시 보기로 돌아갑니다.</p></div>
+        <div class="ad-card"><h2><i data-lucide="flag" class="icon"></i>단계 바로 가기</h2><p class="small muted" style="margin:-6px 0 10px">누르면 모든 노트북 화면이 바로 바뀝니다.</p><div class="ad-phases" id="adPhases"></div></div>
+        <div class="ad-card"><h2><i data-lucide="files" class="icon"></i>조가 올린 게시물 <span id="adTeamCount" class="ad-b team">0</span></h2><div class="ad-posts" id="adPosts"></div></div>
+        <div class="ad-card ad-row"><div><h2><i data-lucide="rotate-ccw" class="icon"></i>전부 초기화</h2><p class="small muted">조 게시물·판별·점수를 모두 지우고 1라운드 예시 보기로 돌아갑니다.</p></div>
           <button class="btn btn-ghost" id="adResetBtn" type="button" style="color:var(--fake);min-height:44px"><i data-lucide="trash-2" class="icon"></i>전부 초기화</button></div>
+        <div class="ad-card ad-row"><div><h2><i data-lucide="log-out" class="icon"></i>관리자 화면 끝내기</h2><p class="small muted">조 선택 화면으로 돌아갑니다.</p></div>
+          <button class="btn btn-ghost" type="button" data-act="leave-admin" style="min-height:44px">끝내기</button></div>
       </div>
     </section>
   </main>
@@ -1077,6 +1082,21 @@
     </div>
   </div>
   <div class="modal" id="friendDlg" hidden role="dialog" aria-modal="true" aria-labelledby="friendTitle"><div class="modal-box friend-box"><div class="fr-head"><h2 id="friendTitle">친구 추가</h2><button type="button" class="pm-x fr-x" data-act="friend-close" aria-label="닫기"><i data-lucide="x" class="icon"></i></button></div><div class="fr-list" id="friendList"></div></div></div>
+  <div class="modal" id="albumDlg" hidden role="dialog" aria-modal="true" aria-labelledby="albumTitle"><div class="modal-box alb-box">
+    <div class="dlg-head"><h2 id="albumTitle">도로랜드 사진첩</h2><button type="button" class="dlg-x" data-plus="album-close" aria-label="닫기"><i data-lucide="x" class="icon"></i></button></div>
+    <div class="alb-places" id="albumPlaces" role="group" aria-label="장소"></div>
+    <div class="alb-grid" id="albumGrid"></div>
+  </div></div>
+  <div class="modal" id="frameDlg" hidden role="dialog" aria-modal="true" aria-labelledby="frameTitle"><div class="modal-box frm-box">
+    <div class="dlg-head"><h2 id="frameTitle">빈칸 틀</h2><button type="button" class="dlg-x" data-plus="frame-close" aria-label="닫기"><i data-lucide="x" class="icon"></i></button></div>
+    <div class="frm-body"><div class="frm-rows" id="frameRows"></div><div class="frm-out"><div class="flabel small">이렇게 들어갑니다</div><div id="frameOut"></div></div></div>
+    <div class="dlg-foot"><p class="err" id="frameErr" role="alert"></p><button type="button" class="btn btn-ghost" data-plus="frame-close">취소</button><button type="button" class="btn btn-primary" data-plus="frame-apply">글에 넣기</button></div>
+  </div></div>
+  <div class="modal" id="editDlg" hidden role="dialog" aria-modal="true" aria-labelledby="editTitle"><div class="modal-box pe-box">
+    <div class="dlg-head"><h2 id="editTitle">사진 손보기</h2><button type="button" class="dlg-x" data-plus="edit-close" aria-label="닫기"><i data-lucide="x" class="icon"></i></button></div>
+    <div class="pe-body"><div class="pe-stage"><canvas id="peCanvas" aria-label="손보는 사진"></canvas></div><div class="pe-tools" id="peTools"></div></div>
+    <div class="dlg-foot"><p class="err" id="editErr" role="alert"></p><button type="button" class="btn btn-ghost" data-plus="edit-reset">처음으로</button><button type="button" class="btn btn-primary" data-plus="edit-save">이 사진으로 쓰기</button></div>
+  </div></div>
   <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -1102,7 +1122,7 @@ function missionHTML(a) {
       <b>${real ? `기록부에 있는 진짜 사건을 가짜처럼 보이게 ${L}로 쓰세요` : `일어나지 않은 사건을 진짜처럼 보이게 ${L}로 지어내세요`}</b>
       <p>${real ? '다른 조가 「가짜」라고 고르면 우리 조 점수! 숫자·시간·이름은 기록부와 똑같이 씁니다.' : '다른 조가 「진짜」라고 고르면 우리 조 점수! 기록부와 어긋나는 곳이 꼭 하나 생깁니다.'}</p>
       <div class="msn-topic"><span>우리 조 사건</span><b>${esc(a.title || '주제 없음')}</b></div>
-      ${a.brief ? `<div class="msn-keep">${esc(a.brief)}</div>` : ''}
+      ${asgLinesHTML(a)}
     </div>
     <a class="btn btn-ghost msn-doc" href="${docUrl(a.doc)}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a></div>`;
 }
@@ -1190,12 +1210,13 @@ function enterAdmin(silent) {
   S.team = null; S.screen = false; document.body.classList.remove('screen'); document.body.classList.add('admin');
   $('#teamChipTxt').textContent = 'T'; $('#sbTeamAv').textContent = 'T'; $('#sbTeamTxt').textContent = '관리자';
   $('#teamModal').hidden = true; S.fmt = null; S.filter = 'all';
-  showTab('feed'); refresh();
+  $('#sbAdminTxt').textContent = '진행판'; $('#sbAdset').hidden = false; $('#navAdset').hidden = false;
+  showTab('admin'); refresh();
   if (!silent) toast('관리자 화면입니다. 모든 게시물과 정답이 보입니다.');
 }
 function leaveAdmin() {
   AD.key = null; AD.data = null; try { sessionStorage.removeItem('dorogram-admin'); } catch (e) {}
-  document.body.classList.remove('admin'); S.fmt = null; showTab('feed'); $('#teamModal').hidden = false;
+  document.body.classList.remove('admin'); S.fmt = null; $('#sbAdminTxt').textContent = '관리자'; $('#sbAdset').hidden = true; $('#navAdset').hidden = true; showTab('feed'); $('#teamModal').hidden = false;
 }
 async function initTeam() {
   $('#btnTeacher').onclick = () => { $('#teamModal').hidden = true; showTab('admin'); };
@@ -1263,16 +1284,18 @@ function render() {
   if (!isAdmin() && d.quiz && d.phase === 'judge' && S.tab === 'feed') S.fmt = d.round;   /* 판별 퀴즈는 모든 노트북이 같은 문제를 본다 */
   $$('[data-tab="score"]').forEach(b => b.hidden = !d.scores);
   if ((S.tab === 'score' && !d.scores) || (S.tab === 'make' && (S.screen || isAdmin() || !S.team || d.phase !== 'make'))) { showTab('feed'); S.fmt = d.round; }
-  if (S.tab === 'admin' && AD.key) adRefresh();
+  if (isAdmin()) { AD.data = d; if (S.tab === 'admin' || S.tab === 'adset') adRender(); }
   $$('[data-tab="make"]').forEach(b => b.hidden = true);   /* 만들기는 라운드 타일에서 들어감 */
   renderTwist(); renderFeed(); renderMake(); renderScores(); icons();
 }
 function showTab(t) {
   S.tab = t;
   $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-  ['feed', 'make', 'score', 'help', 'admin'].forEach(x => $('#tab-' + x).hidden = x !== t);
+  if (t === 'adset' && !AD.key) t = S.tab = 'admin';
+  ['feed', 'make', 'score', 'help', 'admin', 'adset'].forEach(x => $('#tab-' + x).hidden = x !== t);
   $('main').classList.toggle('wide', t === 'make');
-  if (t === 'admin') adShow();
+  document.body.dataset.view = t;
+  if (t === 'admin' || t === 'adset') adShow();
   if (t === 'help') renderHelp();
   if (t === 'feed') { S.fmt = null; renderFeed(); icons(); }
   window.scrollTo({ top: 0 });
@@ -1547,8 +1570,8 @@ function renderTwist() {
 function renderScores() {
   const rows = S.data.scores;
   if (!rows) { $('#scoreTable').innerHTML = ''; return; }
-  $('#scoreTable').innerHTML = `<thead><tr><th>순위</th><th>조</th><th>합계</th><th>맞힌 수</th><th>속인 조 수</th></tr></thead><tbody>${rows.map((r, i) =>
-    `<tr${r.team === S.team ? ' style="background:var(--surface-2)"' : ''}><td>${i + 1}</td><td><b>${r.team}조</b></td><td class="big">${r.total}</td><td>${r.correct} / ${r.judgable}</td><td>${r.fooled}</td></tr>`).join('')}</tbody>`;
+  $('#scoreTable').innerHTML = `<thead><tr><th>순위</th><th>조</th><th class="num">합계</th><th class="num">맞힌 수</th><th class="num">속인 조 수</th></tr></thead><tbody>${rows.map((r, i) =>
+    `<tr${r.team === S.team ? ' style="background:var(--surface-2)"' : ''}><td>${i + 1}</td><td><b>${r.team}조</b></td><td class="num big">${r.total}</td><td class="num">${r.correct} / ${r.judgable}</td><td class="num">${r.fooled}</td></tr>`).join('')}</tbody>`;
 }
 
 
@@ -1946,7 +1969,7 @@ function wizInit() {
   // 글: 필수는 제목·부제·본문·사진, 나머지는 접음
   const photoH = $$('.mk-h', cols[1]).find(x => x.textContent.includes('사진'));
   const posted = $('#fPosted').closest('.igc-row'), taken = $('#fTaken').closest('.igc-row'), place = $('#fPlace').closest('.igc-row');
-  more(cols[1], 'moreWrite', '더 채우기 (선택): 인용·숫자 상자·태그·위치·투표·음악·올린 때·찍은 때', ['#newsExtra', '#tagsField', place, '#pollField', '#musicField', posted, taken, '#extraRow']);
+  more(cols[1], 'moreWrite', '<span id="moreWriteT">더 채우기 (선택)</span>', ['#newsExtra', '#tagsField', place, '#pollField', '#musicField', posted, taken, '#extraRow']);
   if (photoH) cols[1].insertBefore(photoH, $('#moreWrite')), cols[1].insertBefore($('#dropZone'), $('#moreWrite')), cols[1].insertBefore($('#fFile'), $('#moreWrite'));
   // 계정: 필수는 종류·이름·아이디·기자·색, 나머지는 접음
   const grid = $('.mk-grid', cols[2]); const opt = document.createElement('div'); opt.className = 'mk-grid';
@@ -2042,6 +2065,8 @@ function fillForm() {
   $('#titleField').hidden = !fmt.titleLabel; $('#fTitle').placeholder = fmt.titleLabel || ''; $('#fBody').placeholder = fmt.bodyLabel;
   $('#subheadField').hidden = !isNews; $('#newsExtra').hidden = !isNews; $('#reporterField').hidden = !isNews; $('#commentField').hidden = isStory;
   $('#tagsField').hidden = isNews; $('#likesField').hidden = isNews || isStory; $('#pollField').hidden = !isStory; $('#musicField').hidden = isNews;
+  /* 「더 채우기」 이름은 그 형식에 실제로 있는 칸만 (2026-11-30: 쇼츠·스토리에서도 "인용·숫자 상자"로 나왔음) */
+  if ($('#moreWriteT')) $('#moreWriteT').textContent = '더 채우기 (선택): ' + (isNews ? '인용·숫자 상자·위치·올린 때·찍은 때' : isShorts ? '태그·위치·음악·올린 때·찍은 때·장면 사진' : '태그·위치·투표·음악·올린 때·찍은 때·슬라이드 사진');
   $('#extraRow').hidden = isNews; $('#extraHint').textContent = isStory ? '슬라이드마다 다른 사진을 쓰려면' : '장면마다 다른 사진을 쓰려면';
   Object.entries(FIELD_MAP).forEach(([id, k]) => { const el = $('#' + id); if (el && document.activeElement !== el) el.value = f[k] || ''; });
   $('#thumb').hidden = !f.imageId; $('#dropCta').hidden = !!f.imageId; if (f.imageId) $('#thumbImg').src = imgSrc(f.imageId);
@@ -2157,7 +2182,7 @@ $('#postForm').addEventListener('submit', async e => {
   if (f.format === 'news' && !f.title.trim()) { err.textContent = '기사 제목을 써 주세요.'; return; }
   if (f.format === 'news' && paras(f.body).length < 2) { err.textContent = '기사는 문단을 2개 이상(빈 줄로 나눠) 써 주세요. 진짜 기사처럼 보여야 합니다.'; return; }
   // 이유·기록부 문서는 배정에서 자동으로 (아이들이 따로 적지 않음, 2026-11-27)
-  const asg = S.data.assignment || {}, autoDoc = docTitle(asg.doc) || asg.doc || '기록부', autoWhy = asg.brief || asg.title || '';
+  const asg = S.data.assignment || {}, autoDoc = docTitle(asg.doc) || asg.doc || '기록부', autoWhy = asgWhy(asg);
   if (f.truth === 'real') { f.basis = f.basis || autoDoc; if (!(f.basisNote || '').trim()) f.basisNote = autoWhy; }
   else { f.fact = f.fact || autoDoc; if (!(f.clue || '').trim()) f.clue = autoWhy; if (!(f.event || '').trim()) f.event = asg.title || ''; }
   const btn = $('#btnSubmit'); btn.disabled = true;
@@ -2199,35 +2224,8 @@ function clueBox(p) {
   return `<div class="clue"><b>가짜(진짜처럼)</b> · 배정: ${esc(s.topicTitle || '-')}<br>지어낸 사건: ${esc(s.event || '-')}<br>없었다는 문서: ${esc(s.fact || '-')}<br>설명: ${esc(s.clue || '-')}${s.tactic ? ` · 포장: ${esc(s.tactic)}` : ''}<br><b>기록부로 들통나지 않는 거짓이면 돌려보내세요.</b></div>`;
 }
 async function adRefresh() {
-  try { AD.data = await adApi('/admin/state'); adRender(); }
+  try { AD.data = await adApi('/admin/state'); if (!S.data) S.data = AD.data; adRender(); }
   catch (e) { AD.key = null; try { sessionStorage.removeItem('dorogram-admin'); } catch (x) {} adShow(); $('#adPwErr').textContent = e.message; }
-}
-function adRender() {
-  const d = AD.data; if (!d) return;
-  const SDESC = { read: f => `예시 ${ROUND_LABEL[f]}로 연습 (바로 해설)`, make: f => `조마다 ${ROUND_LABEL[f]} 1개 (배정 주제)`, judge: f => `한 문제씩 동시 판별 (게임 시작 버튼)`, reveal: () => '라운드 점수·누적 점수' };
-  $('#adPhases').innerHTML = STEP_ORDER.map(([k, f]) => `<button class="ad-phase" data-adphase="${k}:${f}" aria-pressed="${d.phase === k && d.round === f}"><b>${stepName(k, f)}</b><span>${SDESC[k](f)}</span></button>`).join('');
-  { const n = d.teamCount;   /* 2026-11-27 사용자: 「2조·3조…」 버튼은 몇 번 조인지 헷갈림 → 개수 조절 + 생기는 조 미리보기 */
-    $('#adTeams').innerHTML = `<div class="tc-step"><button type="button" class="tc-b" data-adteams="${n - 1}" ${n <= 2 ? 'disabled' : ''} aria-label="조 하나 줄이기">${ic('minus')}</button><div class="tc-n"><b>${n}</b>개 조</div><button type="button" class="tc-b" data-adteams="${n + 1}" ${n >= 12 ? 'disabled' : ''} aria-label="조 하나 늘리기">${ic('plus')}</button></div>`
-      + `<div class="tc-list" aria-label="아이들 조 선택 화면에 나오는 조">${Array.from({ length: n }, (_, i) => `<span>${i + 1}조</span>`).join('')}</div><p class="tc-note">아이들 조 선택 화면에 이 조들이 나옵니다. 라운드마다 조마다 글 1개를 만듭니다.</p>`; }
-  const asg = d.assignments || {}, rdPosts = d.posts.filter(p => !p.seed && p.format === d.round);
-  $('#adAssign').innerHTML = Array.from({ length: d.teamCount }, (_, i) => i + 1).map(t => { const a = asg[String(t)], has = rdPosts.some(p => p.team === t && p.status === 'approved');
-    return `<tr><td><b>${t}조</b></td><td>${a ? `<span class="ad-b ${a.truth}">${a.truth === 'real' ? '진짜를 가짜처럼' : '가짜를 진짜처럼'}</span>` : '<span class="muted">아직</span>'}</td><td>${esc(a?.title || '')}</td><td class="small muted">${esc(docTitle(a?.doc || '')).slice(0, 28)}</td><td>${has ? '✓' : '·'}</td><td>${a && !has ? `<button class="btn btn-ghost" data-adreassign="${t}" style="min-height:32px;padding:4px 10px;font-size:12px">주제 다시 뽑기</button>` : ''}</td></tr>`; }).join('');
-  $('#adPhases').insertAdjacentHTML('beforebegin', ''); const gc = $('#adGameCtl'); if (gc) gc.innerHTML = quizCtlHTML(d); else $('#adPhases').insertAdjacentHTML('afterend', `<div id="adGameCtl" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${quizCtlHTML(d)}</div>`);
-  const judgedBy = {}; Object.keys(d.judgments).forEach(k => { const [pid, t] = k.split(':'); if (!d.posts.find(p => p.id === pid)?.seed) judgedBy[t] = (judgedBy[t] || 0) + 1; });
-  const teamPosts = d.posts.filter(p => !p.seed);
-  $('#adTeamRows').innerHTML = Array.from({ length: d.teamCount }, (_, i) => i + 1).map(t => { const has = f => teamPosts.some(p => p.team === t && p.format === f) ? '✓' : '·';
-    const cur = teamPosts.find(p => p.team === t && p.format === d.round), curSt = !cur ? '<span class="muted">아직</span>' : cur.status === 'returned' ? '<b style="color:var(--fake)">돌려보냄</b>' : `<span class="ad-b ${truthOf(cur)}">${truthOf(cur) === 'real' ? '진짜' : '가짜'}</span>`;
-    return `<tr><td><b>${t}조</b></td><td>${curSt}</td><td class="num">${has('story')}</td><td class="num">${has('shorts')}</td><td class="num">${has('news')}</td><td class="num">${judgedBy[t] || 0}</td></tr>`; }).join('');
-  $('#adScores').innerHTML = (d.scores || []).map((r, i) => `<tr><td>${i + 1}</td><td><b>${r.team}조</b></td><td class="num"><b>${r.total}</b></td><td class="num">${r.correct} / ${r.judgable}</td><td class="num">${r.fooled}</td></tr>`).join('');
-  const posts = [...d.posts].sort((a, b) => (a.seed === b.seed ? (b.createdAt || 0) - (a.createdAt || 0) : a.seed ? 1 : -1)), teamN = posts.filter(p => !p.seed).length;
-  $('#adTeamCount').textContent = teamN;
-  const row = p => { const truth = truthOf(p), c = p.counts || { real: 0, fake: 0, unsure: 0 };
-    return `<div class="ad-post${p.status === 'hidden' ? ' hidden' : ''}${p.status === 'returned' ? ' returned' : ''}">${p.imageId ? `<img src="${imgSrc(p.imageId)}" alt="">` : '<div class="noimg">글만</div>'}
-      <div><div>${p.seed ? '<span class="ad-b seed">예제</span>' : `<span class="ad-b team">${p.team}조</span>`}<span class="ad-b ${truth}">${truth === 'real' ? '진짜' : '가짜'}</span><span class="m">${esc(C.FORMATS[p.format]?.label || '')} · ${esc((p.author || {}).name || '')}</span></div>
-        <div class="t">${esc(p.title || p.body || '')}</div>${clueBox(p)}<div class="m">판별 진짜 ${c.real} · 가짜 ${c.fake}${p.status === 'returned' ? ` · <b style="color:var(--fake)">돌려보냄</b>${p.note ? ': ' + esc(p.note) : ''}` : ''}</div></div>
-      <div style="display:grid;gap:6px">${p.seed || p.status === 'returned' ? '' : `<button class="btn btn-ghost" data-adreturn="${p.id}">돌려보내기</button>`}<button class="btn btn-ghost" data-addel="${p.id}" style="color:var(--fake)">삭제</button></div></div>`; };
-  $('#adPosts').innerHTML = posts.filter(p => !p.seed).map(row).join('') || '<div class="panel-empty">아직 조가 올린 게시물이 없습니다.</div>';
-  icons();
 }
 $('#adLoginBtn').onclick = adLogin; $('#adPw').addEventListener('keyup', e => { if (e.key === 'Enter') adLogin(); });
 document.addEventListener('click', async e => {
@@ -2241,7 +2239,7 @@ document.addEventListener('click', async e => {
     if (tc) await adApi('/admin/settings', { teamCount: +tc.dataset.adteams });
     if (tg) await adApi('/admin/moderate', { postId: tg.dataset.adtoggle, action: tg.dataset.hidden === 'true' ? 'show' : 'hide' });
     if (dl && confirm('이 게시물을 완전히 지울까요? 사진과 판별 기록도 함께 지워지고 되돌릴 수 없습니다.')) await adApi('/admin/delete', { postId: dl.dataset.addel });
-    if (false) { const r = await adApi('/admin/delete-team-posts', { confirm: 'DELETE' }); toast(`조 게시물 ${r.deleted}개를 지웠습니다.`); }
+    const ps = e.target.closest('[data-adpass]'); if (ps) { await adApi('/admin/moderate', { postId: ps.dataset.adpass, action: ps.dataset.undo ? 'unpass' : 'pass' }); await refresh(); }
   } catch (x) { toast(x.message); }
 });
 $('#adResetBtn').onclick = async () => {
@@ -2309,7 +2307,9 @@ const HELP = [
 // ---------- 시작 ----------
 $$('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
-
+</script>
+<script src="feed-plus.js"></script>
+<script>
 icons();
 initTeam();
 connect();
