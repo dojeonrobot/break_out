@@ -245,6 +245,45 @@ async function editSave() {
     peDraw(); });
   ['pointerup', 'pointercancel'].forEach(ev => c.addEventListener(ev, () => { PE.drag = null; })); }
 
+// ---------- 미션 설명 창: 우리 조 사건과 할 일을 만들기 전에 한 번 짚는다 ----------
+/* 시안 확인 전: 주소에 ?mpop=A(한 장) 또는 ?mpop=B(세 장)를 붙였을 때만 만들기 안내 대신 뜬다 */
+const MI = { v: 'A', i: 0 };
+function miParts(a) {
+  const real = a.truth === 'real', L = ROUND_LABEL[curRound()];
+  const main = (real ? a.keep : a.catch) || a.brief || '';
+  return { real, cls: real ? 'real' : 'fake', tag: `${roundIdx(curRound()) + 1}라운드 ${L} · ${S.team}조 미션`,
+    head: real ? `기록부에 있는 사건을 <em>가짜처럼</em> 보이게 쓰기` : `일어나지 않은 사건을 <em>진짜처럼</em> 보이게 쓰기`,
+    todo: real ? `기록부에 적힌 사건으로 ${L}를 씁니다. 읽는 조가 「이거 가짜 아니야?」 하고 의심하게 만드세요.` : `없던 사건을 지어내 ${L}를 씁니다. 읽는 조가 「진짜구나」 하고 믿게 만드세요.`,
+    ruleT: real ? '기록부와 똑같이 쓸 것' : '기록부에 적힌 사실',
+    ruleD: real ? '숫자와 시간이 하나라도 다르면 가짜 글이 됩니다.' : '우리 글은 이 기록과 다릅니다. 정답 공개 때 이 기록이 증거로 나옵니다.',
+    items: real && a.keep ? main.split(', ') : [main], one: !(real && a.keep),
+    score: real ? '다른 조가 「가짜」를 고르면 그 조마다 1점을 받습니다.' : '다른 조가 「진짜」를 고르면 그 조마다 1점을 받습니다.' };
+}
+function miOpen(v) { const a = S.data && S.data.assignment; if (!a) return; MI.v = v || MI.v; MI.i = 0; miRender(); $('#miDlg').hidden = false; }
+function miRender() {
+  const a = S.data.assignment, m = miParts(a), chips = `<ul class="mi-chips${m.one ? ' one' : ''}">${m.items.filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  const doc = `<a class="btn btn-ghost" href="${docUrl(a.doc)}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a>`, go = `<button type="button" class="btn btn-primary" data-plus="mi-close">글 쓰러 가기${ic('arrow-right')}</button>`;
+  const sec = (icon, t, body) => `<section class="mi-sec"><h3>${ic(icon)}${t}</h3>${body}</section>`;
+  let html;
+  if (MI.v === 'B') {
+    const slides = [`<span class="mi-tag">${esc(m.tag)} · 우리 조 사건</span><h2 id="miTitle">${esc(a.title || '')}</h2><p>이번 라운드에 우리 조가 쓸 사건입니다.</p>`,
+      `<span class="mi-tag">할 일</span><h2 id="miTitle">${m.head}</h2><p>${esc(m.todo)}</p>${a.tip ? `<p class="mi-note">${esc(a.tip)}</p>` : ''}`,
+      `<span class="mi-tag">${m.ruleT}</span>${chips}<p>${esc(m.ruleD)}</p><p><b>점수</b> ${esc(m.score)}</p>`];
+    const last = MI.i >= slides.length - 1;
+    html = `<div class="mi-slide ${m.cls}">${slides[MI.i]}</div><div class="mi-foot"><div class="mi-dots">${slides.map((_, k) => `<i class="${k === MI.i ? 'on' : ''}"></i>`).join('')}</div><span class="grow"></span>${MI.i ? `<button type="button" class="btn btn-ghost" data-plus="mi-prev">이전</button>` : ''}${last ? doc + go : `<button type="button" class="btn btn-primary" data-plus="mi-next">다음${ic('chevron-right')}</button>`}</div>`;
+  } else {
+    html = `<div class="mi-top ${m.cls}"><span class="mi-tag">${esc(m.tag)}</span><h2 id="miTitle">${m.head}</h2></div>
+      <div class="mi-rows">${sec('newspaper', '우리 조 사건', `<p class="mi-topic">${esc(a.title || '')}</p>`)}${sec('pen-line', '할 일', `<p>${esc(m.todo)}</p>${a.tip ? `<p class="mi-note">${esc(a.tip)}</p>` : ''}`)}
+        ${sec('clipboard-check', m.ruleT, chips + `<p class="mi-note">${esc(m.ruleD)}</p>`)}${sec('trophy', '점수', `<p>${esc(m.score)}</p>`)}</div>
+      <div class="mi-foot">${doc}<span class="grow"></span>${go}</div>`;
+  }
+  $('#miBox').innerHTML = html; icons();
+}
+{ const v = (new URLSearchParams(location.search).get('mpop') || '').toUpperCase();
+  if (v === 'A' || v === 'B') { const dlg = document.createElement('div'); dlg.className = 'modal'; dlg.id = 'miDlg'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', 'miTitle');
+    dlg.innerHTML = '<div class="modal-box mi-box" id="miBox"></div>'; document.body.appendChild(dlg);
+    const old = tutShow; tutShow = (ph, force) => ph === 'make' && S.team && S.data && S.data.assignment ? miOpen(v) : old(ph, force); } }
+
 // ---------- 누르기·입력 ----------
 document.addEventListener('click', e => {
   const tm = e.target.closest('[data-tm]'); if (tm) { tmAct(tm.dataset.tm); return; }
@@ -267,6 +306,9 @@ document.addEventListener('click', e => {
   else if (a === 'edit-save') editSave();
   else if (a === 'edit-overlay') albumOpen(id => { const im = new Image(); im.onload = () => { PE.ov = im; peTools(); peDraw(); }; im.src = imgSrc(id); });
   else if (a === 'edit-overlay-off') { PE.ov = null; peTools(); peDraw(); }
+  else if (a === 'mi-close') $('#miDlg').hidden = true;
+  else if (a === 'mi-next') { MI.i++; miRender(); }
+  else if (a === 'mi-prev') { MI.i--; miRender(); }
 });
 document.addEventListener('input', e => {
   const fr = e.target.dataset && e.target.dataset.frame; if (fr) { FR.v[fr] = e.target.value; $('#frameErr').textContent = ''; frameRender(); return; }

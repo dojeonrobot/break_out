@@ -132,6 +132,17 @@ def topic_fields(topic):
             'keep': topic.get('keep', ''), 'catch': topic.get('catch', ''), 'tip': topic.get('tip', '')}
 
 
+def asg_view(a):
+    """배정을 화면에 보낼 때 주제 파일의 지금 내용으로 채운다(주제 파일을 고치기 전에 뽑힌 배정도 새 칸이 보이게)."""
+    if not a:
+        return a
+    for fmt in TOPICS.values():
+        for tp in fmt.get(a.get('truth'), []):
+            if tp.get('id') == a.get('topicId') and tp.get('title') == a.get('title'):
+                return dict(a, **topic_fields(tp))
+    return a
+
+
 # 도로랜드 사진첩: seed_images 사진을 장소별로 묶어 아이들이 골라 쓰게 한다 (2026-11-30). 파일 이름(확장자 뺀 것) → 장소
 ALBUM_PLACES = {
     '롤러코스터': ['n-coaster-stop-main', 's-coaster-stuck-b', 's-coaster-stuck-main', 's-wait-main', 't-coaster-b', 't-coaster-main'],
@@ -446,7 +457,7 @@ def state_for(team, admin=False):
     res['covers'] = round_covers()
     asg = (DB.get('assign') or {}).get(DB.get('round')) or {}
     if team and DB['phase'] in ('make', 'judge', 'reveal'):
-        res['assignment'] = asg.get(str(team))
+        res['assignment'] = asg_view(asg.get(str(team)))
     if team and DB['phase'] == 'make':
         res['album'] = ALBUM
     q = quiz()
@@ -458,7 +469,7 @@ def state_for(team, admin=False):
         res['scores'] = compute_scores()
         res['roundScores'] = compute_scores(DB.get('round'))
     if admin:
-        res['assignments'] = asg
+        res['assignments'] = {k: asg_view(v) for k, v in asg.items()}
     if admin:
         res['judgments'] = DB['judgments']
         res['aiUsedAll'] = DB['aiUsed']

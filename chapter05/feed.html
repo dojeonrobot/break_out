@@ -574,7 +574,7 @@
     .mk-live .nw-h, .mk-live .nw-dek, .mk-live .nw-body, .mk-live .nw-stats, .mk-live .nw-quote, .mk-live .nw-by, .mk-live .nw-fig, .mk-live .sc-title, .mk-live .sc-ch, .mk-live .story-head { position: relative; }
     .mk-live .nw-h::before, .mk-live .nw-dek::before, .mk-live .nw-body::before, .mk-live .nw-stats::before, .mk-live .nw-quote::before, .mk-live .nw-by::before, .mk-live .nw-fig::before, .mk-live .sc-title::before, .mk-live .sc-ch::before, .mk-live .story-head::before { position: absolute; left: 0; top: -11px; z-index: 3; font-size: 10px; font-weight: 800; line-height: 1.4; padding: 1px 6px; border-radius: 4px; background: var(--blue); color: #fff; pointer-events: none; white-space: nowrap; }
     .mk-live .nw-h::before { content: "제목"; } .mk-live .nw-dek::before { content: "부제"; } .mk-live .nw-body::before { content: "본문"; } .mk-live .nw-stats::before { content: "숫자 상자"; } .mk-live .nw-quote::before { content: "인용"; }
-    .mk-live .nw-by::before { content: "기자 · 언론사 · 입력 시각"; } .mk-live .nw-fig::before { content: "사진 · 사진 설명"; } .mk-live .sc-title::before { content: "영상 제목"; } .mk-live .sc-ch::before { content: "채널"; } .mk-live .story-head::before { content: "계정 · 올린 때"; top: auto; bottom: -13px; left: 10px; }
+    .mk-live .nw-by::before { content: "기자 · 언론사 · 입력 시각"; } .mk-live .nw-fig::before { content: "사진 · 사진 설명"; } .mk-live .sc-title::before { content: "영상 제목"; } .mk-live .sc-ch::before { content: "채널"; } .mk-live .story-head::before { content: "계정 · 게시 시각"; top: auto; bottom: -13px; left: 10px; }
     .mk-live .nw-h, .mk-live .nw-dek, .mk-live .nw-body, .mk-live .nw-stats, .mk-live .nw-quote, .mk-live .nw-by, .mk-live .nw-fig { margin-top: 16px !important; }
     .mk-live[data-focus="title"] .nw-h, .mk-live[data-focus="subhead"] .nw-dek, .mk-live[data-focus="body"] .nw-body, .mk-live[data-focus="stats"] .nw-stats, .mk-live[data-focus="quote"] .nw-quote, .mk-live[data-focus="by"] .nw-by, .mk-live[data-focus="by"] .sc-ch, .mk-live[data-focus="by"] .story-head, .mk-live[data-focus="fig"] .nw-fig, .mk-live[data-focus="title"] .sc-title { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
     @media (min-width: 1024px) {
@@ -934,8 +934,8 @@
           <div class="mk-body wiz">
             <div class="mk-col">
               <div class="igc-steps" role="tablist">
-                <button type="button" class="igc-step" data-mstep="thumb" aria-selected="true"><b>1</b>목록에서</button>
-                <button type="button" class="igc-step" data-mstep="detail" aria-selected="false"><b>2</b>눌렀을 때</button>
+                <button type="button" class="igc-step" data-mstep="thumb" aria-selected="true"><b>1</b><span id="pvTab1">목록</span></button>
+                <button type="button" class="igc-step" data-mstep="detail" aria-selected="false"><b>2</b><span id="pvTab2">본문</span></button>
               </div>
               <div class="mk-prev-area"><div class="thumb-prev" id="thumbPrev"></div><div id="preview" hidden></div></div>
               <div class="my-posts" id="myPosts"></div>
@@ -962,7 +962,7 @@
               <div class="igc-row"><label class="sr" for="fPlace">위치</label><i data-lucide="map-pin" class="icon"></i><input id="fPlace" maxlength="40" placeholder="위치 추가 (스토리는 위치 스티커로 뜸)"></div>
               <div class="igc-row" id="pollField"><label class="sr" for="fPoll">투표 스티커</label><i data-lucide="bar-chart-2" class="icon"></i><input id="fPoll" maxlength="100" placeholder="투표 스티커: 질문 | 보기1 | 보기2 (비워도 됨)"></div>
               <div class="igc-row" id="musicField"><label class="sr" for="fMusic">음악</label><i data-lucide="music-2" class="icon"></i><input id="fMusic" maxlength="40" placeholder="음악 (예: 원본 오디오, Sunny Afternoon)"></div>
-              <div class="igc-row"><label class="sr" for="fPosted">게시 시점</label><i data-lucide="clock-3" class="icon"></i><input id="fPosted" maxlength="20" placeholder="게시 시점 (예: 1시간 전, 어제 오후 5:52)"></div>
+              <div class="igc-row"><label class="sr" for="fPosted">게시 시각</label><i data-lucide="clock-3" class="icon"></i><input id="fPosted" maxlength="20" placeholder="게시 시각 (예: 1시간 전, 어제 오후 5:52)"></div>
               <div class="mk-h" style="margin-top:6px"><i data-lucide="image" class="icon"></i>사진</div>
               <div class="mk-drop" id="dropZone">
                 <div id="dropCta" class="mk-dropcta"><button type="button" class="btn btn-primary" data-plus="album-open"><i data-lucide="images" class="icon"></i>사진첩에서 고르기</button><label class="btn btn-ghost" for="fFile"><i data-lucide="upload" class="icon"></i>내 사진 올리기</label></div>
@@ -970,7 +970,7 @@
               </div>
               <input type="file" id="fFile" accept="image/*" hidden>
               <div class="extra-row" id="extraRow"><span class="small muted" id="extraHint">장면·슬라이드마다 다른 사진을 쓰려면</span><label class="opt" for="fExtraFile" style="cursor:pointer"><i data-lucide="images" class="icon"></i>사진 더 넣기</label><input type="file" id="fExtraFile" accept="image/*" hidden><span id="extraThumbs" style="display:contents"></span></div>
-              <div class="igc-row"><label class="sr" for="fTaken">사진 찍은 때</label><i data-lucide="calendar-clock" class="icon"></i><input id="fTaken" maxlength="20" placeholder="사진·영상 찍은 때 (예: 3년 전 10월 6일)"></div>
+              <div class="igc-row"><label class="sr" for="fTaken">촬영 날짜</label><i data-lucide="calendar-clock" class="icon"></i><input id="fTaken" maxlength="20" placeholder="촬영 날짜 (예: 3년 전 10월 6일)"></div>
             </div>
             <div class="mk-col">
               <div class="mk-h"><i data-lucide="user-round-pen" class="icon"></i>올린 곳 고르기 <span style="margin-left:auto;display:flex;gap:6px;align-items:center;font-size:13px"><span id="acctAv"></span><span id="acctName">계정 이름</span></span></div>
@@ -978,7 +978,7 @@
               <div class="mk-grid">
                 <div class="field"><label for="fName" id="fNameLabel">이름</label><input class="input" id="fName" maxlength="30" placeholder="예: 도로일보"></div>
                 <div class="field"><label for="fHandle">계정 아이디</label><input class="input" id="fHandle" maxlength="29" placeholder="예: doroilbo"></div>
-                <div class="field"><label for="fJoined">가입한 때</label><input class="input" id="fJoined" maxlength="20" placeholder="예: 2019.03"></div>
+                <div class="field"><label for="fJoined">가입 시기</label><input class="input" id="fJoined" maxlength="20" placeholder="예: 2019.03"></div>
                 <div class="field"><label for="fFollowers" id="fFollowersLabel">팔로워 수</label><input class="input" id="fFollowers" maxlength="12" placeholder="예: 3.2만"></div>
                 <div class="field"><label for="fPostsCount">게시물 수</label><input class="input" id="fPostsCount" maxlength="10" placeholder="예: 412"></div>
                 <div class="field" id="reporterField"><label for="fReporter">기자 이름</label><input class="input" id="fReporter" maxlength="20" placeholder="예: 한바다"></div>
@@ -1621,7 +1621,6 @@ const TUT = {
     ['a4', 'scale', '자극적이라고 가짜가 아니에요', '멀쩡해 보인다고 진짜도 아니에요. 기록부에 그 일이 있었는지, 숫자가 맞는지가 기준이에요. 예시로 연습해 볼까요?']],
   make: f => [['a1', 'shuffle', '우리 조에 배정이 왔어요', '진짜 사건을 가짜처럼 쓰거나, 없던 사건을 진짜처럼 써요. 화면 위 카드에 우리 조 배정과 주제가 있어요.'],
     ['a2', 'pen-line', `${ROUND_LABEL[f]}를 써요`, '오른쪽 미리보기를 보면서 제목, 부제, 본문을 채워요. 숫자와 시간은 기록부와 똑같아야 해요.'],
-    ['a3', 'lock-keyhole', '이유를 적어요', '진짜면 어느 기록과 맞는지, 가짜면 어떤 사건을 지어냈고 어느 기록으로 들통나는지. 정답 공개 때 해설로 나와요.'],
     ['a4', 'send', '올리면 끝', '모든 조가 올리면 관리자가 판별 게임을 시작해요.']],
   judge: f => [['a1', 'users', '모든 조가 같은 글을 봐요', '한 문제씩 전 노트북에 동시에 떠요. 우리 조 노트북 한 대로 제출해요.'],
     ['a2', 'library-big', '자료실로 확인하고 고르세요', '사건이 기록부에 있는지, 숫자가 맞는지 찾아본 뒤 진짜·가짜를 제출해요.'],
@@ -1969,7 +1968,7 @@ function wizInit() {
   // 글: 필수는 제목·부제·본문·사진, 나머지는 접음
   const photoH = $$('.mk-h', cols[1]).find(x => x.textContent.includes('사진'));
   const posted = $('#fPosted').closest('.igc-row'), taken = $('#fTaken').closest('.igc-row'), place = $('#fPlace').closest('.igc-row');
-  more(cols[1], 'moreWrite', '<span id="moreWriteT">더 채우기 (선택)</span>', ['#newsExtra', '#tagsField', place, '#pollField', '#musicField', posted, taken, '#extraRow']);
+  more(cols[1], 'moreWrite', '<span id="moreWriteT">추가 항목 (선택)</span>', ['#newsExtra', '#tagsField', place, '#pollField', '#musicField', posted, taken, '#extraRow']);
   if (photoH) cols[1].insertBefore(photoH, $('#moreWrite')), cols[1].insertBefore($('#dropZone'), $('#moreWrite')), cols[1].insertBefore($('#fFile'), $('#moreWrite'));
   // 계정: 필수는 종류·이름·아이디·기자·색, 나머지는 접음
   const grid = $('.mk-grid', cols[2]); const opt = document.createElement('div'); opt.className = 'mk-grid';
@@ -2066,7 +2065,7 @@ function fillForm() {
   $('#subheadField').hidden = !isNews; $('#newsExtra').hidden = !isNews; $('#reporterField').hidden = !isNews; $('#commentField').hidden = isStory;
   $('#tagsField').hidden = isNews; $('#likesField').hidden = isNews || isStory; $('#pollField').hidden = !isStory; $('#musicField').hidden = isNews;
   /* 「더 채우기」 이름은 그 형식에 실제로 있는 칸만 (2026-11-30: 쇼츠·스토리에서도 "인용·숫자 상자"로 나왔음) */
-  if ($('#moreWriteT')) $('#moreWriteT').textContent = '더 채우기 (선택): ' + (isNews ? '인용·숫자 상자·위치·올린 때·찍은 때' : isShorts ? '태그·위치·음악·올린 때·찍은 때·장면 사진' : '태그·위치·투표·음악·올린 때·찍은 때·슬라이드 사진');
+  if ($('#moreWriteT')) $('#moreWriteT').textContent = '추가 항목 (선택): ' + (isNews ? '인용·숫자 상자·위치·게시 시각·촬영 날짜' : isShorts ? '태그·위치·음악·게시 시각·촬영 날짜·장면 사진' : '태그·위치·투표·음악·게시 시각·촬영 날짜·슬라이드 사진');
   $('#extraRow').hidden = isNews; $('#extraHint').textContent = isStory ? '슬라이드마다 다른 사진을 쓰려면' : '장면마다 다른 사진을 쓰려면';
   Object.entries(FIELD_MAP).forEach(([id, k]) => { const el = $('#' + id); if (el && document.activeElement !== el) el.value = f[k] || ''; });
   $('#thumb').hidden = !f.imageId; $('#dropCta').hidden = !!f.imageId; if (f.imageId) $('#thumbImg').src = imgSrc(f.imageId);
@@ -2101,12 +2100,13 @@ function renderPreview() {
     const n = items.filter(x => x[1]).length;
     md.innerHTML = `<span class="cnt"><b>${n}</b>/${items.length}</span>` + items.map(([l, ok]) => `<span class="chip${ok ? ' ok' : ''}">${ic(ok ? 'check' : 'circle')}${l}</span>`).join(''); }
   const thumb = S.mstep === 'thumb';
+  { const tl = { news: ['뉴스 목록', '기사 본문'], shorts: ['썸네일', '영상 화면'], story: ['스토리 목록', '스토리 화면'] }[f.format] || ['목록', '본문']; $('#pvTab1').textContent = tl[0]; $('#pvTab2').textContent = tl[1]; }
   $$('.igc-step').forEach(b => b.setAttribute('aria-selected', b.dataset.mstep === S.mstep));
   $('#preview').hidden = thumb; $('#thumbPrev').hidden = !thumb;
   if (thumb) {
     const where = C.FORMATS[f.format].where;
     const html = f.format === 'news' ? newsItemHTML(p) : f.format === 'story' ? `<div class="tray" style="justify-content:center">${trayHTML(p)}</div>` : tileHTML(p);
-    $('#thumbPrev').innerHTML = `<div class="cap">${where}에 이렇게 보입니다</div>${html}<div class="cap">누르면 "② 눌렀을 때" 화면이 열립니다</div>`;
+    $('#thumbPrev').innerHTML = `<div class="cap">${where}에 이렇게 보입니다</div>${html}`;
   } else {
     const n = f.format === 'story' ? slidesOf(p).length : f.format === 'shorts' ? scenesOf(p).length : 0;
     $('#preview').innerHTML = `<div class="post" style="display:block">${cardHTML(p, { static: true })}</div>${n ? `<div class="cap">${f.format === 'story' ? '슬라이드' : '장면'} ${n}개 · 재생은 피드에서 눌러 확인</div>` : ''}`;

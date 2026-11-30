@@ -156,3 +156,30 @@
 
 /* 시안 확인 전: 새 기능 세 가지의 들어가는 버튼은 ?preview=1 일 때만 */
 body:not(.plus-on) [data-plus="album-open"], body:not(.plus-on) [data-plus="frame-open"], body:not(.plus-on) [data-plus="edit-open"] { display: none; }
+
+/* ---------- 미션 설명 창 (시안 확인 전: 주소에 ?mpop=A 또는 ?mpop=B) ---------- */
+.mi-box { width: min(820px, 100%); padding: 0; overflow: hidden; max-height: 94dvh; display: flex; flex-direction: column; }
+.mi-top { padding: 22px 26px 18px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.mi-tag { font-size: 13px; font-weight: 800; color: var(--muted); }
+.mi-top h2 { margin: 0; font-size: 28px; line-height: 1.3; letter-spacing: -.01em; word-break: keep-all; }
+.mi-top h2 em { font-style: normal; padding: 0 8px; border-radius: 8px; }
+.mi-top.real h2 em { background: var(--fake-bg); color: var(--fake); } .mi-top.fake h2 em { background: var(--real-bg); color: var(--real); }
+.mi-rows { display: grid; gap: 12px; padding: 18px 26px; overflow: auto; } @media (min-width: 760px) { .mi-rows { grid-template-columns: 1fr 1fr; } }
+.mi-sec { background: var(--surface-2); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.mi-sec h3 { margin: 0; font-size: 13.5px; font-weight: 800; color: var(--muted); display: flex; align-items: center; gap: 6px; } .mi-sec h3 .icon { width: 16px; height: 16px; }
+.mi-sec p { margin: 0; font-size: 15px; line-height: 1.6; word-break: keep-all; }
+.mi-topic { font-size: 18px !important; font-weight: 800; line-height: 1.45 !important; }
+.mi-note { font-size: 13px !important; color: var(--muted); }
+.mi-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mi-chips li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 700; word-break: keep-all; }
+.mi-chips.one li { border-radius: 12px; font-weight: 600; line-height: 1.55; }
+.mi-foot { display: flex; align-items: center; gap: 8px; padding: 14px 26px 18px; border-top: 1px solid var(--line); }
+.mi-foot .btn { min-height: 46px; padding: 0 20px; font-size: 15px; border-radius: 12px; } .mi-foot .grow { flex: 1; }
+.mi-dots { display: flex; gap: 6px; } .mi-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); } .mi-dots i.on { background: var(--ink); }
+/* B안: 한 장에 하나씩 크게 */
+.mi-slide { padding: 34px 40px 30px; display: grid; gap: 16px; min-height: 330px; align-content: center; }
+.mi-slide .mi-tag { font-size: 14px; }
+.mi-slide h2 { margin: 0; font-size: 32px; line-height: 1.35; letter-spacing: -.01em; word-break: keep-all; }
+.mi-slide h2 em { font-style: normal; padding: 0 8px; border-radius: 8px; } .mi-slide.real h2 em { background: var(--fake-bg); color: var(--fake); } .mi-slide.fake h2 em { background: var(--real-bg); color: var(--real); }
+.mi-slide p { margin: 0; font-size: 17px; line-height: 1.65; word-break: keep-all; max-width: 40em; }
+.mi-slide .mi-chips li { font-size: 16px; padding: 7px 14px; }
