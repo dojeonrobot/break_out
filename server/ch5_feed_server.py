@@ -47,7 +47,7 @@ TEXT_MODEL = os.environ.get('GEMINI_TEXT_MODEL', 'gemini-2.5-flash')
 AI_QUOTA = int(os.environ.get('CH5_AI_QUOTA', '8'))
 SERVE_STATIC = os.environ.get('CH5_STATIC', '1') == '1'
 
-DEFAULT_TEAM_COUNT = 10   # 실제 조 수는 DB['teamCount'] (운영자 화면에서 바꿈)
+DEFAULT_TEAM_COUNT = 8   # 실제 조 수는 DB['teamCount'] (운영자 화면에서 바꿈)
 POSTS_PER_ROUND = 1       # 2026-11-10: 조마다 라운드(형식)당 1개. 진짜/가짜와 주제는 서버가 배정한다(ch5_topics.json)
 MIN_POSTS_PER_ROUND = 1
 TOPICS_PATH = os.path.join(HERE, 'ch5_topics.json')
