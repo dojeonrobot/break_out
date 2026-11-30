@@ -2034,7 +2034,7 @@ function renderMake() {
   $('#makeClosed').innerHTML = `<b>우리 조 ${ROUND_LABEL[curRound()]}를 올렸습니다.</b><p class="muted small">위 목록에서 보기, 고치기, 지우기를 할 수 있습니다. 모든 조가 올리면 관리자가 게임을 시작합니다.</p>`;
   $('#makeNotice').hidden = true;
   $('#makeGuide').innerHTML = '';
-  $('#makeHead').innerHTML = `<button type="button" class="back" data-act="home-make">${ic('chevron-left')}처음으로</button><h2>${roundIdx(curRound()) + 1}라운드 · 우리 조 ${ROUND_LABEL[curRound()]} 만들기</h2>`;
+  $('#makeHead').innerHTML = `<button type="button" class="back" data-act="home-make">${ic('chevron-left')}처음으로</button><h2>${roundIdx(curRound()) + 1}라운드 · 우리 조 ${ROUND_LABEL[curRound()]} 만들기</h2><button type="button" class="tut-again" data-act="tut-again" aria-label="미션 설명 다시 보기" title="미션 설명 다시 보기">${ic('circle-help')}</button>`;
   if (canMake) { fillForm(); renderWiz(); }
 }
 const TPL_OPTS = [['auto', '자동', 'shuffle'], ['frame', '프레임', 'panel-top'], ['full', '큰 제목', 'heading-1'], ['cam', '카메라', 'camera'], ['pola', '폴라로이드', 'image'], ['collage', '콜라주', 'layout-grid'], ['black', '자막형', 'captions'], ['text', '글만', 'quote']];

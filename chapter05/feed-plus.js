@@ -246,7 +246,7 @@ async function editSave() {
   ['pointerup', 'pointercancel'].forEach(ev => c.addEventListener(ev, () => { PE.drag = null; })); }
 
 // ---------- 미션 설명 창: 우리 조 사건과 할 일을 만들기 전에 한 번 짚는다 ----------
-/* 시안 확인 전: 주소에 ?mpop=A(한 장) 또는 ?mpop=B(세 장)를 붙였을 때만 만들기 안내 대신 뜬다 */
+/* 만들기 안내(네 장짜리 일반 설명) 대신 우리 조 배정을 보여 준다. A안(한 장)은 MI.v 를 A 로 바꾸면 나온다 */
 const MI = { v: 'A', i: 0 };
 function miParts(a) {
   const real = a.truth === 'real', L = ROUND_LABEL[curRound()];
@@ -279,10 +279,14 @@ function miRender() {
   }
   $('#miBox').innerHTML = html; icons();
 }
-{ const v = (new URLSearchParams(location.search).get('mpop') || '').toUpperCase();
-  if (v === 'A' || v === 'B') { const dlg = document.createElement('div'); dlg.className = 'modal'; dlg.id = 'miDlg'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', 'miTitle');
+/* 2026-11-30 사용자: B안(세 장)으로. 만들기 단계에 들어오면 배정마다 한 번 뜨고, ? 버튼으로 다시 본다 */
+{ const v = 'B';
+  { const dlg = document.createElement('div'); dlg.className = 'modal'; dlg.id = 'miDlg'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', 'miTitle');
     dlg.innerHTML = '<div class="modal-box mi-box" id="miBox"></div>'; document.body.appendChild(dlg);
-    const old = tutShow; tutShow = (ph, force) => ph === 'make' && S.team && S.data && S.data.assignment ? miOpen(v) : old(ph, force); } }
+    const old = tutShow; tutShow = (ph, force) => { const a = S.data && S.data.assignment;
+      if (ph !== 'make' || !S.team || S.screen || isAdmin() || !a) return old(ph, force);
+      const key = `dorogram-mi-${S.team}-${curRound()}-${a.topicId || ''}`; if (!force && load(key) === '1') return;
+      store(key, '1'); miOpen(v); }; } }
 
 // ---------- 누르기·입력 ----------
 document.addEventListener('click', e => {
@@ -306,7 +310,7 @@ document.addEventListener('click', e => {
   else if (a === 'edit-save') editSave();
   else if (a === 'edit-overlay') albumOpen(id => { const im = new Image(); im.onload = () => { PE.ov = im; peTools(); peDraw(); }; im.src = imgSrc(id); });
   else if (a === 'edit-overlay-off') { PE.ov = null; peTools(); peDraw(); }
-  else if (a === 'mi-close') $('#miDlg').hidden = true;
+  else if (a === 'mi-close') { $('#miDlg').hidden = true; if (S.data.phase === 'make' && S.team && S.tab !== 'make') { S.fmt = curRound(); showTab('make'); } }
   else if (a === 'mi-next') { MI.i++; miRender(); }
   else if (a === 'mi-prev') { MI.i--; miRender(); }
 });

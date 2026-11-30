@@ -157,7 +157,7 @@
 /* 시안 확인 전: 새 기능 세 가지의 들어가는 버튼은 ?preview=1 일 때만 */
 body:not(.plus-on) [data-plus="album-open"], body:not(.plus-on) [data-plus="frame-open"], body:not(.plus-on) [data-plus="edit-open"] { display: none; }
 
-/* ---------- 미션 설명 창 (시안 확인 전: 주소에 ?mpop=A 또는 ?mpop=B) ---------- */
+/* ---------- 미션 설명 창 ---------- */
 .mi-box { width: min(820px, 100%); padding: 0; overflow: hidden; max-height: 94dvh; display: flex; flex-direction: column; }
 .mi-top { padding: 22px 26px 18px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
 .mi-tag { font-size: 13px; font-weight: 800; color: var(--muted); }
@@ -183,3 +183,4 @@ body:not(.plus-on) [data-plus="album-open"], body:not(.plus-on) [data-plus="fram
 .mi-slide h2 em { font-style: normal; padding: 0 8px; border-radius: 8px; } .mi-slide.real h2 em { background: var(--fake-bg); color: var(--fake); } .mi-slide.fake h2 em { background: var(--real-bg); color: var(--real); }
 .mi-slide p { margin: 0; font-size: 17px; line-height: 1.65; word-break: keep-all; max-width: 40em; }
 .mi-slide .mi-chips li { font-size: 16px; padding: 7px 14px; }
+.make-head .tut-again { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
