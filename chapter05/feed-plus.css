@@ -154,9 +154,18 @@
 /* 어두운 화면: 기사 머리의 기자 이름 (본문 스타일의 #222 가 뒤에 있어 여기서 덮는다) */
 @media (prefers-color-scheme: dark) { .nw-by .rp { color: #f5f5f5; } }
 
-/* 시안 확인 전: 새 기능 세 가지의 들어가는 버튼은 ?preview=1 일 때만 */
-body:not(.plus-on) [data-plus="album-open"], body:not(.plus-on) [data-plus="frame-open"], body:not(.plus-on) [data-plus="edit-open"] { display: none; }
 
+.class-clock { padding: 4px 10px; color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.write-label { font-size: 13px; font-weight: 700; }
+.igc-row .write-label { flex: 0 0 auto; }
+#fBodyLabel { display: block; margin: 4px 0; }
+.judge .vd { position: relative; }
+.judge .vd[aria-pressed="true"]::after { content: '✓'; position: absolute; top: 5px; right: 9px; font-weight: 800; }
+.camera-dialog { width: min(520px, 90vw); border: 1px solid var(--line); border-radius: 14px; background: var(--surface, white); color: var(--ink); }
+.camera-dialog::backdrop { background: rgb(0 0 0 / 54%); }
+#cameraView { display: block; width: 100%; max-height: 45vh; background: #202124; }
+#cameraStatus { padding-inline: 8px; }
+@media (max-width: 760px) { .class-clock { padding-inline: 2px; font-size: 11px; } }
 /* ---------- 미션 설명 창 ---------- */
 .mi-box { width: min(820px, 100%); padding: 0; overflow: hidden; max-height: 94dvh; display: flex; flex-direction: column; }
 .mi-top { padding: 22px 26px 18px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }

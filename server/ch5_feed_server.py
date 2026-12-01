@@ -117,7 +117,7 @@ def load_topics():
                 for tp in fmt.get(kind, []):
                     tp.setdefault('keep', ''); tp.setdefault('catch', ''); tp.setdefault('tip', '')
                     # brief: 옛 화면·옛 배정과 맞추려고 한 줄로도 둔다 (요령은 넣지 않음)
-                    tp.setdefault('brief', ('그대로 쓸 것: ' + tp['keep']) if tp['keep'] else ('들통나는 곳: ' + tp['catch']) if tp['catch'] else '')
+                    tp.setdefault('brief', ('그대로 쓸 것: ' + tp['keep']) if tp['keep'] else ('실제 기록: ' + tp['catch']) if tp['catch'] else '')
         return out
     except (OSError, json.JSONDecodeError):
         return {fmt: {'real': [], 'fake': []} for fmt in ROUNDS}
@@ -132,25 +132,24 @@ def topic_fields(topic):
             'keep': topic.get('keep', ''), 'catch': topic.get('catch', ''), 'tip': topic.get('tip', '')}
 
 
-def asg_view(a):
+def asg_view(a, fmt):
     """배정을 화면에 보낼 때 주제 파일의 지금 내용으로 채운다(주제 파일을 고치기 전에 뽑힌 배정도 새 칸이 보이게)."""
     if not a:
         return a
-    for fmt in TOPICS.values():
-        for tp in fmt.get(a.get('truth'), []):
-            if tp.get('id') == a.get('topicId') and tp.get('title') == a.get('title'):
-                return dict(a, **topic_fields(tp))
+    for tp in TOPICS.get(fmt, {}).get(a.get('truth'), []):
+        if tp.get('id') == a.get('topicId'):
+            return dict(a, **topic_fields(tp))
     return a
 
 
 # 도로랜드 사진첩: seed_images 사진을 장소별로 묶어 아이들이 골라 쓰게 한다 (2026-11-30). 파일 이름(확장자 뺀 것) → 장소
 ALBUM_PLACES = {
     '롤러코스터': ['n-coaster-stop-main', 's-coaster-stuck-b', 's-coaster-stuck-main', 's-wait-main', 't-coaster-b', 't-coaster-main'],
-    '관람차': ['n-million-main', 's-choco-main', 's-night-wheel-b', 's-wheel-rescue-b', 's-wheel-rescue-main', 't-fireworks-main', 't-kidsfree-main', 't-popup-b'],
-    '사파리': ['n-lion-escape-main', 'n-lion-report-main', 's-meerkat-b', 's-police-b'],
-    '입구·거리': ['n-closing-main', 'n-free-entry-main', 's-pass-b', 's-pass-main', 's-meerkat-main', 't-popup-main', 's-wait-b'],
-    '바다·항구': ['n-coaster-crash-main', 's-night-wheel-main', 's-police-main', 't-ferry-late-main', 't-fog-main', 't-official-main'],
-    '먹거리·물건': ['n-turtle-main', 's-choco-b', 't-event-main'],
+    '관람차': ['n-million-main', 's-choco-main', 'n-album-wheel', 's-night-wheel-b', 's-wheel-rescue-b', 's-wheel-rescue-main', 't-fireworks-main', 't-kidsfree-main', 't-popup-b'],
+    '사파리': ['album-giraffe', 'n-lion-escape-main', 'n-lion-report-main', 's-meerkat-b', 's-police-b'],
+    '입구·거리': ['n-album-market', 'album-parade', 'n-closing-main', 'n-free-entry-main', 's-pass-b', 's-pass-main', 's-meerkat-main', 't-popup-main', 's-wait-b'],
+    '바다·항구': ['album-last-ferry', 'n-coaster-crash-main', 's-night-wheel-main', 's-police-main', 't-ferry-late-main', 't-fog-main', 't-official-main'],
+    '먹거리·물건': ['album-churros', 'n-turtle-main', 's-choco-b', 't-event-main'],
 }
 ALBUM = []       # [{'img': 업로드 폴더 파일 이름, 'place': 장소, 'wide': 가로 사진인지}]
 ALBUM_IDS = set()
@@ -190,7 +189,7 @@ def make_assignment(fmt, n):
         pool = pools[truth]
         topic = pool[used[truth] % len(pool)] if pool else {'id': '', 'title': '', 'doc': '', 'brief': ''}
         used[truth] += 1
-        out[str(team)] = dict(topic_fields(topic), truth=truth)
+        out[str(team)] = dict(topic_fields(topic), truth=truth, assignmentId=uuid.uuid4().hex)
     return out
 
 
@@ -232,8 +231,21 @@ def quiz_current():
     return find_post(q['order'][q['idx']])
 
 
+STAGE_MINUTES = {'read': 10, 'make': 15, 'judge': 10, 'reveal': 5}
+
+
+def stage_timer():
+    step = DB['round'] + ':' + DB['phase']
+    timer = DB.get('timer') or {}
+    if timer.get('step') != step:
+        duration = STAGE_MINUTES[DB['phase']] * 60000
+        timer = {'step': step, 'end': now_ms() + duration, 'left': None}
+        DB['timer'] = timer
+    return timer
+
+
 def fresh_db():
-    return {'version': 1, 'phase': 'read', 'round': ROUNDS[0], 'teamCount': DEFAULT_TEAM_COUNT, 'posts': load_seed_posts(), 'judgments': {},
+    return {'classId': uuid.uuid4().hex, 'version': 1, 'phase': 'read', 'round': ROUNDS[0], 'teamCount': DEFAULT_TEAM_COUNT, 'posts': load_seed_posts(), 'judgments': {},
             'aiUsed': {}, 'assign': {}, 'quiz': None, 'updatedAt': now_ms()}
 
 
@@ -255,6 +267,7 @@ DB = None   # main()에서 불러온다 (운영실 자료 사진을 넣는 store
 
 def save_and_broadcast():
     """DB를 저장하고 열려 있는 모든 화면에 바뀌었다고 알린다. lock 안에서 호출할 것."""
+    stage_timer()
     DB['version'] += 1
     DB['updatedAt'] = now_ms()
     tmp = DB_PATH + '.tmp'
@@ -453,11 +466,12 @@ def state_for(team, admin=False):
     res = {'version': DB['version'], 'phase': DB['phase'], 'round': DB.get('round', ROUNDS[0]), 'rounds': ROUNDS, 'teamCount': DB['teamCount'], 'posts': posts, 'myJudgments': mine,
            'aiQuota': AI_QUOTA, 'aiUsed': DB['aiUsed'].get(str(team), 0) if team else 0,
            'aiEnabled': bool(GEMINI_KEY), 'maxPosts': POSTS_PER_ROUND, 'minPosts': MIN_POSTS_PER_ROUND}
+    res.update(classId=DB['classId'], timer=stage_timer().copy(), serverTime=now_ms())
     res['progress'] = round_progress()
     res['covers'] = round_covers()
     asg = (DB.get('assign') or {}).get(DB.get('round')) or {}
     if team and DB['phase'] in ('make', 'judge', 'reveal'):
-        res['assignment'] = asg_view(asg.get(str(team)))
+        res['assignment'] = asg_view(asg.get(str(team)), DB['round'])
     if team and DB['phase'] == 'make':
         res['album'] = ALBUM
     q = quiz()
@@ -469,7 +483,8 @@ def state_for(team, admin=False):
         res['scores'] = compute_scores()
         res['roundScores'] = compute_scores(DB.get('round'))
     if admin:
-        res['assignments'] = {k: asg_view(v) for k, v in asg.items()}
+        res['writingTeams'] = [int(k) for k, a in asg.items() if a.get('started')]
+        res['assignments'] = {k: asg_view(v, DB['round']) for k, v in asg.items()}
     if admin:
         res['judgments'] = DB['judgments']
         res['aiUsedAll'] = DB['aiUsed']
@@ -638,7 +653,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(state_for(team))
         if path == '/api/ch5/admin/state':
             if not self.is_admin():
-                return self.fail('운영자 비밀번호가 맞지 않습니다.', 403)
+                return self.fail('관리자 비밀번호를 확인해 주세요.', 403)
             with lock:
                 return self.send_json(state_for(None, admin=True))
         if path == '/api/ch5/stream':
@@ -714,6 +729,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, json.JSONDecodeError):
             return self.fail('요청 형식이 올바르지 않습니다.')
         routes = {
+            '/api/ch5/writing': self.writing, '/api/ch5/admin/timer': self.admin_timer,
             '/api/ch5/upload': self.upload, '/api/ch5/posts': self.save_post, '/api/ch5/judge': self.judge,
             '/api/ch5/ai/image': self.ai_image, '/api/ch5/ai/polish': self.ai_polish,
             '/api/ch5/admin/phase': self.admin_phase, '/api/ch5/admin/moderate': self.admin_moderate,
@@ -725,13 +741,49 @@ class Handler(BaseHTTPRequestHandler):
         if not fn:
             return self.fail('없는 주소입니다.', 404)
         if path.startswith('/api/ch5/admin/') and not self.is_admin():
-            return self.fail('운영자 비밀번호가 맞지 않습니다.', 403)
+            return self.fail('관리자 비밀번호를 확인해 주세요.', 403)
         try:
             fn(body)
         except ValueError as e:
             self.fail(str(e))
         except RuntimeError as e:
             self.fail(str(e), 502)
+
+    def writing(self, b):
+        with lock:
+            team = clean_team(b.get('team'))
+            a = DB.get('assign', {}).get(DB['round'], {}).get(str(team))
+            if (not a or DB['phase'] != 'make' or b.get('classId') != DB['classId']
+                    or b.get('round') != DB['round'] or b.get('assignment') != (a.get('assignmentId') or a.get('topicId'))):
+                raise ValueError('우리 조의 현재 주제를 다시 확인해 주세요.')
+            if not a.get('started'):
+                a['started'] = True
+                save_and_broadcast()
+            self.send_json({'ok': True})
+
+    def admin_timer(self, b):
+        with lock:
+            t = stage_timer()
+            if b.get('step') != t['step'] or b.get('classId') != DB['classId']:
+                raise ValueError('수업 단계가 바뀌었습니다.')
+            now = now_ms()
+            remaining = t['left'] if t['left'] is not None else max(0, t['end'] - now)
+            action = b.get('action')
+            if action == 'add':
+                if t['left'] is None:
+                    t['end'] = now + remaining + 180000
+                else:
+                    t['left'] = remaining + 180000
+            elif action == 'pause':
+                t['left'] = remaining
+            elif action == 'resume':
+                t.update(end=now + remaining, left=None)
+            elif action == 'reset':
+                t.update(end=now + STAGE_MINUTES[DB['phase']] * 60000, left=None)
+            else:
+                raise ValueError('타이머 동작을 확인해 주세요.')
+            save_and_broadcast()
+            self.send_json({'ok': True})
 
     def upload(self, b):
         if not clean_team(b.get('team')):
@@ -789,6 +841,9 @@ class Handler(BaseHTTPRequestHandler):
             asg = ((DB.get('assign') or {}).get(DB.get('round')) or {}).get(str(team))
             if not asg:
                 raise ValueError('아직 이 조에 배정된 주제가 없습니다. 관리자가 만들기 단계를 열어야 합니다.')
+            if b.get('classId') and (b['classId'] != DB['classId'] or b.get('assignment') != (asg.get('assignmentId') or asg.get('topicId'))):
+                raise ValueError('조의 주제가 바뀌었습니다. 현재 미션을 확인해 주세요.')
+            asg = asg_view(asg, DB['round'])
             post['secret'].update(truth=asg['truth'], topicId=asg.get('topicId', ''), topicTitle=asg.get('title', ''))
             if DB['phase'] != 'make':
                 raise ValueError('지금은 게시글을 만드는 시간이 아닙니다.')
@@ -840,7 +895,10 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('지금 화면에 나온 문제만 판별할 수 있습니다.')
                 if not q['open']:
                     raise ValueError('이 문제는 마감됐습니다. 다음 문제를 기다려 주세요.')
-            DB['judgments'][judgment_key(p['id'], team)] = {
+            key = judgment_key(p['id'], team)
+            if key in DB['judgments']:
+                return self.send_json({'ok': True, 'alreadySubmitted': True})
+            DB['judgments'][key] = {
                 'verdict': verdict, 'criterion': 'cross',
                 'reason': clean_text(b.get('reason'), 160), 'doc': clean_text(b.get('doc'), 120), 'at': now_ms()}
             save_and_broadcast()
@@ -913,7 +971,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 q = quiz()
                 if not q:
-                    raise ValueError('진행 중인 판별이 없습니다. 먼저 게임을 시작하세요.')
+                    raise ValueError('진행 중인 판별이 없습니다. 먼저 판별을 시작하세요.')
                 if act == 'close':
                     q['open'] = False; q['revealed'] = True
                 elif act == 'reopen':
@@ -950,7 +1008,8 @@ class Handler(BaseHTTPRequestHandler):
             if not pool:
                 raise ValueError('바꿀 주제가 없습니다.')
             t = random.choice(pool)
-            cur.update(topic_fields(t))
+            cur.pop('started', None)
+            cur.update(topic_fields(t), assignmentId=uuid.uuid4().hex)
             save_and_broadcast()
             self.send_json({'assignment': cur})
 
@@ -1045,6 +1104,9 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     global DB
     DB = read_db()
+    if not DB.get('classId') or not DB.get('timer'):
+        DB.setdefault('classId', uuid.uuid4().hex)
+        save_and_broadcast()
     load_album()
     srv =ThreadingHTTPServer((HOST, PORT), Handler)
     srv.daemon_threads = True

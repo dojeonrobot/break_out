@@ -1,47 +1,42 @@
 /* 도로그램 추가 기능 (2026-11-30). feed.html 의 본문 스크립트 다음에 읽는다.
-   1) 관리자 진행판(한 화면)과 설정  2) 배정 안내 줄  3) 도로랜드 사진첩  4) 빈칸 틀  5) 사진 손보기 */
+   1) 관리자 진행판(한 화면)과 설정  2) 배정 안내 줄  3) 도로랜드 사진첩  4) 빈칸 틀  5) 사진 편집 */
 
-/* 사진첩·빈칸 틀·사진 손보기는 사용자가 화면을 보고 고르기 전이라 주소에 ?preview=1 을 붙였을 때만 버튼이 보인다 (2026-11-30).
-   확정되면 이 줄과 feed-plus.css 의 「시안 확인 전」 규칙을 지운다. */
-if (new URLSearchParams(location.search).get('preview') === '1') document.body.classList.add('plus-on');
-
-// ---------- 배정 안내: 그대로 쓸 것 / 들통나는 곳 / 쓰는 요령 ----------
+// ---------- 배정 안내: 꼭 넣을 사실 / 실제 기록 / 쓰는 요령 ----------
 function asgLinesHTML(a) {
   const real = a.truth === 'real', main = real ? a.keep : a.catch;
   if (!main && !a.tip) return a.brief ? `<div class="msn-keep">${esc(a.brief)}</div>` : '';   /* 옛 배정(한 줄짜리) */
-  return `<dl class="msn-lines">${main ? `<div class="${real ? 'keep' : 'catch'}"><dt>${real ? '그대로 쓸 것' : '들통나는 곳'}</dt><dd>${esc(main)}</dd></div>` : ''}${a.tip ? `<div class="tip"><dt>쓰는 요령</dt><dd>${esc(a.tip)}</dd></div>` : ''}</dl>`;
+  return `<dl class="msn-lines">${main ? `<div class="${real ? 'keep' : 'catch'}"><dt>${real ? '꼭 넣을 사실' : '실제 기록'}</dt><dd>${esc(main)}</dd></div>` : ''}${a.tip ? `<div class="tip"><dt>쓰는 요령</dt><dd>${esc(a.tip)}</dd></div>` : ''}</dl>`;
 }
 /* 정답 해설에 들어가는 이유: 요령 문장은 빼고 앞의 둘만 */
 function asgWhy(a) { return (a.truth === 'real' ? a.keep : a.catch) || a.brief || a.title || ''; }
 
 // ---------- 관리자 진행판 ----------
-const AB_MIN = { read: 10, make: 15, judge: 10, reveal: 5 };   /* 단계별 기본 시간(분) */
 const AB_SHORT = { read: '예시', make: '만들기', judge: '판별', reveal: '공개' };
 const truthChip = t => `<span class="ab-chip ${t === 'real' ? 'real' : 'fake'}">${t === 'real' ? '진짜를 가짜처럼' : '가짜를 진짜처럼'}</span>`;
 const agoText = ms => { const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? '방금 올림' : `${m}분 전 올림`; };
 const teamsText = ts => ts.map(t => t + '조').join('·');
 
-function tmGet(d) {
-  let t = {}; try { t = JSON.parse(load('dorogram-timer') || '{}'); } catch (e) {}
-  const step = d.round + ':' + d.phase;
-  if (t.step !== step) { t = { step, end: Date.now() + AB_MIN[d.phase] * 60000, left: null }; tmSet(t); }
-  return t;
-}
-function tmSet(t) { store('dorogram-timer', JSON.stringify(t)); }
-const tmLeft = t => Math.max(0, t.left != null ? t.left : t.end - Date.now());
 function tmTick() {
-  const el = $('#abTimer'); if (!el || !AD.data) return;
-  const ms = tmLeft(tmGet(AD.data)), s = Math.ceil(ms / 1000);
-  el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-  el.classList.toggle('over', ms <= 0);
+  const d = S.data, timer = d?.timer;
+  const remaining = timer ? Math.max(0, timer.left ?? (timer.end - Date.now() - (S.clockOffset || 0))) : 0;
+  const seconds = Math.ceil(remaining / 1000);
+  const label = [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
+  const el = $('#abTimer');
+  if (el && timer) { el.textContent = label; el.classList.toggle('over', !remaining); }
+  for (const clock of $$('.class-clock')) {
+    clock.hidden = !timer || !S.team || isAdmin();
+    if (!clock.hidden) clock.textContent = (timer.left != null ? '일시정지 ' : '남은 시간 ') + label;
+  }
 }
 setInterval(tmTick, 500);
-function tmAct(a) {
-  if (!AD.data) return; const t = tmGet(AD.data);
-  if (a === 'add') { if (t.left != null) t.left += 180000; else t.end = Math.max(t.end, Date.now()) + 180000; }
-  if (a === 'pause') { if (t.left != null) { t.end = Date.now() + t.left; t.left = null; } else t.left = tmLeft(t); }
-  if (a === 'reset') { t.end = Date.now() + AB_MIN[AD.data.phase] * 60000; t.left = null; }
-  tmSet(t); adRender();
+async function tmAct(action) {
+  const d = AD.data;
+  if (!d?.timer) return;
+  if (action === 'pause' && d.timer.left != null) action = 'resume';
+  try {
+    await adApi('/admin/timer', {action, step: d.timer.step, classId: d.classId});
+    await refresh();
+  } catch (e) { toast(e.message); }
 }
 
 function adRender() {
@@ -70,16 +65,16 @@ function abHTML(d) {
   // 위: 지금 단계 + 3라운드 막대 + 다음 버튼
   const sum = d.phase === 'read' ? `예시 ${seedIds.size}개로 연습하는 시간입니다`
     : d.phase === 'make' ? `${n}개 조 중 ${up.length}개 조가 올렸습니다`
-    : d.phase === 'judge' ? (q && !q.done && cur ? `문제 ${q.idx + 1} / ${q.total} · 제출 ${voted.length} / ${n - 1}` : q ? '모든 문제가 끝났습니다' : '게임을 시작하면 첫 문제가 열립니다')
+    : d.phase === 'judge' ? (q && !q.done && cur ? `문제 ${q.idx + 1} / ${q.total} · 제출 ${voted.length} / ${n - 1}` : q ? '모든 문제가 끝났습니다' : '판별을 시작하면 첫 문제가 열립니다')
     : '라운드 점수가 모든 노트북에 나왔습니다';
   const steps = ROUND_ORDER.map((r, i) => `<div class="ab-rd"><b>${i + 1}라운드 ${ROUND_LABEL[r]}</b>${['read', 'make', 'judge', 'reveal'].map(ph => { const j = STEP_ORDER.findIndex(([a, b]) => a === ph && b === r);
     return j === k ? `<span class="now" aria-current="step">${AB_SHORT[ph]}</span>` : `<button type="button" class="${j < k ? 'done' : ''}" data-step="${ph}:${r}" title="${esc(stepName(ph, r))}(으)로 가기">${AB_SHORT[ph]}</button>`; }).join('')}</div>`).join('');
   const big = (attr, label, icon) => `<button type="button" class="btn btn-primary ab-go" ${attr}>${label}${ic(icon || 'arrow-right')}</button>`;
   let nb = '', note = '', sub = prev ? `<button type="button" class="btn btn-ghost" data-step="${prev.join(':')}">${ic('chevron-left')}이전 단계</button>` : '';
   if (d.phase === 'read') nb = big(`data-step="make:${f}"`, '다음: 만들기 시작');
-  else if (d.phase === 'make') { nb = big('data-quiz="start"', '다음: 판별 게임 시작'); note = missing.length ? `아직 안 올린 조 ${missing.length}개 (${teamsText(missing)})` : '모든 조가 올렸습니다'; }
+  else if (d.phase === 'make') { nb = big('data-quiz="start"', '다음: 판별 시작'); note = missing.length ? `아직 안 올린 조 ${missing.length}개 (${teamsText(missing)})` : '모든 조가 올렸습니다'; }
   else if (d.phase === 'judge') {
-    if (!q) nb = big('data-quiz="start"', '게임 시작', 'play');
+    if (!q) nb = big('data-quiz="start"', '판별 시작', 'play');
     else if (q.done || !cur) nb = big('data-quiz="next"', '라운드 점수 공개', 'trophy');
     else if (q.open) { nb = big('data-quiz="close"', '마감하고 정답 공개', 'eye'); note = waiters.length ? `제출을 기다리는 조 ${teamsText(waiters)}` : '모든 조가 제출했습니다'; }
     else { nb = big('data-quiz="next"', q.idx + 1 >= q.total ? '라운드 점수 공개' : '다음 문제', q.idx + 1 >= q.total ? 'trophy' : 'arrow-right'); note = '정답과 해설이 모든 노트북에 나왔습니다'; sub = `<button type="button" class="btn btn-ghost" data-quiz="reopen">${ic('rotate-ccw')}다시 열기</button>`; }
@@ -96,7 +91,7 @@ function abHTML(d) {
     left = `<div class="ab-tgrid${dense ? ' dense' : ''}" style="--cols:${cols}">${teams.map(t => `<article class="ab-card ab-tc"><header><b>${t}조</b></header><p class="ab-topic">예시 ${L} 풀어 보기</p><div class="ab-num">${seedDone[t] || 0}<small> / ${seedIds.size}개</small></div><footer></footer></article>`).join('')}</div>`;
   } else if (d.phase === 'make') {
     left = `<div class="ab-tgrid${dense ? ' dense' : ''}" style="--cols:${cols}">${teams.map(t => { const a = asg[String(t)], p = postOf(t), ret = p && p.status === 'returned', ok = p && !ret && p.reviewed;
-      const pv = !p ? `<div class="ab-pv none"><span class="ph"></span><div>아직 안 올림</div></div>`
+      const pv = !p ? `<div class="ab-pv none"><span class="ph"></span><div>${(d.writingTeams || []).includes(t) ? '작성 시작' : '작성 전'}</div></div>`
         : `<div class="ab-pv">${p.imageId ? `<img src="${imgSrc(p.imageId)}" alt="">` : '<span class="ph"></span>'}<div><span class="t"><b>${esc((p.author || {}).name || '')}</b> · ${esc(p.title || (p.body || '').split('\n')[0] || '')}</span>${ret ? `<span class="ab-chip warn">돌려보냄${p.note ? ' · ' + esc(p.note.slice(0, 16)) : ''}</span>` : `<small>${agoText(p.updatedAt || p.createdAt || Date.now())}${ok ? '' : ' · 검토 전'}</small>`}</div></div>`;
       const acts = !p ? (a ? `<button type="button" class="btn btn-ghost" data-adreassign="${t}">주제 다시 뽑기</button>` : '')
         : `<button type="button" class="btn btn-ghost" data-open="${p.id}" title="크게 보기" aria-label="${t}조 글 크게 보기">${dense ? ic('maximize-2') : '크게 보기'}</button>${ret ? '' : `<button type="button" class="btn btn-ghost" data-adreturn="${p.id}" title="돌려보내기" aria-label="${t}조 글 돌려보내기">${dense ? ic('undo-2') : '돌려보내기'}</button>${ok ? `<button type="button" class="ab-chip real ab-endr" data-adpass="${p.id}" data-undo="1" style="border:0;cursor:pointer" title="누르면 검토 표시를 지웁니다">${ic('check')}검토 끝</button>` : `<button type="button" class="btn ab-pass ab-endr" data-adpass="${p.id}">통과</button>`}`}`;
@@ -109,21 +104,21 @@ function abHTML(d) {
       return `<i class="${cls}"><b>${t}</b>${txt}</i>`; }).join('');
     left = `<div class="ab-quiz"><div class="ab-card ab-q"><div class="ab-qhd"><span class="no">문제 ${q.idx + 1} / ${q.total}</span><b>${cur.team}조 글</b>${truthChip(truth)}<button type="button" class="btn btn-ghost" data-open="${cur.id}">${ic('maximize-2')}크게 보기</button></div>
         <div class="ab-post">${cur.imageId ? `<img src="${imgSrc(cur.imageId)}" alt="">` : '<span class="ph"></span>'}<div><b>${esc(cur.title || (cur.body || '').split('\n')[0] || '')}</b><small>${esc((cur.author || {}).name || '')} · ${esc(s.topicTitle || '')}</small></div></div>
-        <p class="ab-why"><b>${truth === 'real' ? '그대로 쓴 것' : '들통나는 곳'}</b>${esc(s.clue || '-')}</p></div>
+        <p class="ab-why"><b>${truth === 'real' ? '그대로 쓴 것' : '실제 기록'}</b>${esc(s.clue || '-')}</p></div>
       <div class="ab-card ab-votes"><h3>${ic('users')}제출한 조<span>${voted.length} / ${n - 1}</span></h3><div class="ab-dots">${dots}</div>
         <div class="ab-qlist"><small>문제</small>${Array.from({ length: q.total }, (_, i) => `<span class="${i < q.idx ? 'd' : i === q.idx ? 'n' : ''}">${i + 1}</span>`).join('')}</div></div></div>`;
   } else if (d.phase === 'judge' && !q) {
-    left = `<div class="ab-card ab-empty">「게임 시작」을 누르면 모든 노트북에 첫 문제가 뜹니다.</div>`;
+    left = `<div class="ab-card ab-empty">「판별 시작」을 누르면 모든 노트북에 첫 문제가 뜹니다.</div>`;
   } else {
     left = `<div class="ab-scores">${abScoreTbl(`${roundIdx(f) + 1}라운드 ${L}`, d.roundScores || [], false)}${abScoreTbl('누적', d.scores || [], true)}</div>`;
   }
 
   // 오른쪽: 남은 시간 · 지금 할 일 · 누적 점수
-  const tm = tmGet(d), li = (ok, t) => `<li class="${ok ? 'ok' : ''}">${ic(ok ? 'circle-check' : 'circle')}<span>${t}</span></li>`;
+  const tm = d.timer || {}, li = (ok, t) => `<li class="${ok ? 'ok' : ''}">${ic(ok ? 'circle-check' : 'circle')}<span>${t}</span></li>`;
   const tried = teams.filter(t => seedDone[t]).length;
   const todo = d.phase === 'read' ? [li(tried === n, `조마다 예시 풀어 보기 (${tried} / ${n}개 조)`), li(false, '시간이 끝나면 「만들기 시작」')]
-    : d.phase === 'make' ? [li(up.length > 0 && reviewed === up.length, `올라온 글 검토 (${up.length}개 중 ${reviewed}개 끝)`), ...(returned ? [li(false, `돌려보낸 글 ${returned}개 다시 올라오는지 보기`)] : []), li(!missing.length, missing.length ? `${teamsText(missing)} 도와주기` : '모든 조가 올림'), li(false, '시간이 끝나면 「판별 게임 시작」')]
-    : d.phase === 'judge' ? (q && cur && !q.done ? [li(!waiters.length, waiters.length ? `${teamsText(waiters)} 제출 기다리기` : '모든 조 제출'), li(!!q.revealed, '「마감하고 정답 공개」'), li(false, q.idx + 1 >= q.total ? '해설을 읽고 「라운드 점수 공개」' : '해설을 읽고 「다음 문제」')] : [li(false, q ? '「라운드 점수 공개」' : '「게임 시작」')])
+    : d.phase === 'make' ? [li(up.length > 0 && reviewed === up.length, `올라온 글 검토 (${up.length}개 중 ${reviewed}개 끝)`), ...(returned ? [li(false, `돌려보낸 글 ${returned}개 다시 올라오는지 보기`)] : []), li(!missing.length, missing.length ? `${teamsText(missing)} 도와주기` : '모든 조가 올림'), li(false, '시간이 끝나면 「판별 시작」')]
+    : d.phase === 'judge' ? (q && cur && !q.done ? [li(!waiters.length, waiters.length ? `${teamsText(waiters)} 제출 기다리기` : '모든 조 제출'), li(!!q.revealed, '「마감하고 정답 공개」'), li(false, q.idx + 1 >= q.total ? '해설을 읽고 「라운드 점수 공개」' : '해설을 읽고 「다음 문제」')] : [li(false, q ? '「라운드 점수 공개」' : '「판별 시작」')])
     : [li(true, '라운드 점수 발표'), li(false, next ? `「${esc(stepName(...next))}」 열기` : '마무리')];
   const rank = (d.scores || []).filter(r => r.total > 0).slice(0, 3);
   const side = `<div class="ab-side">
@@ -187,11 +182,12 @@ function frameApply() {
   if (!t('what')) { $('#frameErr').textContent = '무슨 일인지 채워 주세요.'; return; }
   if (f.format === 'news' && !t('num')) { $('#frameErr').textContent = '기사는 숫자 칸도 채워 주세요.'; return; }
   if ((f.body || '').trim() && !confirm('지금 쓴 글을 빈칸 틀 글로 바꿀까요?')) return;
+  S.changedWriting = true;
   f.body = r.body; if (f.format === 'news' && r.quoteText) { f.quoteText = r.quoteText; f.quoteWho = r.quoteWho; }
   $('#frameDlg').hidden = true; fillForm(); toast('글에 넣었습니다. 더 고쳐 써도 됩니다.');
 }
 
-// ---------- 사진 손보기: 자르기 · 밝기 · 흐림 · 글자 · 다른 사진 붙이기 ----------
+// ---------- 사진 편집: 자르기 · 밝기 · 흐림 · 글자 · 다른 사진 붙이기 ----------
 const PE = { img: null, ov: null, drag: null };
 const PE_RATIOS = [['orig', '원본'], ['16:9', '가로 16:9'], ['9:16', '세로 9:16'], ['1:1', '정사각']];
 const PE_COLORS = ['#ffffff', '#ffe14d', '#ff4d5e', '#111111'];
@@ -226,13 +222,13 @@ function peTools() {
   icons();
 }
 function editOpen() {
-  const id = S.form && S.form.imageId; if (!id) return;
-  const im = new Image(); im.onload = () => { PE.img = im; peInit(); $('#editErr').textContent = ''; $('#editDlg').hidden = false; peTools(); peDraw(); };
+  const form = S.form, id = form?.imageId; if (!id) return;
+  const im = new Image(); im.onload = () => { if (S.form !== form || S.data.phase !== 'make') return; PE.img = im; peInit(); $('#editErr').textContent = ''; $('#editDlg').hidden = false; peTools(); peDraw(); };
   im.onerror = () => toast('사진을 열지 못했습니다.'); im.src = imgSrc(id);
 }
 async function editSave() {
-  const b = $('[data-plus="edit-save"]'); b.disabled = true;
-  try { const r = await api('/upload', { team: S.team, dataUrl: $('#peCanvas').toDataURL('image/jpeg', .86) }); S.form.imageId = r.imageId; $('#editDlg').hidden = true; fillForm(); toast('손본 사진을 넣었습니다.'); }
+  const form = S.form, b = $('[data-plus="edit-save"]'); b.disabled = true;
+  try { const r = await api('/upload', { team: S.team, dataUrl: $('#peCanvas').toDataURL('image/jpeg', .86) }); if (S.form === form && S.data.phase === 'make') { S.changedWriting = true; form.imageId = r.imageId; $('#editDlg').hidden = true; fillForm(); toast('편집한 사진을 넣었어요.'); } }
   catch (e) { $('#editErr').textContent = e.message || '사진을 저장하지 못했습니다.'; }
   b.disabled = false;
 }
@@ -285,15 +281,58 @@ function miRender() {
     dlg.innerHTML = '<div class="modal-box mi-box" id="miBox"></div>'; document.body.appendChild(dlg);
     const old = tutShow; tutShow = (ph, force) => { const a = S.data && S.data.assignment;
       if (ph !== 'make' || !S.team || S.screen || isAdmin() || !a) return old(ph, force);
-      const key = `dorogram-mi-${S.team}-${curRound()}-${a.topicId || ''}`; if (!force && load(key) === '1') return;
+      const key = `dorogram-mi-${S.data.classId}-${S.team}-${curRound()}-${a.assignmentId || a.topicId || ''}`; if (!force && load(key) === '1') return;
       store(key, '1'); miOpen(v); }; } }
+
+const cameraDialog = $('#cameraDialog'), cameraView = $('#cameraView');
+let cameraRequest = 0;
+function stopCamera() {
+  cameraRequest++;
+  if (cameraView.srcObject) {
+    cameraView.srcObject.getTracks().forEach(track => track.stop());
+    cameraView.srcObject = null;
+  }
+  $('#cameraCapture').disabled = true;
+}
+cameraDialog.addEventListener('close', stopCamera);
+window.addEventListener('pagehide', () => { if (cameraDialog.open) cameraDialog.close(); stopCamera(); });
+$('#cameraClose').onclick = () => cameraDialog.close();
+$('#cameraOpen').onclick = async () => {
+  const request = ++cameraRequest;
+  const status = $('#cameraStatus');
+  cameraDialog.showModal();
+  status.textContent = '카메라 연결을 허용해 주세요.';
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video: true, audio: false});
+    if (!cameraDialog.open || request !== cameraRequest) { stream.getTracks().forEach(track => track.stop()); return; }
+    cameraView.srcObject = stream;
+    await cameraView.play();
+    if (request !== cameraRequest) return;
+    status.textContent = '촬영할 물건을 화면에 맞추세요.';
+    $('#cameraCapture').disabled = false;
+  } catch (_) {
+    if (request !== cameraRequest) return;
+    stopCamera();
+    status.textContent = '카메라를 열 수 없어요. 창을 닫고 사진첩이나 내 사진을 이용하세요.';
+  }
+};
+$('#cameraCapture').onclick = async () => {
+  const form = S.form;
+  if (!cameraView.videoWidth || !cameraDialog.open) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = cameraView.videoWidth; canvas.height = cameraView.videoHeight;
+  canvas.getContext('2d').drawImage(cameraView, 0, 0);
+  cameraDialog.close(); stopCamera();
+  const photo = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .85));
+  if (photo && form === S.form) await uploadFile(photo);
+};
 
 // ---------- 누르기·입력 ----------
 document.addEventListener('click', e => {
   const tm = e.target.closest('[data-tm]'); if (tm) { tmAct(tm.dataset.tm); return; }
   const ap = e.target.closest('[data-album-place]'); if (ap) { ALB.place = ap.dataset.albumPlace; albumRender(); return; }
   const ai = e.target.closest('[data-album-img]');
-  if (ai) { const id = ai.dataset.albumImg, cb = ALB.cb; $('#albumDlg').hidden = true; ALB.cb = null; if (cb) cb(id); else { S.form.imageId = id; fillForm(); } return; }
+  if (ai) { const id = ai.dataset.albumImg, cb = ALB.cb; $('#albumDlg').hidden = true; ALB.cb = null; if (cb) cb(id); else { S.changedWriting = true; S.form.imageId = id; fillForm(); } return; }
   const pr = e.target.closest('[data-pe-ratio]'); if (pr) { PE.ratio = pr.dataset.peRatio; PE.ox = PE.oy = 0; peTools(); peDraw(); return; }
   const pc = e.target.closest('[data-pe-color]'); if (pc) { PE.tcolor = pc.dataset.peColor; peTools(); peDraw(); return; }
   if (['albumDlg', 'frameDlg', 'editDlg'].includes(e.target.id)) { e.target.hidden = true; return; }   /* 바깥을 누르면 닫힘 */

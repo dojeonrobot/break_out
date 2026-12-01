@@ -184,15 +184,26 @@
     return `${head}
       <div class="types" role="group" aria-label="문서 종류">${chips.map(([k, l]) => `<button type="button" data-type="${k}" aria-pressed="${S.type === k}">${l}<span>${counts[k]}</span></button>`).join('')}</div>
       <div class="list-h">${S.q ? '' : `<b>${S.type === 'all' ? '전체 문서' : TYPES[S.type].label}</b> 최근 등록 순`}</div>
-      <div class="rows">${list.length ? list.map(x => rowHTML(x, toks)).join('') : `<div class="empty"><b>「${esc(S.q)}」이(가) 들어간 문서가 없습니다</b>다른 말이나 숫자로 다시 찾아보세요. 전수 문서 어디에도 없는 사건·시설·동물은 세계에 없는 것입니다.</div>`}</div>`;
+      <div class="rows">${list.length ? list.map(x => rowHTML(x, toks)).join('') : `<div class="empty"><b>「${esc(S.q)}」이(가) 들어간 문서가 없습니다</b>사건 이름, 장소, 날짜 중 하나로 다시 찾아보세요.</div>`}</div>`;
   }
+  const context = new URLSearchParams(location.search);
+  const source = context.get('source') || '';
+  const channel = /^dorogram-archive-[0-9]+-[0-9]+$/.test(source) && typeof BroadcastChannel === 'function' ? new BroadcastChannel(source) : null;
+  let request = 0, replyTimer;
+  if (channel) channel.onmessage = ({data}) => {
+    if (data?.type !== 'document-received' || data.request !== request) return;
+    clearTimeout(replyTimer);
+    const status = $('#evidenceStatus');
+    if (status) status.textContent = data.accepted ? '근거 문서를 선택했어요. 판별 화면으로 돌아가세요.' : '문제가 바뀌었거나 우리 조가 이미 제출했어요.';
+    if (data.accepted) window.close();
+  };
   function docHTML(d, toks) {
     const isNum = v => /^[\d,.\s%~+-]+(?:만|천|억|명|개|원|장|대|건|분|시간|m|km|kg|석|마리|세트|면|종)?[\s\S]{0,4}$/.test(String(v));
     const tables = (d.tables || []).map(t => `<div class="tbl">${t.title ? `<h2>${esc(t.title)}</h2>` : ''}<div class="tbl-scroll"><table><thead><tr>${t.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i > 0 && isNum(c) ? 'num' : ''}">${hl(c, toks)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('');
     const rel = docs.filter(x => x.id !== d.id).map(x => ({ x, n: (x.tags || []).filter(t => (d.tags || []).includes(t)).length })).filter(o => o.n > 0).sort((a, b) => b.n - a.n).slice(0, 4).map(o => o.x);
     return `<article class="doc">
       <button type="button" class="back" id="backBtn">${ic('arrow-left')}${S.q ? `「${esc(S.q)}」 검색 결과로` : '문서 목록으로'}</button>
-      <div class="doc-top"><b>${TYPES[d.type].label}</b><span>문서 번호 ${esc(d.id.toUpperCase())}</span>${d.complete ? '<span class="complete">전수 목록 · 여기 없으면 없는 것</span>' : ''}</div>
+      <div class="doc-top"><b>${TYPES[d.type].label}</b><span>문서 번호 ${esc(d.id.toUpperCase())}</span>${d.complete ? '<span class="complete">해당 기간의 전체 기록</span>' : ''}</div>
       <h1>${hl(d.title, toks)}</h1>
       <p class="by"><span>등록 ${fmtDate(d.date)}</span><span>${esc(D.org)} ${esc(d.dept)}</span></p>
       <p class="summary">${hl(d.summary, toks)}</p>
@@ -200,6 +211,7 @@
       ${tables}
       ${(d.tags || []).length ? `<div class="tags">${d.tags.map(t => `<button type="button" data-q="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : ''}
       ${rel.length ? `<div class="related"><h2>관련 문서</h2><ul>${rel.map(x => `<li><button type="button" data-doc="${x.id}">${esc(x.title)}</button></li>`).join('')}</ul></div>` : ''}
+      ${channel ? '<div><button type="button" class="go" id="useEvidence">이 문서를 근거로 선택</button> <span id="evidenceStatus" role="status"></span></div>' : ''}
       <div class="doc-foot"><span>ⓒ ${esc(D.org)} · 이 문서의 숫자는 ${fmtDate(d.date)} 기준입니다.</span><code>archive.html#doc=${esc(d.id)}</code></div>
     </article>`;
   }
@@ -222,6 +234,13 @@
     const d = e.target.closest('[data-doc]'); if (d) { S.doc = d.dataset.doc; render(); pushUrl(); return; }
     const t = e.target.closest('[data-type]'); if (t) { S.type = t.dataset.type; render(); return; }
     const q = e.target.closest('[data-q]'); if (q) { S.q = q.dataset.q; S.doc = null; render(); pushUrl(); return; }
+    if (channel && e.target.closest('#useEvidence') && S.doc) {
+      request = crypto.getRandomValues(new Uint32Array(1))[0];
+      channel.postMessage({type: 'select-document', request, post: context.get('post'), doc: S.doc, team: context.get('team'), classId: context.get('class')});
+      clearTimeout(replyTimer);
+      replyTimer = setTimeout(() => { if ($('#evidenceStatus')) $('#evidenceStatus').textContent = '판별 화면에서 근거 문서를 직접 선택해 주세요.'; }, 1500);
+      return;
+    }
     if (e.target.closest('#backBtn')) { S.doc = null; render(); pushUrl(); }
   });
   window.addEventListener('popstate', () => { readUrl(); render(); });

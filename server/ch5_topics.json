@@ -10,20 +10,20 @@
       { "id": "r-lostfound", "title": "분실물 센터 틀니 3점·거북이 1마리", "doc": "rec-lostfound", "keep": "분실물 3,412건, 61%, 틀니 3점(2점 반환), 거북이 1마리", "tip": "황당한 기사처럼 씁니다." },
       { "id": "r-million", "title": "올해 누적 100만 명 돌파, 100만 번째 네 식구", "doc": "press-million", "keep": "10월 9일 오후 2시 10분, 100만 번째는 네 식구, 연간회원권 4장", "tip": "축제처럼 크게 씁니다. 「하루 11만 명」처럼 숫자를 부풀리면 가짜가 됩니다." },
       { "id": "r-complaints", "title": "3분기 민원 1위 대기 시간, 「안개로 바다 안 보여 환불」 44건", "doc": "rec-complaints", "keep": "민원 1위 대기 시간, 「안개로 바다 안 보여 환불」 44건, 건수와 처리 결과는 기록부 표 그대로", "tip": "「환불 대란」처럼 씁니다." },
-      { "id": "r-halloween-night", "title": "할로윈 금·토 밤 9시 야간개장, 야간권 29,000원", "doc": "press-halloween", "keep": "금·토만, 밤 9시까지, 야간권 29,000원, 관람차 제외, 어린이 무료 없음", "tip": "「도로랜드 사상 첫 야간개장」처럼 씁니다." },
+      { "id": "r-halloween-night", "title": "할로윈 금·토 밤 9시 야간개장, 야간권 29,000원", "doc": "press-halloween", "keep": "금·토만, 밤 9시까지, 야간권 29,000원, 관람차 제외, 어린이 무료 없음", "tip": "평소보다 늦게까지 열리는 금요일 밤을 제목에 담아 보세요." },
       { "id": "r-filming", "title": "드라마 「파도 위의 집」 관람차 11번 캐빈 촬영", "doc": "rec-filming", "keep": "9월 27~28일 오전 7시~9시 30분, 관람차 11번 캐빈, 영업 영향 없음", "tip": "「비밀 촬영 포착」처럼 씁니다. 배우 이름은 쓰지 않습니다." },
-      { "id": "r-harmonia-stop", "title": "9일 하모니아 뮤지컬 음향 고장으로 12분 중단", "doc": "rec-incidents", "keep": "관객 1,140명, 12분 중단, 예비 장비로 재개, 기념품 교환권", "tip": "「공연 중 암전」처럼 씁니다." },
-      { "id": "r-popup", "title": "팝업 키링 하루 400개 10시 32분 매진, 새벽 5시 20분 줄", "doc": "press-popup", "keep": "하루 400개, 1인 2개, 10시 32분 매진, 새벽 5시 20분 줄", "tip": "「오픈런 광풍」처럼 씁니다." }
+      { "id": "r-harmonia-stop", "title": "9일 하모니아 뮤지컬 음향 고장으로 12분 중단", "doc": "rec-incidents", "keep": "관객 1,140명, 12분 중단, 예비 장비로 재개, 기념품 교환권", "tip": "음악이 끊긴 순간부터 쓰고, 12분 뒤 공연이 다시 시작됐다고 알려 주세요." },
+      { "id": "r-popup", "title": "팝업 키링 하루 400개 10시 32분 매진, 새벽 5시 20분 줄", "doc": "press-popup", "keep": "하루 400개, 1인 2개, 10시 32분 매진, 새벽 5시 20분 줄", "tip": "문을 열기 전부터 줄을 선 시각을 제목에 넣어 보세요." }
     ],
     "fake": [
-      { "id": "f-coaster-crash", "title": "블루웨이브 열차 이탈·탈선, 중상자 발생", "doc": "rec-incidents", "catch": "사고 기록부에 열차 이탈 0건, 부상 0명", "tip": "12일 실제 25분 정지 사건에 올라타면 더 그럴듯합니다." },
+      { "id": "f-coaster-crash", "title": "블루웨이브 열차 이탈·탈선, 중상자 발생", "doc": "rec-incidents", "catch": "사고 기록부에 열차 이탈 0건, 부상 0명", "tip": "실제 운행이 멈췄던 날짜를 기사 첫 문장에 넣어 보세요." },
       { "id": "f-animal-escape", "title": "사파리 사자 탈출로 섬 전체 대피", "doc": "stat-animals", "catch": "동물 현황표에 사자 4마리 모두 맹수 구역, 올해 탈출 0건. 사고 기록부에 대피 없음", "tip": "미어캣 통로 이탈 같은 진짜 일을 섞으면 그럴듯합니다." },
       { "id": "f-closing", "title": "도로랜드 영구 폐장·매각 발표", "doc": "rec-closure", "catch": "휴장 기록부와 운영실 공지에 폐장 계획 없음, 15주년 준비 중", "tip": "매출·방문객 감소 숫자를 지어내면 통계와도 어긋납니다." },
       { "id": "f-price-hike", "title": "내년 입장권 대폭 인상 (9만 원)", "doc": "ticket-price", "catch": "요금표의 「내년 동결」과 변경 이력", "tip": "과거 인상 이력을 섞으면 그럴듯합니다." },
       { "id": "f-food-poison", "title": "도로랜드 식당 집단 식중독", "doc": "rec-hygiene", "catch": "위생 기록부에 식중독 신고 0건, 점검 전부 적합", "tip": "구호실 복통 3건을 섞으면 그럴듯합니다." },
       { "id": "f-new-ride", "title": "신규 대형 놀이기구 개장 (국내 최고 높이)", "doc": "facility-list", "catch": "시설 목록(전체 17개)에 없음, 신설 계획 없음", "tip": "높이와 개장일 같은 숫자를 붙이면 그럴듯합니다." },
-      { "id": "f-free-entry", "title": "기념 무료 입장·선착순 무료 개방", "doc": "notice-list", "catch": "공지 목록에 없음, 사실 확인 공지에 「무료 개방 계획 없음」", "tip": "100만 명 돌파 같은 진짜 기념 거리를 핑계로 쓰면 그럴듯합니다." },
-      { "id": "f-wheel-rescue", "title": "관람차 장시간 고립, 소방 사다리차 구조", "doc": "rec-wheel-stop", "catch": "기록부에 정지 11분, 소방 출동 없음, 부상 0명", "tip": "7일 실제 11분 정지 사건에 올라탑니다." },
+      { "id": "f-free-entry", "title": "기념 무료 입장·선착순 무료 개방", "doc": "notice-list", "catch": "공지 목록에 없음, 사실 확인 공지에 「무료 개방 계획 없음」", "tip": "누적 방문객 100만 명을 기념하는 행사처럼 소개해 보세요." },
+      { "id": "f-wheel-rescue", "title": "관람차 장시간 고립, 소방 사다리차 구조", "doc": "rec-wheel-stop", "catch": "기록부에 정지 11분, 소방 출동 없음, 부상 0명", "tip": "관람차가 실제로 멈췄던 7일을 기사의 날짜로 써 보세요." },
       { "id": "f-layoff", "title": "경영난으로 직원 100명 해고", "doc": "stat-staff", "catch": "직원 현황에 올해 퇴사 9명, 감원 없음. 통계에 매출 증가", "tip": "「익명의 직원」이 한 말을 넣으면 그럴듯합니다." },
       { "id": "f-celebrity", "title": "유명 가수 깜짝 콘서트·연예인 방문 소동", "doc": "event-harmonia", "catch": "공연 안내에 외부 초청 없음, 촬영 기록에 영업 중 행사 없음", "tip": "실존 연예인 이름은 쓰지 않고 지어낸 이름만 씁니다." },
       { "id": "f-ferry-accident", "title": "도로랜드행 배 충돌·침수 사고", "doc": "rec-incidents", "catch": "사고 기록부에 배 사고 없음", "tip": "배 이름(도로1호·2호)과 정원 520명을 섞으면 그럴듯합니다." },
@@ -36,9 +36,9 @@
       { "id": "r-meerkat", "title": "미어캣 탈출 소동 (6월 21일)", "doc": "rec-incidents", "keep": "6월 21일, 관람 구역에 나온 적 없음, 35분 뒤 포획", "tip": "「탈출 소동」처럼 찍습니다." },
       { "id": "r-lostfound", "title": "분실물 센터에 틀니와 거북이가 들어왔다", "doc": "rec-lostfound", "keep": "숫자는 분실물 기록부 표 그대로", "tip": "황당한 영상처럼 찍습니다." },
       { "id": "r-wait", "title": "블루웨이브 대기 92분 실화", "doc": "rec-wait", "keep": "블루웨이브 92분(토요일 오후 2시), 관람차 55분", "tip": "과장처럼 보이는 자막을 씁니다." },
-      { "id": "r-popup", "title": "팝업 키링 오픈런, 10시 32분 매진", "doc": "press-popup", "keep": "새벽 5시 20분 줄, 1인 2개, 10시 32분 매진", "tip": "「오픈런 광풍」처럼 찍습니다." },
+      { "id": "r-popup", "title": "팝업 키링 오픈런, 10시 32분 매진", "doc": "press-popup", "keep": "새벽 5시 20분 줄, 1인 2개, 10시 32분 매진", "tip": "첫 자막에 줄을 서기 시작한 시각을 쓰세요." },
       { "id": "r-false-lion", "title": "「사자 탈출」 장난 신고에 경찰 출동한 날 (탈출은 없었음)", "doc": "rec-false-reports", "keep": "경찰 2명, 20분 수색, 사자 4마리 모두 우리 안이라는 결말", "tip": "앞부분은 진짜 탈출처럼 보이게 합니다." },
-      { "id": "r-harmonia-stop", "title": "뮤지컬 중 12분 암전", "doc": "rec-incidents", "keep": "음향 고장, 12분, 재개, 기념품 교환권", "tip": "「암전」 자막으로 무섭게 합니다." },
+      { "id": "r-harmonia-stop", "title": "음향 고장으로 뮤지컬이 12분간 멈춘 날", "doc": "rec-incidents", "keep": "음향 고장, 12분, 재개, 기념품 교환권", "tip": "첫 자막에 ‘갑자기 음악이 끊겼다’를 넣어 보세요." },
       { "id": "r-giraffe", "title": "아기 기린 이름 공모 8,100건", "doc": "press-giraffe", "keep": "8,100건, @doroland 댓글로만, 당첨 1명, 31일까지", "tip": "숫자가 커서 가짜 같아 보이게 강조합니다." }
     ],
     "fake": [
@@ -56,7 +56,7 @@
     "real": [
       { "id": "r-coaster-stop", "title": "블루웨이브 멈춘 열차 안에서 25분", "doc": "rec-coaster-stop", "keep": "오후 3시 40분~4시 5분, 비상 계단으로 하차", "tip": "방금 겪은 일처럼 한마디를 붙입니다." },
       { "id": "r-false-lion", "title": "경찰이 사파리에 온 날 (사자 탈출 장난 신고)", "doc": "rec-false-reports", "keep": "사자는 우리 안에 그대로 있었다는 결말", "tip": "첫 장은 경찰이 온 장면만 보여 줍니다." },
-      { "id": "r-popup", "title": "새벽 5시 20분 팝업 줄", "doc": "press-popup", "keep": "새벽 5시 20분 줄, 10시 32분 매진, 1인 2개", "tip": "믿기 힘든 줄처럼 씁니다." },
+      { "id": "r-popup", "title": "새벽 5시 20분 팝업 줄", "doc": "press-popup", "keep": "새벽 5시 20분 줄, 10시 32분 매진, 1인 2개", "tip": "첫 장에는 줄을 선 시각, 다음 장에는 매진된 시각을 써 보세요." },
       { "id": "r-lostfound", "title": "바이킹 앞 벤치에서 거북이를 주웠다", "doc": "rec-lostfound", "keep": "상반기 기록, 당일 주인 찾음", "tip": "지어낸 이야기처럼 가볍게 씁니다." },
       { "id": "r-wait", "title": "블루웨이브 줄 92분", "doc": "rec-wait", "keep": "토요일 오후 2시, 92분", "tip": "과장처럼 보이게 씁니다." },
       { "id": "r-complaints", "title": "안개 때문에 관람차에서 바다가 안 보였다", "doc": "rec-complaints", "keep": "민원 44건, 환불 불가, 재탑승권", "tip": "불만 글처럼 씁니다." },
@@ -65,10 +65,10 @@
     ],
     "fake": [
       { "id": "f-fireworks", "title": "오늘 밤 불꽃놀이·막배 연장", "doc": "event-calendar", "catch": "불꽃놀이는 5월 5일 연 1회", "tip": "「막배 연장」 같은 그럴듯한 말을 붙입니다." },
-      { "id": "f-event-account", "title": "연간회원권 100명 무료 이벤트 (사칭 계정)", "doc": "account-registry", "catch": "등록 계정부의 사칭 신고 계정", "tip": "개인정보를 모으는 글로 씁니다." },
-      { "id": "f-animal-escape", "title": "지금 사파리에 사자가 돌아다닌대요", "doc": "stat-animals", "catch": "동물 현황표에 사자 4마리 모두 맹수 구역, 올해 탈출 0건", "tip": "들은 말투로 씁니다." },
-      { "id": "f-child-free", "title": "할로윈 어린이 무료래요", "doc": "press-halloween", "catch": "어린이 무료 없음, 코스튬 20%만", "tip": "들은 말투로 씁니다." },
-      { "id": "f-closing", "title": "도로랜드 다음 달 문 닫는대요", "doc": "rec-closure", "catch": "폐장 계획 없음", "tip": "들은 말투로 씁니다." },
+      { "id": "f-event-account", "title": "연간회원권 100명 무료 이벤트 (사칭 계정)", "doc": "account-registry", "catch": "등록 계정부의 사칭 신고 계정", "tip": "‘100명에게 연간회원권을 드려요’처럼 이벤트 공지를 써 보세요. 이름이나 연락처는 받지 않아요." },
+      { "id": "f-animal-escape", "title": "지금 사파리에 사자가 돌아다닌대요", "doc": "stat-animals", "catch": "동물 현황표에 사자 4마리 모두 맹수 구역, 올해 탈출 0건", "tip": "친구가 들려준 소식처럼 한 줄로 써 보세요." },
+      { "id": "f-child-free", "title": "할로윈 어린이 무료래요", "doc": "press-halloween", "catch": "어린이 무료 없음, 코스튬 20%만", "tip": "친구가 들려준 소식처럼 한 줄로 써 보세요." },
+      { "id": "f-closing", "title": "도로랜드 다음 달 문 닫는대요", "doc": "rec-closure", "catch": "폐장 계획 없음", "tip": "친구가 들려준 소식처럼 한 줄로 써 보세요." },
       { "id": "f-live", "title": "운영실장 긴급 라이브 사전 질문 (사칭 계정)", "doc": "notice-correction", "catch": "라이브는 @doroland에서만, 전화번호 안 받음", "tip": "공식 안내처럼 씁니다." },
       { "id": "f-ferry-night", "title": "밤 11시 막배 타고 나왔어요", "doc": "hours-ferry", "catch": "막배는 7시 30분, 야간개장 날은 9시 30분", "tip": "다녀온 후기처럼 씁니다." },
       { "id": "f-new-menu", "title": "츄러스 트럭 초코맛 신상 먹음", "doc": "facility-menu", "catch": "메뉴판에 츄러스는 시나몬뿐", "tip": "먹어 본 후기처럼 씁니다." }
