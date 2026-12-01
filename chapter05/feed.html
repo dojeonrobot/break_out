@@ -908,6 +908,84 @@
     body.screen main { font-size: 17px; }
   </style>
   <link rel="stylesheet" href="feed-plus.css">
+  <style>
+    /* 뉴스 글쓰기: 왼쪽은 문단별 편집, 오른쪽은 발행 지면. */
+    body:has(#tab-make:not([hidden]) .make-workspace[data-format="news"]) {
+      --bg:#090909; --surface:#121212; --surface-2:#252525; --line:#343434; --ink:#f5f5f5; --muted:#b5b5b5;
+      --navy:#f5f5f5; --navy-ink:#090909; --real:#7ddbaa; --real-bg:#163325; --fake:#ff8992; --fake-bg:#3b2024; --link:#85cfff;
+    }
+    body:has(#tab-make:not([hidden]) .make-workspace[data-format="news"]) .sidebar { background:#000; }
+    .make-workspace[data-format="news"] { --active-bg:#141e25; --active-line:#65c1ff; }
+    [data-format="news"] #missionCard .msn { padding:12px 18px; gap:5px; border:1px solid #314b3d; background:#101a14; }
+    [data-format="news"] #missionCard .msn-meta { color:#9ce4bc; }
+    [data-format="news"] #missionCard h3 { font-size:clamp(17px,1.18vw,21px); }
+    [data-format="news"] #missionCard .msn-fact { color:#e1e8e3; }
+    [data-format="news"] #postForm { background:transparent; border:0; overflow:visible; }
+    [data-format="news"] .mk-body.wiz .mk-col[data-wstep="write"] { padding:0; gap:9px; border:0; }
+    #newsSteps { display:flex; flex-direction:column; overflow:clip; border:1px solid var(--line); border-radius:11px; background:var(--surface); }
+    .news-step { display:flex; flex-direction:column; min-width:0; }
+    .news-step + .news-step { border-top:1px solid var(--line); }
+    .news-step.current { background:var(--active-bg); box-shadow:inset 3px 0 var(--active-line); }
+    .news-step-toggle { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:11px 17px; border:0; background:transparent; color:var(--ink); text-align:left; cursor:pointer; }
+    .news-step-toggle:focus-visible { outline-offset:-4px; }
+    .news-no { flex:0 0 28px; height:28px; display:grid; place-items:center; background:#282828; border-radius:50%; font-size:14px; font-weight:700; color:#ddd; }
+    .current .news-no { background:#153b53; color:#a1dbff; }
+    .news-no .icon { width:16px; height:16px; }
+    .news-step-name { flex:1; min-width:0; font-size:16px; }
+    .news-step-name small { font-size:12px; color:var(--muted); }
+    .news-summary { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--muted); }
+    .news-summary:empty { display:none; }
+    .news-chevron { width:15px; height:15px; color:var(--muted); }
+    .current .news-chevron { transform:rotate(180deg); }
+    .news-mini { width:44px; height:31px; object-fit:cover; border-radius:4px; }
+    .news-step-fields { flex:1; display:flex; flex-direction:column; gap:8px; padding:0 18px 14px 57px; min-width:0; }
+    .news-question { font-size:14px; color:#b0defb; }
+    .news-step-fields textarea, #newsSteps .igc-row input { color:#f5f5f5; width:100%; font:inherit; background:transparent; line-height:1.75; }
+    .news-step-fields textarea { flex:1; min-height:95px; padding:6px 3px; border:0; resize:vertical; }
+    #newsSteps textarea:focus-visible,#newsSteps input:focus-visible { outline:2px solid var(--active-line); outline-offset:1px; border-radius:3px; }
+    #newsSteps #titleField { padding:0; border:0; }
+    #newsSteps #titleField :is(label,.icon), #newsSteps #subheadField .icon { display:none; }
+    #newsSteps #fTitle { font-size:20px; font-weight:700; }
+    #newsSteps #subheadField { padding:4px 0; border:0; border-top:1px solid var(--line); }
+    #newsSteps .igc-cap-tools { border:0; padding:0; }
+    #newsSteps .igc-cap-tools button { color:#b0defb; background:transparent; }
+    #newsSteps #dropZone { border:0; padding:0; }
+    #newsSteps #dropCta > span { display:none; }
+    [data-format="news"] #moreWrite { padding:0 8px; border:0; border-radius:0; border-bottom:1px solid var(--line); }
+    [data-format="news"] #moreWrite summary { color:var(--ink); }
+    [data-format="news"] #wizNav { padding:9px 0 0; background:transparent; border:0; flex-wrap:wrap; align-items:center; }
+    [data-format="news"] #mkDone { font-size:13px; font-weight:600; color:var(--muted); }
+    [data-format="news"] #btnSubmit { margin-left:auto; background:#0075bd; color:white; }
+    [data-format="news"] .preview-head { background:#151515; }
+    [data-format="news"] #preview .news { padding:clamp(14px,1.6vw,28px); }
+    [data-format="news"] #preview .news .nw-mast { padding:0 0 10px; border:0; }
+    [data-format="news"] #preview .news .nw-logo { font-family:"Noto Serif KR",serif; font-size:clamp(25px,2.1vw,36px); }
+    [data-format="news"] #preview .news .nw-tabs { border-top:2px solid #284d49; padding:6px 0; }
+    [data-format="news"] #preview .news :is(.nw-h,.nw-dek,.nw-by,.nw-fig,.nw-body) { margin:0 !important; padding:0; }
+    [data-format="news"] #preview .news :is(.nw-h,.nw-dek,.nw-by,.nw-fig,.nw-body,.nw-quote,.nw-stats)::before { content:none; }
+    [data-format="news"] #preview .news .nw-h { margin-top:14px !important; font-size:clamp(24px,1.95vw,34px); line-height:1.35; }
+    [data-format="news"] #preview .news .nw-dek { margin-top:5px !important; color:#48555a; }
+    [data-format="news"] #preview .news .nw-by { padding:10px 0 13px; background:white; color:#526065; border:0; border-radius:0; }
+    [data-format="news"] #preview .nw-by :is(.rp,.outlet) { color:#344348; font-size:13px; }
+    [data-format="news"] #preview .nw-by :is(.avatar,.sep,.tools,.hd,.kind-chip), [data-format="news"] #preview .nw-sub { display:none; }
+    [data-format="news"] #preview .nw-fig img { width:100%; max-height:clamp(160px,26vh,290px); object-fit:cover; }
+    [data-format="news"] #preview .nw-body { padding-top:12px !important; }
+    [data-format="news"] #preview .nw-body p { white-space:pre-line; }
+    [data-format="news"] #preview .nw-foot, [data-format="news"] #preview .nw-copy { padding-left:0; padding-right:0; }
+    [data-format="news"] #preview .nw-copy { padding-bottom:0; }
+    .make-workspace:has(.news-step.current[data-part="first"]) [data-article-part="first"],
+    .make-workspace:has(.news-step.current[data-part="second"]) [data-article-part="second"] { border-left:3px solid #3196d6; background:#f0f7fb; padding:6px 12px; min-height:1.9em; }
+    .make-workspace:has(.news-step.current[data-part="photo"]) #preview .nw-fig { outline:2px solid #3196d6; outline-offset:2px; }
+    @media(min-width:1024px) {
+      .make-workspace[data-format="news"] { grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr); gap:18px; }
+      [data-format="news"] #newsSteps { flex:1 0 auto; }
+      [data-format="news"] .news-step.current { flex:1; }
+    }
+    @media(max-width:1023px) {
+      .news-step-fields { padding-left:17px; }
+      .news-step-toggle { padding:10px 13px; }
+    }
+  </style>
 </head>
 <body>
   <aside class="sidebar" aria-label="메뉴">
@@ -988,6 +1066,7 @@
               <div class="mk-h"><i data-lucide="pen-line" class="icon"></i>글</div>
               <div class="opt-row" id="optFormat" hidden></div>
               <p class="fmt-nature" id="fmtNature"></p>
+              <div id="newsSteps" hidden></div>
               <div class="igc-row" id="titleField"><label class="write-label" for="fTitle" id="fTitleLabel">제목</label><i data-lucide="heading" class="icon"></i><input id="fTitle" maxlength="80" placeholder="기사 제목"></div>
               <div class="igc-row" id="subheadField"><label class="write-label" for="fSubhead">부제 (선택)</label><i data-lucide="text" class="icon"></i><input id="fSubhead" maxlength="120" placeholder="기사 내용을 한 줄로 요약해 보세요"></div>
               <label class="write-label" for="fBody" id="fBodyLabel">문구</label>
@@ -1763,7 +1842,7 @@ function cardHTML(p, opts = {}) {
       <h3 class="nw-h">${esc(p.title || '제목 없음')}</h3>${p.subhead ? `<p class="nw-dek">${esc(p.subhead)}</p>` : ''}
       <div class="nw-by">${a.reporter ? `<span class="rp">${whoBtn(p, `<span class="avatar" style="background:${color}">${initials(a.reporter)}</span>${esc(a.reporter)} 기자`)}</span>` : (kind === 'official' ? `<span class="rp">${esc(a.name)}</span>` : '')}<span class="outlet">${esc(a.name || '')}${vbadge(a)}<span class="hd">${esc(a.handle || '')}</span></span>${kindChip(a)}<span class="sep"></span><span>입력 ${esc(p.postedAt || '-')}</span>${p.editedAt ? `<span>수정 ${esc(p.editedAt)}</span>` : ''}${p.views ? `<span>조회 ${esc(p.views)}</span>` : ''}<span class="tools">${ic('printer')}${ic('share-2')}${ic('text')}</span></div>
       ${src ? `<figure class="nw-fig"><img src="${src}" alt="기사 사진" crossorigin="anonymous"><figcaption>▲ ${esc(p.place || '도로랜드')}${p.photoTakenAt ? ` (${esc(p.photoTakenAt)} 촬영)` : ''}. ${esc(a.name || '')} 제공</figcaption></figure>` : ''}
-      <div class="nw-body">${ps(p.body)}</div>
+      <div class="nw-body">${opts.paragraphEditor ? newsPreviewBody(p.body) : ps(p.body)}</div>
       ${p.stats && p.stats.length ? `<div class="nw-stats">${p.stats.map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('')}</div>` : ''}
       ${p.quote && p.quote.text ? `<blockquote class="nw-quote">“${esc(p.quote.text)}”${p.quote.who ? `<footer>${esc(p.quote.who)}</footer>` : ''}</blockquote>` : ''}
       <div class="nw-foot">${a.reporter ? `<span>${esc(a.reporter)} 기자 ${esc(handle || 'news')}@${esc((handle || 'news').replace(/[^a-z0-9]/gi, ''))}.kr</span>` : ''}<span>댓글 ${fmtNum(p.commentCount || (p.comments || []).length || 0)}</span>${p.likes ? `<span>좋아요 ${esc(p.likes)}</span>` : ''}</div>
@@ -2153,6 +2232,101 @@ function wizInit() {
   $('#wizNext').onclick = () => { if (wizCheck('write')) wizGo('check'); };
   $('#wizBack').onclick = () => wizGo('write');
 }
+const NEWS_SECTIONS = [
+  ['title', '제목'], ['first', '첫 문단'], ['second', '둘째 문단'], ['photo', '기사 사진']
+];
+const NEWS_QUESTIONS = {
+  'r-coaster-stop': '승객들은 어떻게 내려왔나요?', 'r-popup': '문을 열기 전에는 어떤 일이 있었나요?',
+  'r-giraffe': '기린 이름 공모에는 어떻게 참여하나요?', 'r-filming': '어느 장면에서 촬영 장소를 확인할 수 있나요?',
+  'r-harmonia-stop': '공연은 어떻게 다시 시작됐나요?', 'f-event-account': '이 소식은 어디에 올라왔나요?',
+  'f-new-menu': '새 메뉴를 어떻게 소개할까요?', 'f-pass': '프리패스를 쓰면 무엇이 달라진다고 할까요?',
+  'f-ghost-ride': '입구에 들어서면 무엇이 보였다고 할까요?', 'f-wheel-rescue': '현장에서 어떤 일이 벌어졌다고 할까요?'
+};
+// 기존 초안과 게시물은 빈 줄로 문단을 나눈 본문 하나를 저장한다.
+function newsParagraphs(body = '') {
+  body = body || '';
+  const breakAt = /\n[^\S\n]*\n/.exec(body);
+  return breakAt ? [body.slice(0, breakAt.index), body.slice(breakAt.index + breakAt[0].length)] : [body, ''];
+}
+function newsPreviewBody(body) {
+  return newsParagraphs(body).map((value, index) => {
+    const part = index ? 'second' : 'first';
+    const paragraphs = paras(value);
+    if (!paragraphs.length && S.form.newsStep === part) paragraphs.push('');
+    return paragraphs.map(line => `<p data-article-part="${part}">${esc(line)}</p>`).join('');
+  }).join('');
+}
+const newsControls = [];
+function mountNewsEditor(enabled) {
+  const group = $('#newsSteps');
+  if (group.hidden === !enabled) return;
+  if (!group.childElementCount) {
+    group.innerHTML = NEWS_SECTIONS.map(([key, label], index) => {
+      const paragraph = key === 'first' || key === 'second';
+      return `<section class="news-step" data-part="${key}"><button type="button" class="news-step-toggle" data-news-open="${key}" aria-label="${label}${key === 'photo' ? ' (선택)' : ''}" aria-controls="newsPanel-${key}" aria-expanded="false">
+        <span class="news-no" aria-hidden="true">${key === 'photo' ? ic('image') : index + 1}</span><span class="news-step-name"><b>${label}</b>${key === 'photo' ? ' <small>선택</small>' : ''}<span class="news-summary"></span></span>
+        ${key === 'photo' ? '<img class="news-mini" alt="" hidden>' : ''}${ic('chevron-down', 'news-chevron')}</button>
+        <div class="news-step-fields" id="newsPanel-${key}" hidden>${paragraph ? `<label class="news-question" id="question-${key}" for="news-${key}"></label><textarea id="news-${key}" aria-label="${label}" aria-describedby="question-${key}" maxlength="1200" rows="3"></textarea>` : ''}</div></section>`;
+    }).join('');
+    for (const [selector, destination] of [['#titleField', '#newsPanel-title'], ['#subheadField', '#newsPanel-title'], ['.igc-cap-tools', '#newsPanel-first'], ['#dropZone', '#newsPanel-photo'], ['#mkDone', '#wizNav']]) {
+      const node = $(selector), anchor = document.createComment(selector);
+      node.before(anchor); newsControls.push({node, anchor, destination});
+    }
+  }
+  for (const {node, anchor, destination} of newsControls) {
+    if (!enabled) anchor.after(node);
+    else if (destination === '#wizNav') $(destination).prepend(node);
+    else $(destination).append(node);
+  }
+  group.hidden = !enabled;
+}
+function updateNewsSteps() {
+  const f = S.form, [first, second] = newsParagraphs(f.body);
+  const values = {title: f.title, first, second, photo: f.imageId};
+  if (f.newsStep === undefined) f.newsStep = !f.title.trim() ? 'title' : !first.trim() ? 'first' : 'second';
+  for (const [index, [key]] of NEWS_SECTIONS.entries()) {
+    const row = $(`#newsSteps [data-part="${key}"]`), active = f.newsStep === key;
+    const button = $('.news-step-toggle', row), panel = $('.news-step-fields', row);
+    button.setAttribute('aria-expanded', active); panel.hidden = !active;
+    row.classList.toggle('current', active);
+    if (key === 'photo') {
+      const mini = $('.news-mini', row);
+      mini.hidden = !f.imageId;
+      if (f.imageId && mini.getAttribute('src') !== imgSrc(f.imageId)) mini.src = imgSrc(f.imageId);
+    } else {
+      const complete = Boolean(values[key].trim());
+      $('.news-no', row).textContent = complete && !active ? '✓' : String(index + 1);
+      $('.news-summary', row).textContent = active ? '' : values[key];
+    }
+  }
+  for (const [key, value, other] of [['first',first,second], ['second',second,first]]) {
+    const el = $('#news-' + key);
+    if (el.value !== value) el.value = value;
+    el.maxLength = Math.max(0, 1200 - other.length - (other || key === 'second' ? 2 : 0));
+  }
+  $('#newsPanel-first label').textContent = '언제, 어디서 무슨 일이 있었나요?';
+  $('#newsPanel-second label').textContent = NEWS_QUESTIONS[S.data.assignment?.topicId] || '어떤 일이 더 있었나요?';
+  const tools = $('.igc-cap-tools'), host = $('#newsPanel-' + (f.newsStep === 'second' ? 'second' : 'first'));
+  if (tools.parentElement !== host) host.append(tools);
+}
+function openNewsStep(part, focus = false) {
+  S.form.newsStep = part;
+  $('.mk-live').dataset.focus = part;
+  renderPreview();
+  if (focus) ({title: $('#fTitle'), first: $('#news-first'), second: $('#news-second')}[part])?.focus();
+  const pane = $('.mk-prev-area');
+  if (part && S.mstep === 'detail' && pane.scrollHeight > pane.clientHeight) {
+    const target = part === 'photo' ? $('#preview .nw-fig') : part === 'title' ? $('#preview .nw-h') : $(`#preview [data-article-part="${part}"]`);
+    if (target) {
+      const y = target.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+      if (y < 0 || y + Math.min(target.offsetHeight, 64) > pane.clientHeight) pane.scrollTop += y - 12;
+    }
+  }
+}
+function missingNewsStep(f) {
+  const [first, second] = newsParagraphs(f.body);
+  return !f.title.trim() ? 'title' : !first.trim() ? 'first' : !second.trim() ? 'second' : '';
+}
 function wizCheck(step) {
   const f = S.form, err = $('#formErr'); err.textContent = '';
   if (step === 'secret' && f.truth !== 'real') {
@@ -2161,9 +2335,14 @@ function wizCheck(step) {
     if (!f.clue.trim()) { err.textContent = '기록부에는 뭐라고 되어 있는지 한 줄 적어 주세요.'; return false; } }
   if (step === 'secret' && f.truth === 'real' && !f.basis) { err.textContent = '근거가 된 기록부 문서를 골라 주세요.'; return false; }
   if (step === 'secret' && f.truth === 'real' && !(f.basisNote || '').trim()) { err.textContent = '왜 진짜인지 한 줄 적어 주세요.'; return false; }
-  if (step === 'write') { if (!f.body.trim() && !f.title.trim()) { err.textContent = '글을 써 주세요.'; return false; }
-    if (f.format === 'news' && !f.title.trim()) { err.textContent = '기사 제목을 써 주세요.'; return false; }
-    if (f.format === 'news' && paras(f.body).length < 2) { err.textContent = '기사는 문단을 2개 이상(빈 줄로 나눠) 써 주세요.'; return false; } }
+  if (step === 'write' && f.format === 'news') {
+    const missing = missingNewsStep(f);
+    if (missing) {
+      openNewsStep(missing, true);
+      err.textContent = {title: '기사 제목을 써 주세요.', first: '첫 문단을 써 주세요.', second: '둘째 문단을 써 주세요.'}[missing];
+      return false;
+    }
+  } else if (step === 'write' && !f.body.trim() && !f.title.trim()) { err.textContent = '글을 써 주세요.'; return false; }
   if (step === 'account' && !f.name.trim()) { err.textContent = C.FORMATS[f.format].authorLabel + '을(를) 써 주세요.'; return false; }
   return true;
 }
@@ -2195,6 +2374,7 @@ function renderWiz() {
 }
 function renderMake() {
   if (S.screen || !S.team) return;
+  $('.make-workspace').dataset.format = curRound();
   const d = S.data, mine = myPosts(), ret = mine.find(p => p.status === 'returned' && p.format === curRound());
   const cur = mine.filter(p => p.format === curRound() && p.status !== 'returned').length;
   const mission = missionHTML(d.assignment);
@@ -2220,6 +2400,9 @@ function fillForm() {
   wizInit();
   const f = S.form, fmt = C.FORMATS[f.format], d = S.data, done = new Set(ROUND_ORDER.filter(k => k !== curRound()));   /* 이번 라운드 형식만 고를 수 있음 */
   const isNews = f.format === 'news', isShorts = f.format === 'shorts', isStory = f.format === 'story';
+  mountNewsEditor(isNews);
+  $('#fBodyLabel').hidden = $('#fBody').hidden = isNews;
+  $('.preview-head h3').textContent = isNews ? '기사 미리보기' : '게시물 미리보기';
   $('#optFormat').innerHTML = Object.entries(C.FORMATS).map(([k, v]) => `<button type="button" class="opt" data-format="${k}" aria-pressed="${f.format === k}" ${done.has(k) ? 'disabled title="이번 라운드 형식이 아닙니다"' : ''}>${ic(v.icon)}${v.label}</button>`).join('');
   $('#fmtNature').textContent = `${fmt.label}는 ${fmt.where}에 올라갑니다. ${fmt.nature}`;
   $('#optKind').innerHTML = Object.entries(C.AUTHOR_KINDS).map(([k, v]) => `<button type="button" class="opt" data-kind="${k}" aria-pressed="${f.kind === k}">${ic(v.icon)}${v.label}</button>`).join('');
@@ -2249,7 +2432,7 @@ function fillForm() {
   $('#subheadField').hidden = !isNews; $('#newsExtra').hidden = !isNews; $('#reporterField').hidden = !isNews; $('#commentField').hidden = isStory;
   $('#tagsField').hidden = isNews; $('#likesField').hidden = isNews || isStory; $('#pollField').hidden = !isStory; $('#musicField').hidden = isNews;
   /* 「더 채우기」 이름은 그 형식에 실제로 있는 칸만 (2026-11-30: 쇼츠·스토리에서도 "인용·숫자 상자"로 나왔음) */
-  if ($('#moreWriteT')) $('#moreWriteT').textContent = '추가 항목 (선택): ' + (isNews ? '인용·숫자 상자·위치·게시 시각·촬영 날짜' : isShorts ? '태그·위치·음악·게시 시각·촬영 날짜·장면 사진' : '태그·위치·투표·음악·게시 시각·촬영 날짜·슬라이드 사진');
+  if ($('#moreWriteT')) $('#moreWriteT').textContent = isNews ? '추가 항목 (선택)' : '추가 항목 (선택): ' + (isShorts ? '태그·위치·음악·게시 시각·촬영 날짜·장면 사진' : '태그·위치·투표·음악·게시 시각·촬영 날짜·슬라이드 사진');
   $('#extraRow').hidden = isNews; $('#extraHint').textContent = isStory ? '슬라이드마다 다른 사진을 쓰려면' : '장면마다 다른 사진을 쓰려면';
   Object.entries(FIELD_MAP).forEach(([id, k]) => { const el = $('#' + id); if (el && document.activeElement !== el) el.value = f[k] || ''; });
   $('#thumb').hidden = !f.imageId; $('#dropCta').hidden = !!f.imageId; if (f.imageId) $('#thumbImg').src = imgSrc(f.imageId);
@@ -2273,13 +2456,19 @@ function previewPost() {
     quote: f.quoteText ? { text: f.quoteText, who: f.quoteWho } : null, stats, mine: true };
 }
 function renderPreview() {
-  saveWriting();
   const f = S.form, p = previewPost();
+  const isNews = f.format === 'news';
+  if (isNews) updateNewsSteps();
+  saveWriting();
   $('#acctAv').innerHTML = `<div class="avatar" style="background:${esc(f.color)};width:24px;height:24px;font-size:11px">${initials(f.name)}</div>`;
   $('#acctName').textContent = f.handle ? f.handle.replace(/^@/, '') : (f.name || '계정 이름');
   $('#bodyCount').textContent = `${(f.body || '').length.toLocaleString()}/1,200`;
   const md = $('#mkDone');
-  if (md) { const items = [['제목', f.format !== 'news' || !!(f.title || '').trim()], [f.format === 'news' ? '본문 두 문단' : f.format === 'shorts' ? '제목 또는 자막' : '스토리 글', f.format === 'news' ? paras(f.body).length >= 2 : !!(f.body.trim() || f.title.trim())]].filter((x, i) => i || f.format === 'news');
+  if (isNews) {
+    const complete = !missingNewsStep(f);
+    const count = [f.title, ...newsParagraphs(f.body)].filter(t => t.trim()).length;
+    md.textContent = complete ? '✓ 제목과 본문 두 문단 완성' : `제목과 두 문단 중 ${count}/3 완료`;
+  } else if (md) { const items = [[f.format === 'shorts' ? '제목 또는 자막' : '스토리 글', !!(f.body.trim() || f.title.trim())]];
     const n = items.filter(x => x[1]).length;
     md.innerHTML = `<span class="cnt">${n === items.length ? '게시 준비 완료' : `필수 ${n}/${items.length}`}</span>` + items.map(([l, ok]) => `<span class="chip${ok ? ' ok' : ''}">${ic(ok ? 'check' : 'circle')}${l}</span>`).join(''); }
   const thumb = S.mstep === 'thumb';
@@ -2292,7 +2481,7 @@ function renderPreview() {
     $('#thumbPrev').innerHTML = `<div class="cap">${where}에 이렇게 보입니다</div>${html}`;
   } else {
     const n = f.format === 'story' ? slidesOf(p).length : f.format === 'shorts' ? scenesOf(p).length : 0;
-    $('#preview').innerHTML = `<div class="post">${cardHTML(p, { static: true })}</div>${n ? `<div class="cap">${f.format === 'story' ? '슬라이드' : '장면'} ${n}개 · 재생은 피드에서 눌러 확인</div>` : ''}`;
+    $('#preview').innerHTML = `<div class="post">${cardHTML(p, { static: true, paragraphEditor: isNews })}</div>${n ? `<div class="cap">${f.format === 'story' ? '슬라이드' : '장면'} ${n}개 · 재생은 피드에서 눌러 확인</div>` : ''}`;
     const card = $('#preview .post-card'); if (card && f.format !== 'news') { playerMount(card, p, f.format, false); }
   }
   lucide.createIcons({ attrs: { class: 'icon' } });
@@ -2303,6 +2492,7 @@ $('.mk-live .igc-steps').addEventListener('click', e => {
 });
 $('#postForm').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.newsOpen) { openNewsStep(S.form.newsStep === b.dataset.newsOpen ? '' : b.dataset.newsOpen); return; }
   if (b.dataset.format && !b.disabled) S.form.format = b.dataset.format;
   else if (b.dataset.preset !== undefined) applyPreset(S.form, +b.dataset.preset);
   else if (b.dataset.kind) S.form.kind = b.dataset.kind;
@@ -2316,7 +2506,24 @@ $('#postForm').addEventListener('click', e => {
   fillForm();
 });
 $('#postForm').addEventListener('input', e => {
+  if (e.target.id === 'news-first' || e.target.id === 'news-second') {
+    const first = $('#news-first').value, second = $('#news-second').value;
+    const [lead, pasted] = newsParagraphs(first);
+    S.form.body = second ? first + '\n\n' + second : first;
+    S.changedWriting = true;
+    $('#formErr').textContent = '';
+    if (lead !== first) {
+      openNewsStep('second', true);
+      $('#news-second').setSelectionRange(pasted.length, pasted.length);
+    } else renderPreview();
+    return;
+  }
   if (FIELD_MAP[e.target.id]) { S.changedWriting = true; S.form[FIELD_MAP[e.target.id]] = e.target.value; $('#formErr').textContent = ''; renderPreview(); }
+});
+$('#newsSteps').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing && (e.target.id === 'fTitle' || e.target.id === 'fSubhead')) {
+    e.preventDefault(); openNewsStep('first', true);
+  }
 });
 document.addEventListener('change', e => { const ss = e.target.closest('[data-stepsel]'); if (!ss) return; const v = ss.value, [ph, f] = v.split(':'); if (!(ph === S.data.phase && f === S.data.round)) goStep(v); else renderOpBar(); });
 $('#fFact').addEventListener('change', e => { S.form.fact = e.target.value; });
@@ -2326,7 +2533,7 @@ $('#fArcQ').addEventListener('input', e => { S.form.arcQ = e.target.value; });
 $('#fArcQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#btnArcOpen').click(); } });
 /* 입력칸에 커서가 가면 미리보기의 그 부위를 테두리로 표시 */
 const FOCUS_PART = { fTitle: 'title', fSubhead: 'subhead', fBody: 'body', fQuoteText: 'quote', fQuoteWho: 'quote', fStat1L: 'stats', fStat1V: 'stats', fStat2L: 'stats', fStat2V: 'stats', fName: 'by', fHandle: 'by', fReporter: 'by', fPosted: 'by', fPlace: 'fig', fTaken: 'fig' };
-$('#postForm').addEventListener('focusin', e => { const l = $('.mk-live'); if (l && S.wstep !== 'secret') l.dataset.focus = FOCUS_PART[e.target.id] || ''; });
+$('#postForm').addEventListener('focusin', e => { const l = $('.mk-live'); if (l && S.wstep !== 'secret') l.dataset.focus = FOCUS_PART[e.target.id] || e.target.closest('.news-step')?.dataset.part || ''; });
 function shrink(file) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), img = new Image();
