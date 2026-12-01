@@ -149,12 +149,17 @@ function adSetRender(d) {
 const ALB = { place: '전체', cb: null };
 function albumOpen(cb) { ALB.cb = cb || null; ALB.place = '전체'; albumRender(); $('#albumDlg').hidden = false; icons(); }
 function albumRender() {
-  const list = (S.data && S.data.album) || [], wide = !!(S.form && S.form.format === 'news');
+  const list = (S.data && S.data.album) || [];
   const places = ['전체', ...new Set(list.map(x => x.place))];
   $('#albumPlaces').innerHTML = places.map(p => `<button type="button" class="chip" data-album-place="${esc(p)}" aria-pressed="${ALB.place === p}">${esc(p)}</button>`).join('');
-  const items = list.filter(x => ALB.place === '전체' || x.place === ALB.place).sort((a, b) => (b.wide === wide) - (a.wide === wide));
-  $('#albumGrid').innerHTML = items.length ? items.map(x => `<button type="button" class="alb-it${x.wide ? ' wide' : ''}" data-album-img="${x.img}" aria-label="${esc(x.place)} 사진 고르기"><img src="${imgSrc(x.img)}" alt="" loading="lazy"></button>`).join('')
+  const items = list.filter(x => ALB.place === '전체' || x.place === ALB.place);
+  const grid = $('#albumGrid');
+  grid.innerHTML = items.length ? items.map(photo => {
+    const preview = photo.title ? 'images/album/' + photo.img.replace(/\.jpg$/, '.webp') : imgSrc(photo.img);
+    return `<button type="button" class="alb-it" data-album-img="${esc(photo.img)}"><img src="${preview}" alt="" loading="lazy" decoding="async"><span>${esc(photo.title || photo.place)}</span></button>`;
+  }).join('')
     : '<div class="panel-empty" style="grid-column:1/-1">사진첩은 만들기 시간에 열립니다.</div>';
+  grid.scrollTop = 0;
 }
 
 // ---------- 빈칸 틀: 언제 / 어디서 / 무슨 일 / 숫자 / 누가 한 말 ----------

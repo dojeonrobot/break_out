@@ -1,0 +1,108 @@
+{
+  "놀이기구": [
+    {"file": "seed_images_old/daily-viking.jpg", "title": "바다 위 바이킹"},
+    {"file": "seed_images/n-coaster-stop-main.jpg", "title": "절벽으로 향하는 롤러코스터"},
+    {"file": "album_photos/bumper.jpg", "title": "나란히 선 범퍼카", "source": "https://www.rawpixel.com/image/432342/free-photo-image-funfair-car-kid-toy", "creator": "Markus Spiske", "license": "CC0-1.0"},
+    {"file": "seed_images_old/seed-carousel.jpg", "title": "원형 놀이기구의 노란 지붕"},
+    {"file": "album_photos/car.jpg", "title": "가까이서 본 관람차 한 칸", "source": "https://www.rawpixel.com/image/6035221/london-eye-uk-free-public-domain-cc0-photo", "creator": null, "license": "CC0-1.0"},
+    {"file": "album_photos/waterfall.jpg", "title": "숲속 후룸라이드 물길", "source": "https://wordpress.org/photos/photo/14868b44c8/", "creator": "Jonathan Desrosiers", "license": "CC0-1.0"},
+    {"file": "seed_images_old/n-now-main.jpg", "title": "낮에 본 대관람차 전체 모습"},
+    {"file": "album_photos/coaster2.jpg", "title": "꼭대기를 지나는 롤러코스터 열차", "source": "https://www.flickr.com/photos/196406308@N04/52344945845", "creator": "The Fun Chronicles", "license": "CC0-1.0"},
+    {"file": "album_photos/bike2.jpg", "title": "회전목마 말의 얼굴", "source": "https://www.flickr.com/photos/65252743@N05/38735740551", "creator": "Goldie May", "license": "CC0-1.0"},
+    {"file": "seed_images/s-coaster-stuck-b.jpg", "title": "철로 옆 비상계단"}
+  ],
+  "사파리·동물": [
+    {"file": "seed_images/s-meerkat-b.jpg", "title": "모여 선 미어캣들"},
+    {"file": "seed_images/n-lion-escape-main.jpg", "title": "풀밭에 선 사자"},
+    {"file": "seed_images_v3/n-giraffe-name-main.jpg", "title": "아기 기린의 얼굴"},
+    {"file": "album_photos/turtle.jpg", "title": "풀숲에서 발견한 거북이", "source": "https://wordpress.org/photos/photo/69761b9c9b/", "creator": "Carolina Nymark", "license": "CC0-1.0"},
+    {"file": "album_photos/elephants.jpg", "title": "물에 들어간 코끼리 무리", "source": "https://www.flickr.com/photos/43296902@N00/54616198", "creator": "Dennis S. Hurd", "license": "CC0-1.0"},
+    {"file": "seed_images/n-lion-report-main.jpg", "title": "물가에 선 얼룩말 두 마리"},
+    {"file": "album_photos/animal.jpg", "title": "풀밭에 앉은 카피바라", "source": "https://www.rawpixel.com/image/5947138/free-public-domain-cc0-photo", "creator": null, "license": "CC0-1.0"},
+    {"file": "album_photos/goat.jpg", "title": "귀를 세운 알파카", "source": "https://www.flickr.com/photos/135396164@N05/25698889244", "creator": "freestocks.org", "license": "CC0-1.0"},
+    {"file": "seed_images_v3/s-safari-main.jpg", "title": "차창으로 얼굴을 내민 기린"},
+    {"file": "seed_images_v3/n-pets-main.jpg", "title": "유모차를 탄 강아지"},
+    {"file": "album_photos/reptile.jpg", "title": "나뭇가지에 몸을 감은 초록색 뱀", "source": "https://www.flickr.com/photos/73080909@N03/10720204385", "creator": "spongebabyalwaysfull", "license": "CC0-1.0"}
+  ],
+  "공연·축제": [
+    {"file": "album_photos/dronearray.jpg", "title": "밤하늘에 모인 드론 불빛", "source": "https://www.flickr.com/photos/55289779@N00/52297727701", "creator": "booledozer", "license": "CC0-1.0"},
+    {"file": "seed_images/album-parade.jpg", "title": "풍선이 가득한 거리 퍼레이드"},
+    {"file": "album_photos/console.jpg", "title": "공연장 음향 조정대", "source": "https://wordpress.org/photos/photo/6826833595/", "creator": "Nilo Velez", "license": "CC0-1.0"},
+    {"file": "album_photos/sky.jpg", "title": "밤하늘에 터진 불꽃놀이", "source": "https://stocksnap.io/photo/fireworks-background-CPLJUAMC1T", "creator": "Travel Photographer", "license": "CC0-1.0"},
+    {"file": "album_photos/pumpkin.jpg", "title": "가을 축제에 모아 둔 호박", "source": "https://www.flickr.com/photos/37996646802@N01/262448020", "creator": "cogdogblog", "license": "CC0-1.0"},
+    {"file": "album_photos/lights.jpg", "title": "무대에서 기타를 연주하는 사람", "source": "https://www.flickr.com/photos/135396164@N05/25545258533", "creator": "freestocks.org", "license": "CC0-1.0"},
+    {"file": "album_photos/theater.jpg", "title": "공연 시작 전 빈 객석", "source": "https://www.flickr.com/photos/37996646802@N01/3610627269", "creator": "cogdogblog", "license": "CC0-1.0"},
+    {"file": "album_photos/mic.jpg", "title": "무대 앞 마이크", "source": "https://www.flickr.com/photos/135396164@N05/25862728632", "creator": "freestocks.org", "license": "CC0-1.0"},
+    {"file": "album_photos/egg.jpg", "title": "색칠한 달걀이 담긴 바구니", "source": "https://www.rawpixel.com/image/5969199/easter-eggs-basket", "creator": null, "license": "CC0-1.0"},
+    {"file": "album_photos/circus.jpg", "title": "잔디밭의 빨간 공연 천막", "source": "https://www.rawpixel.com/image/6039148/red-circus-tent-free-public-domain-cc0-photo", "creator": null, "license": "CC0-1.0"},
+    {"file": "album_photos/quad.jpg", "title": "가까이서 본 촬영용 드론", "source": "https://commons.wikimedia.org/w/index.php?curid=69306462", "creator": "Josh Sorenson", "license": "CC0-1.0"}
+  ],
+  "항구·바다": [
+    {"file": "seed_images/album-last-ferry.jpg", "title": "노을에 물든 바다와 여객선"},
+    {"file": "seed_images_v3/s-drone-vip-main.jpg", "title": "바다를 향해 놓인 흰 의자들"},
+    {"file": "album_photos/station.jpg", "title": "선착장 벽에 걸린 구명환", "source": "https://www.flickr.com/photos/137455566@N08/26207824421", "creator": "FreePhoto.cc", "license": "CC0-1.0"},
+    {"file": "seed_images/t-ferry-late-main.jpg", "title": "밤에 불이 켜진 선착장"},
+    {"file": "seed_images_v3/n-coaster-why-main.jpg", "title": "절벽 아래로 밀려드는 파도"},
+    {"file": "album_photos/ferry.jpg", "title": "물살을 가르는 빨간 여객선", "source": "https://www.flickr.com/photos/88123769@N02/11181825585", "creator": "Bernard Spragg", "license": "CC0-1.0"},
+    {"file": "album_photos/orange.jpg", "title": "차곡차곡 정리한 구명조끼", "source": "https://wordpress.org/photos/photo/5796a59180/", "creator": "Michelle Frechette", "license": "CC0-1.0"},
+    {"file": "album_photos/rescue.jpg", "title": "바다 위를 달리는 구조정", "source": "https://www.flickr.com/photos/88123769@N02/23631999042", "creator": "Bernard Spragg", "license": "CC0-1.0"}
+  ],
+  "먹거리·가게": [
+    {"file": "seed_images/album-churros.jpg", "title": "노란 트럭 앞 갓 구운 츄러스"},
+    {"file": "album_photos/pizza.jpg", "title": "배달 상자에 담긴 피자", "source": "https://wordpress.org/photos/photo/45367d5794/", "creator": "Nilo Velez", "license": "CC0-1.0"},
+    {"file": "album_photos/coff.jpg", "title": "바닷가에서 든 아이스크림", "source": "https://www.flickr.com/photos/33650767@N06/34323731175", "creator": "sussexcareers", "license": "CC0-1.0"},
+    {"file": "album_photos/corn.jpg", "title": "분홍 솜사탕을 한가득 든 사람", "source": "https://wordpress.org/photos/photo/886a2f750b/", "creator": "Arjun Gurung", "license": "CC0-1.0"},
+    {"file": "album_photos/soda.jpg", "title": "투명 컵에 담긴 파란 슬러시", "source": "https://www.rawpixel.com/image/5939111/slush-drink", "creator": null, "license": "CC0-1.0"},
+    {"file": "album_photos/foodtruck.jpg", "title": "창문을 열고 영업하는 푸드트럭", "source": "https://www.flickr.com/photos/62518311@N00/22931518122", "creator": "Daquella manera", "license": "CC0-1.0"},
+    {"file": "album_photos/cart.jpg", "title": "바퀴 달린 팝콘 가판대", "source": "https://www.rawpixel.com/image/8765930/photo-image-vintage-public-domain-retro", "creator": "U.S. National Archives", "license": "CC0-1.0"},
+    {"file": "seed_images/n-album-market.jpg", "title": "천막이 줄지어 선 장터"}
+  ],
+  "입구·광장": [
+    {"file": "seed_images/n-free-entry-main.jpg", "title": "맑은 날의 놀이공원 정문"},
+    {"file": "seed_images/n-closing-main.jpg", "title": "먹구름 아래 닫힌 철문"},
+    {"file": "seed_images/t-coaster-b.jpg", "title": "놀이기구 앞에서 든 입장권"},
+    {"file": "album_photos/hands.jpg", "title": "문 사이에 있는 빨간 매표소", "source": "https://www.flickr.com/photos/59081381@N03/32794820408", "creator": "w_lemay", "license": "CC0-1.0"},
+    {"file": "seed_images_old/daily-lost.jpg", "title": "야외 공연장에 모인 관객"},
+    {"file": "seed_images_old/t-popup-main.jpg", "title": "해 진 뒤 조명이 켜진 상점 거리"},
+    {"file": "album_photos/loose.jpg", "title": "입장할 때 찬 손목띠", "source": "https://www.flickr.com/photos/56544547@N00/2898114056", "creator": "athrasher", "license": "CC0-1.0"},
+    {"file": "album_photos/bal.jpg", "title": "천장에 매단 빨간 풍선들", "source": "https://wordpress.org/photos/photo/55769ad3d8/", "creator": "Alina Kakshapati", "license": "CC0-1.0"}
+  ],
+  "기념품·분실물": [
+    {"file": "album_photos/store.jpg", "title": "매대에 가득 쌓인 동물 인형", "source": "https://www.flickr.com/photos/40632439@N00/52199209693", "creator": "Thad Zajdowicz", "license": "CC0-1.0"},
+    {"file": "seed_images_v3/s-popup-vlog-b.jpg", "title": "손바닥에 올린 관람차 기념품"},
+    {"file": "album_photos/gift.jpg", "title": "붉은 리본으로 묶은 선물", "source": "https://stocksnap.io/photo/present-gift-206B1A2E4C", "creator": "Daria Nepriakhina", "license": "CC0-1.0"},
+    {"file": "seed_images/n-turtle-main.jpg", "title": "조명이 켜진 거북이 수조"},
+    {"file": "album_photos/lost.jpg", "title": "책상 위의 카메라", "source": "https://www.flickr.com/photos/37996646802@N01/38065457285", "creator": "cogdogblog", "license": "CC0-1.0"},
+    {"file": "album_photos/stuff.jpg", "title": "손에 든 열쇠고리", "source": "https://www.flickr.com/photos/37996646802@N01/38251894952", "creator": "cogdogblog", "license": "CC0-1.0"},
+    {"file": "album_photos/paper.jpg", "title": "겹겹이 쌓인 신문", "source": "https://www.rawpixel.com/image/5925139/photo-image-paper-public-domain-black", "creator": null, "license": "CC0-1.0"}
+  ],
+  "사람·활동": [
+    {"file": "album_photos/run.jpg", "title": "길을 따라 함께 달리는 사람들", "source": "https://www.flickr.com/photos/14674348@N04/37707326551", "creator": "DennisM2", "license": "CC0-1.0"},
+    {"file": "seed_images/n-million-main.jpg", "title": "관람차 앞에서 찍은 가족사진"},
+    {"file": "album_photos/tent.jpg", "title": "해 질 무렵 불을 밝힌 텐트", "source": "https://stocksnap.io/photo/tent-camping-6PIG1JQLBY", "creator": "Ben Duchac", "license": "CC0-1.0"},
+    {"file": "seed_images_v3/s-safari-b.jpg", "title": "동물을 보러 가는 사파리 지프"},
+    {"file": "album_photos/shoe.jpg", "title": "트랙에서 몸을 푸는 선수", "source": "https://www.rawpixel.com/image/5926642/photo-image-public-domain-free-running", "creator": null, "license": "CC0-1.0"},
+    {"file": "album_photos/bike.jpg", "title": "대여소에 길게 늘어선 자전거", "source": "https://www.flickr.com/photos/62518311@N00/18793150613", "creator": "Daquella manera", "license": "CC0-1.0"},
+    {"file": "album_photos/zips.jpg", "title": "숲속 줄을 타고 건너는 사람", "source": "https://www.flickr.com/photos/161887267@N08/28312153107", "creator": "homesteadandprepper", "license": "CC0-1.0"},
+    {"file": "seed_images/s-police-main.jpg", "title": "난간에서 바다를 바라보는 승객"}
+  ],
+  "날씨·자연": [
+    {"file": "seed_images/t-fog-main.jpg", "title": "안개로 뿌옇게 변한 창밖"},
+    {"file": "album_photos/weather.jpg", "title": "먹구름 아래 바닷가 등대", "source": "http://www.flickr.com/photos/132271845@N05/48665646507", "creator": "WISEBUYS21", "license": "CC0-1.0"},
+    {"file": "album_photos/umbrella.jpg", "title": "투명 우산에 맺힌 빗방울", "source": "https://stocksnap.io/photo/rain-umbrella-KU7VC6HZWJ", "creator": "Freddie Marriage", "license": "CC0-1.0"},
+    {"file": "album_photos/tracks.jpg", "title": "모래사장에 남은 발자국", "source": "https://stocksnap.io/photo/footprints-sand-GBUFTJIRSS", "creator": "Sergei Gussev", "license": "CC0-1.0"},
+    {"file": "album_photos/forest.jpg", "title": "나무 사이로 난 숲길", "source": "https://www.flickr.com/photos/132795455@N08/21181342752", "creator": "Image Catalog", "license": "CC0-1.0"},
+    {"file": "seed_images_v3/n-dronecrash-main.jpg", "title": "달빛이 비친 밤바다"},
+    {"file": "seed_images_old/s-challenge-main.jpg", "title": "해 질 무렵 바닷가에서 뛰는 사람들"}
+  ],
+  "안전·시설": [
+    {"file": "album_photos/repair.jpg", "title": "점검실 벽에 걸린 공구", "source": "https://wordpress.org/photos/photo/395634db9b/", "creator": "Jennifer Bourn", "license": "CC0-1.0"},
+    {"file": "album_photos/badge.jpg", "title": "테이블에 놓인 무전기", "source": "https://www.rawpixel.com/image/6112864/photo-image-public-domain-table-free", "creator": null, "license": "CC0-1.0"},
+    {"file": "album_photos/police.jpg", "title": "통로를 표시하는 주황색 안전 고깔", "source": "https://www.flickr.com/photos/14674348@N04/29948388392", "creator": "DennisM2", "license": "CC0-1.0"},
+    {"file": "seed_images/s-wait-b.jpg", "title": "안내 화면에 뜬 소식"},
+    {"file": "seed_images_v3/t-lost-main.jpg", "title": "어두운 통로 끝의 불빛"},
+    {"file": "album_photos/wheelchair.jpg", "title": "복도에 준비된 대여용 휠체어", "source": "https://www.rawpixel.com/image/5925168/photo-image-light-public-domain-green", "creator": null, "license": "CC0-1.0"},
+    {"file": "album_photos/shark.jpg", "title": "물고기가 머리 위를 지나는 수중 터널", "source": "https://www.rawpixel.com/image/5962840/free-public-domain-cc0-photo", "creator": null, "license": "CC0-1.0"},
+    {"file": "seed_images/n-coaster-crash-main.jpg", "title": "바다 위를 나는 구조 헬기"}
+  ]
+}

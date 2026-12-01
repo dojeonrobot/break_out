@@ -117,12 +117,17 @@
 
 /* 사진첩 */
 .alb-box { width: min(980px, 100%); padding: 0; max-height: 88dvh; display: flex; flex-direction: column; overflow: hidden; }
-.alb-places { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px 20px; }
+.alb-places { display: flex; flex: none; gap: 6px; flex-wrap: wrap; padding: 12px 20px; }
 .alb-places .chip { min-height: 36px; cursor: pointer; } .alb-places .chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-.alb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); grid-auto-rows: 190px; grid-auto-flow: dense; gap: 10px; padding: 4px 20px 20px; overflow: auto; flex: 1; min-height: 0; }
-.alb-it { border: 0; padding: 0; background: var(--surface-2); border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform .15s; }
-.alb-it.wide { grid-column: span 2; }
-.alb-it img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.alb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); grid-auto-rows: max-content; align-content: start; gap: 12px; padding: 4px 20px 20px; overflow: auto; flex: 1 1 auto; min-height: 0; }
+.alb-it { display: block; min-width: 0; text-align: left; border: 0; padding: 0; color: var(--ink); font: inherit; background: var(--surface-2); border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform .15s; }
+.alb-it img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+.alb-it span { display: block; padding: 7px 9px; font-size: 13px; line-height: 1.4; font-weight: 600; word-break: keep-all; }
+@media (max-width: 600px) {
+  .alb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px 12px 12px; gap: 8px; }
+  .alb-places { flex-wrap: nowrap; overflow-x: auto; padding: 8px 12px; }
+  .alb-places .chip { flex-shrink: 0; }
+}
 .alb-it:hover { transform: scale(1.03); } .alb-it:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* 빈칸 틀 */

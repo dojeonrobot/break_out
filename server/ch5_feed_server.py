@@ -147,37 +147,42 @@ def asg_view(a, fmt):
     return a
 
 
-# 도로랜드 사진첩: seed_images 사진을 장소별로 묶어 아이들이 골라 쓰게 한다 (2026-11-30). 파일 이름(확장자 뺀 것) → 장소
-ALBUM_PLACES = {
-    '롤러코스터': ['n-coaster-stop-main', 's-coaster-stuck-b', 's-coaster-stuck-main', 's-wait-main', 't-coaster-b', 't-coaster-main'],
-    '관람차': ['n-million-main', 's-choco-main', 'n-album-wheel', 's-night-wheel-b', 's-wheel-rescue-b', 's-wheel-rescue-main', 't-fireworks-main', 't-kidsfree-main', 't-popup-b'],
-    '사파리': ['album-giraffe', 'n-lion-escape-main', 'n-lion-report-main', 's-meerkat-b', 's-police-b'],
-    '입구·거리': ['n-album-market', 'album-parade', 'n-closing-main', 'n-free-entry-main', 's-pass-b', 's-pass-main', 's-meerkat-main', 't-popup-main', 's-wait-b'],
-    '바다·항구': ['album-last-ferry', 'n-coaster-crash-main', 's-night-wheel-main', 's-police-main', 't-ferry-late-main', 't-fog-main', 't-official-main'],
-    '먹거리·물건': ['album-churros', 'n-turtle-main', 's-choco-b', 't-event-main'],
-}
-ALBUM = []       # [{'img': 업로드 폴더 파일 이름, 'place': 장소, 'wide': 가로 사진인지}]
+# 사진첩의 항목 순서는 분류별 추천 순서다. 전체 보기에는 각 분류에서 한 장씩 번갈아 보여 준다.
+ALBUM = []
 ALBUM_IDS = set()
 
 
 def load_album():
-    """seed_images 사진을 내용 해시 이름으로 업로드 폴더에 복사해 둔다(이름이 늘 같아 다시 시작해도 겹쳐 쌓이지 않음)."""
     import hashlib
-    ALBUM.clear(); ALBUM_IDS.clear()
-    for place, stems in ALBUM_PLACES.items():
-        for stem in stems:
-            fp = os.path.join(SEED_IMG_DIR, stem + '.jpg')
-            if not os.path.exists(fp):
-                continue
-            with open(fp, 'rb') as f:
+    from itertools import zip_longest
+    with open(os.path.join(HERE, 'ch5_album.json'), encoding='utf-8') as f:
+        catalog = json.load(f)
+
+    ALBUM.clear()
+    ALBUM_IDS.clear()
+    groups = []
+    for place, photos in catalog.items():
+        group = []
+        for photo in photos:
+            with open(os.path.join(HERE, photo['file']), 'rb') as f:
                 raw = f.read()
             name = hashlib.md5(raw).hexdigest() + '.jpg'
+            if name in ALBUM_IDS:
+                continue
             dst = os.path.join(UPLOAD_DIR, name)
             if not os.path.exists(dst):
                 with open(dst, 'wb') as f:
                     f.write(raw)
-            ALBUM.append({'img': name, 'place': place, 'wide': stem.startswith('n-')})
+            group.append({'img': name, 'place': place, 'title': photo['title']})
             ALBUM_IDS.add(name)
+        groups.append(group)
+    ALBUM.extend(photo for row in zip_longest(*groups) for photo in row if photo)
+
+    # 예전 사진첩에서 골라 둔 원본도 게시물 삭제 시 함께 지워지지 않게 한다.
+    for filename in os.listdir(SEED_IMG_DIR):
+        if filename.endswith('.jpg'):
+            with open(os.path.join(SEED_IMG_DIR, filename), 'rb') as f:
+                ALBUM_IDS.add(hashlib.md5(f.read()).hexdigest() + '.jpg')
 
 
 def make_assignment(fmt, n):
