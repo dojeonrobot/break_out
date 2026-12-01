@@ -765,10 +765,14 @@
     .res-teams .tm { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--surface-2); } .res-teams .ok .tm { background: var(--real-bg); color: var(--real); } .res-teams .no .tm { background: var(--fake-bg); color: var(--fake); }
     .board { display: grid; gap: 14px; margin: 0 16px; } @media (min-width: 1024px) { .board { margin: 0; } }
     .board-hero { background: linear-gradient(135deg, #962fbf, #d62976 55%, #fa7e1e); color: #fff; border-radius: 14px; padding: 18px 20px; display: grid; gap: 6px; } .board-hero h2 { margin: 0; font-size: 20px; } .board-hero p { margin: 0; font-size: 14px; opacity: .92; }
-    .board-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 760px) { .board-grid { grid-template-columns: 1fr; } }
-    .board-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; } .board-card h3 { margin: 0 0 8px; font-size: 15px; }
-    .board table { width: 100%; border-collapse: collapse; font-size: 14px; } .board th, .board td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; } .board th { font-size: 12px; color: var(--muted); } .board th.num { text-align: right; } .board th:first-child, .board td:first-child { width: 40px; } .board td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; } .board tr.me td { background: var(--surface-2); }
-    .board .rank { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2); font-weight: 900; font-size: 12px; } .board tr:nth-child(1) .rank { background: #ffd700; color: #5a4500; }
+.board-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px clamp(10px,2vw,24px); }
+    .board table { width:100%; border-collapse:collapse; font-size:15px; }
+    .board th,.board td { padding:12px 6px; border-bottom:1px solid var(--line); text-align:left; }
+    .board thead th { font-size:13px; color:var(--muted); }
+    .board .num { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; }
+    .board small { font-size:.9em; color:var(--muted); white-space:nowrap; }
+    .board tbody tr:last-child > * { border-bottom:0; }
+    .board tr.me > * { background:var(--surface-2); }
     .opbar .qz-ctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     /* 튜토리얼 (단계에 처음 들어올 때, 노트북마다 한 번) */
     .tut { position: fixed; inset: 0; z-index: 65; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 16px; } .tut[hidden] { display: none; }
@@ -965,6 +969,9 @@
     [data-format="news"] #preview .news :is(.nw-h,.nw-dek,.nw-by,.nw-fig,.nw-body,.nw-quote,.nw-stats)::before { content:none; }
     [data-format="news"] #preview .news .nw-h { margin-top:14px !important; font-size:clamp(24px,1.95vw,34px); line-height:1.35; }
     [data-format="news"] #preview .news .nw-dek { margin-top:5px !important; color:#48555a; }
+    [data-format="news"] #preview .news :is(.nw-h,.nw-dek) { overflow-wrap:anywhere; }
+    .mk-live[data-focus="title"] #preview .nw-h,
+    .mk-live[data-focus="subhead"] #preview .nw-dek { z-index:1; outline-offset:2px; }
     [data-format="news"] #preview .news .nw-by { padding:10px 0 13px; background:white; color:#526065; border:0; border-radius:0; }
     [data-format="news"] #preview .nw-by :is(.rp,.outlet) { color:#344348; font-size:13px; }
     [data-format="news"] #preview .nw-by :is(.avatar,.sep,.tools,.hd,.kind-chip), [data-format="news"] #preview .nw-sub { display:none; }
@@ -1771,28 +1778,50 @@ function renderQuiz() {
   return true;
 }
 function boardHTML() {
-  const d = S.data, L = ROUND_LABEL[curRound()], rs = d.roundScores || [], ts = d.scores || [], me = S.team;
-  const tbl = (rows, cum) => `<table><thead><tr><th></th><th>조</th><th class="num">${cum ? '누적' : '이번 라운드'}</th><th class="num">맞힘</th><th class="num">속임</th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.team === me ? 'me' : ''}"><td><span class="rank">${i + 1}</span></td><td><b>${r.team}조</b></td><td class="num">${r.total}</td><td class="num">${r.correct} / ${r.judgable}</td><td class="num">${r.fooled}</td></tr>`).join('')}</tbody></table>`;
-  const mine = rs.find(r => r.team === me);
-  return `<div class="board"><div class="board-hero"><h2>${roundIdx(curRound()) + 1}라운드 ${L} 끝</h2><p>${mine ? `우리 조 이번 라운드 ${mine.total}점 · 맞힘 ${mine.correct} / ${mine.judgable} · 속인 조 ${mine.fooled}` : '라운드 점수가 나왔습니다.'}${roundIdx(curRound()) < 2 ? ' · 관리자가 다음 라운드를 열면 화면이 바뀝니다.' : ''}</p></div>
-    <div class="board-grid"><div class="board-card"><h3>이번 라운드</h3>${tbl(rs, false)}</div><div class="board-card"><h3>누적</h3>${tbl(ts, true)}</div></div>
-    </div>`;
+  const d = S.data, round = curRound();
+  const roundScores = new Map((d.roundScores || []).map(row => [row.team, row]));
+  const rows = (d.scores || []).map(row => {
+    const result = roundScores.get(row.team);
+    return `<tr class="${row.team === S.team ? 'me' : ''}"><th scope="row">${row.team}조</th><td class="num">${result?.total ?? 0}점 <small>(${result?.fooled ?? 0}개 조)</small></td><td class="num">${row.total}점</td></tr>`;
+  }).join('');
+  return `<div class="board"><div class="board-hero"><h2>${roundIdx(round) + 1}라운드 ${ROUND_LABEL[round]} 끝</h2>${roundIdx(round) < 2 ? '<p>관리자가 다음 라운드를 열면 화면이 바뀌어요.</p>' : ''}</div>
+    <div class="board-card"><table aria-label="조별 점수"><thead><tr><th scope="col">조</th><th scope="col" class="num">이번 라운드 획득 점수 <small>(속인 조 수)</small></th><th scope="col" class="num">누적 점수</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
 
 // ---------- 튜토리얼: 글 대신 네 장으로 (2026-11-10) ----------
+const PHOTO_GUIDES = {
+  read: [
+    ['우리 조가 먼저 할 일','쇼츠를 하나 골라 자막부터 읽어 봐요.','언제, 어디서, 무슨 일이 있었대요? 영상에서 확인하고 싶은 말을 하나 골라요.','단서 찾는 법 보기'],
+    ['단서 찾기','자막에 나온 말과 기록을 비교해요.','자료실을 열고 놀이기구 이름, 날짜, 대기 시간을 찾아요. 영상 속 말과 같은지 살펴보세요.','답 고르는 법 보기'],
+    ['답 고르기','우리 조의 답을 골라요.','진짜인지 가짜인지 의논하고, 한 대에서 답을 제출해요. 예시 쇼츠는 제출하면 바로 해설이 열려요.','해설 보는 법 보기'],
+    ['해설 읽기','어떤 단서가 답을 알려 줬나요?','맞혔으면 초록색, 틀렸으면 빨간색으로 보여요. 해설에서 이유를 확인하고 다음 쇼츠를 골라요.','쇼츠 보러 가기']
+  ],
+  judge: [
+    ['우리 조가 먼저 할 일','다른 조가 만든 게시물을 함께 봐요.','모든 조에 같은 문제가 떠요. 우리 조가 쓴 게시물 차례에는 다른 조가 답을 고르는 동안 기다려요.','단서 찾는 법 보기'],
+    ['답 고르기','기록을 찾고 우리 조의 답을 골라요.','게시물 속 사건과 숫자를 자료실에서 확인해요. 진짜인지 가짜인지 의논한 뒤 한 대에서 제출하세요.','정답 공개 안내'],
+    ['마감 뒤에 보이는 화면 예시','우리 조가 고른 답, 기록과 같았을까요?','관리자가 마감하면 정답이 열려요. 글을 쓴 조의 설명을 읽고 어떤 단서가 맞았는지 확인해요.','점수 계산 보기'],
+    ['점수 확인','한 문제를 맞힐 때마다 1점!','우리 조가 쓴 글에 다른 조가 속아도 조마다 1점을 받아요. 마지막 문제가 끝나면 이번 라운드 점수와 누적 점수가 나와요.','판별 시작하기']
+  ]
+};
+function photoTutorialHTML(t) {
+  const read = t.ph === 'read', fmt = curRound(), last = t.i === t.slides.length-1;
+  const [stage,title,body,action] = t.slides[t.i];
+  // 판별 안내에는 현재 문제와 별개의 예시를 써서 정답을 미리 보여 주지 않는다.
+  const photo = read ? 'a399e39719fae68b756077cbc8993c7d.jpg' : 'b436b9b1b6d61db76880aa5b4aa7a110.jpg';
+  const result = !read && t.i === 2;
+  return `<div class="mi-scroll"><div class="tg-split"><section class="mi-poster tg-poster"><img alt="" src="${imgSrc(photo)}"><span class="mi-tag"><b>${roundIdx(fmt)+1}라운드 · ${ROUND_LABEL[fmt]}</b></span><div class="mi-caption"><span>${read ? '쇼츠 속 한마디' : '안내에 쓰인 예시'}</span><h2>${read ? '토요일 오후, 이 줄이 92분이었다고?' : '도로랜드에서 관람차를 탈 수 있대!'}</h2></div></section><section class="tg-copy"><div class="mi-label">${stage}</div><h2 id="photoGuideTitle">${title}</h2>${result ? '<div class="tg-answers"><span>우리 조 선택 · 진짜</span><span>✓ 정답 · 진짜</span></div>' : ''}<p>${body}</p>${read && t.i === 0 ? '<p class="tg-clue"><b>이 영상에서 찾을 단서</b> ‘토요일 오후’와 ‘92분’</p>' : ''}</section></div></div>
+    <div class="mi-foot"><span class="mi-count">${t.i+1} / ${t.slides.length}</span><span class="mi-bars" aria-hidden="true">${t.slides.map((_,i)=>`<i class="${i===t.i?'on':''}"></i>`).join('')}</span><div class="mi-actions">${last ? '' : '<button type="button" class="btn btn-ghost" data-tut="done">건너뛰기</button>'}<button type="button" class="btn btn-primary" data-tut="${last?'done':'next'}">${action}${ic('arrow-right')}</button></div></div>`;
+}
 const TUT = {
-  read: f => [['a1', 'message-circle-warning', `도로그램에 ${ROUND_LABEL[f]}가 올라왔어요`, '진짜일까요, 가짜일까요? 하나씩 눌러서 열어 보세요.'],
+  read: f => f === 'shorts' ? PHOTO_GUIDES.read : [['a1', 'message-circle-warning', `도로그램에 ${ROUND_LABEL[f]}가 올라왔어요`, '진짜일까요, 가짜일까요? 하나씩 눌러서 열어 보세요.'],
     ['a2', 'library-big', '자료실에서 찾아보세요', '오른쪽 「자료실 열기」를 누르면 새 탭에 도로랜드 기록부가 열려요. 글에 나온 사건과 숫자가 거기 있는지, 있다면 똑같은지 보세요.'],
     ['a3', 'circle-check', '진짜인지 가짜인지 고르세요', '진짜나 가짜를 고르고 제출하세요. 맞히면 초록색, 틀리면 빨간색으로 표시돼요. 해설에서 이유를 확인하세요.'],
     ['a4', 'scale', '자극적이라고 가짜가 아니에요', '멀쩡해 보인다고 진짜도 아니에요. 기록부에 그 일이 있었는지, 숫자가 맞는지가 기준이에요. 예시로 연습해 볼까요?']],
   make: f => [['a1', 'shuffle', '우리 조에 배정이 왔어요', '진짜 사건을 가짜처럼 쓰거나, 없던 사건을 진짜처럼 써요. 화면 위 카드에 우리 조 배정과 주제가 있어요.'],
     ['a2', 'pen-line', `${ROUND_LABEL[f]}를 써요`, '오른쪽 미리보기를 보면서 제목, 부제, 본문을 채워요. 숫자와 시간은 기록부와 똑같아야 해요.'],
     ['a4', 'send', '올리면 끝', '모든 조가 올리면 관리자가 판별을 시작해요.']],
-  judge: f => [['a1', 'users', '모든 조가 같은 글을 봐요', '한 문제씩 전 노트북에 동시에 떠요. 우리 조 노트북 한 대로 제출해요.'],
-    ['a2', 'library-big', '자료실로 확인하고 고르세요', '사건이 기록부에 있는지, 숫자가 맞는지 찾아본 뒤 진짜·가짜를 제출해요.'],
-    ['a3', 'eye', '마감되면 정답이 나와요', '정답과 함께 그 글을 쓴 조의 설명, 맞힌 조와 속은 조가 보여요.'],
-    ['a4', 'trophy', '점수', '맞히면 1점. 우리 글에 속은 조가 있으면 조마다 1점이에요. 마지막 문제 뒤에 라운드 점수가 나와요.']],
+judge: () => PHOTO_GUIDES.judge,
   reveal: f => [['a4', 'trophy', `${ROUND_LABEL[f]} 라운드가 끝났어요`, '우리 조가 맞힌 문제와 이번 라운드 점수를 확인해 보세요.']]
 };
 const tutKey = ph => ['dorogram-guide', S.data.classId, S.team, curRound(), ph].join(':');
@@ -1805,6 +1834,17 @@ function tutShow(ph, force) {
 }
 function tutRender() {
   const t = S.tut, box = $('#tut'); if (!t) { box.hidden = true; return; }
+  const photo = t.slides === PHOTO_GUIDES[t.ph];
+  box.classList.toggle('photo-tut', photo);
+  if (photo) {
+    const panel = $('#tutBox');
+    panel.innerHTML = photoTutorialHTML(t);
+    panel.querySelector('img').onerror = e => { e.target.hidden = true; };
+    box.setAttribute('aria-labelledby','photoGuideTitle');
+    box.hidden = false; icons(); panel.tabIndex = -1; panel.focus({preventScroll:true});
+    return;
+  }
+  box.removeAttribute('aria-labelledby');
   const [art, icon, h, p] = t.slides[t.i], last = t.i === t.slides.length - 1;
   $('#tutBox').innerHTML = `<div class="tut-art ${art}">${ic(icon)}</div><div class="tut-body"><h2>${esc(h)}</h2><p>${esc(p)}</p></div>
     <div class="tut-foot"><div class="tut-dots">${t.slides.map((_, k) => `<i class="${k === t.i ? 'on' : ''}"></i>`).join('')}</div>${last ? '' : `<button type="button" class="tut-skip" data-tut="done">건너뛰기</button>`}<button type="button" class="btn btn-primary" data-tut="${last ? 'done' : 'next'}">${last ? '시작하기' : '다음'}</button></div>`;
@@ -1997,7 +2037,7 @@ function answerHTML(p) {
       ${p.counts ? countsHTML(p.counts, s.truth) : ''}</div></div>`; }
   return '';
 }
-const countsHTML = (c, truth) => `<div class="counts"><span class="real"><b>${c.real}</b>진짜라고 본 조</span><span class="fake"><b>${c.fake}</b>가짜라고 본 조</span>${truth ? `<span><b>${(c.teams || {})[truth === 'real' ? 'fake' : 'real']?.length ?? ''}</b>속은 조</span>` : ''}</div>`
+const countsHTML = (c, truth) => `<div class="counts"><span class="real"><b>${c.real}</b>진짜를 고른 조</span><span class="fake"><b>${c.fake}</b>가짜를 고른 조</span>${truth ? `<span><b>${(c.teams || {})[truth === 'real' ? 'fake' : 'real']?.length ?? ''}</b>속은 조</span>` : ''}</div>`
   + (c.teams && truth ? `<div class="res-teams"><div class="row ok"><small>맞힌 조</small>${(c.teams[truth] || []).map(t => `<span class="tm">${t}</span>`).join('') || '<span class="muted">없음</span>'}</div><div class="row no"><small>속은 조</small>${(c.teams[truth === 'real' ? 'fake' : 'real'] || []).map(t => `<span class="tm">${t}</span>`).join('') || '<span class="muted">없음</span>'}</div></div>` : '');
 function statusHTML(p) {
   if (p.seed) return '';

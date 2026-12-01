@@ -302,16 +302,16 @@ def read_db():
     return db
 
 
-def sync_news_examples(db):
-    """진행 중인 수업에도 현재 뉴스 목록을 반영한다. 기존 예시의 ID와 조별 답은 보관한다."""
-    news = {s['id']: s for s in seed_templates() if s['format'] == 'news'}
-    by_title = {s['title']: key for key, s in news.items()}
-    missing = dict(news)
+def sync_examples(db):
+    """기존 수업에도 현재 뉴스·쇼츠 목록을 반영하되 게시물 ID와 조별 답은 보관한다."""
+    formats = {'news', 'shorts'}
+    missing = {s['id']: s for s in seed_templates() if s['format'] in formats}
+    by_title = {(s['format'], s['title']): key for key, s in missing.items()}
     changed = False
     for p in db['posts']:
-        if not p.get('seed') or p.get('format') != 'news':
+        if not p.get('seed') or p.get('format') not in formats:
             continue
-        key = p.get('seedKey') or by_title.get(p.get('title'))
+        key = p.get('seedKey') or by_title.get((p['format'], p.get('title')))
         if key in missing:
             del missing[key]
             if p['status'] == 'retired':
@@ -1172,7 +1172,7 @@ def main():
     global DB
     DB = read_db()
     topics_changed = DB['phase'] == 'make' and refresh_unstarted_topics()
-    if sync_news_examples(DB) or topics_changed or not DB.get('classId') or not (DB.get('timer') or {}).get('stageId'):
+    if sync_examples(DB) or topics_changed or not DB.get('classId') or not (DB.get('timer') or {}).get('stageId'):
         DB.setdefault('classId', uuid.uuid4().hex)
         save_and_broadcast()
     load_album()

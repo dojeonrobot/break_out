@@ -246,49 +246,83 @@ async function editSave() {
     peDraw(); });
   ['pointerup', 'pointercancel'].forEach(ev => c.addEventListener(ev, () => { PE.drag = null; })); }
 
-// ---------- 미션 설명 창: 우리 조 사건과 할 일을 만들기 전에 한 번 짚는다 ----------
-/* 만들기 안내(네 장짜리 일반 설명) 대신 우리 조 배정을 보여 준다. A안(한 장)은 MI.v 를 A 로 바꾸면 나온다 */
-const MI = { v: 'A', i: 0 };
-function miParts(a) {
-  const real = a.truth === 'real', L = ROUND_LABEL[curRound()];
-  const main = (real ? a.keep : a.catch) || a.brief || '';
-  return { real, cls: real ? 'real' : 'fake', tag: `${roundIdx(curRound()) + 1}라운드 ${L} · ${S.team}조 미션`,
-    head: real ? `기록부에 있는 사건을 <em>가짜처럼</em> 보이게 쓰기` : `일어나지 않은 사건을 <em>진짜처럼</em> 보이게 쓰기`,
-    todo: real ? `기록부에 적힌 사건으로 ${L}를 씁니다. 읽는 조가 「이거 가짜 아니야?」 하고 의심하게 만드세요.` : `없던 사건을 지어내 ${L}를 씁니다. 읽는 조가 「진짜구나」 하고 믿게 만드세요.`,
-    ruleT: real ? '기록부와 똑같이 쓸 것' : '기록부에 적힌 사실',
-    ruleD: real ? '숫자와 시간이 하나라도 다르면 가짜 글이 됩니다.' : '우리 글은 이 기록과 다릅니다. 정답 공개 때 이 기록이 증거로 나옵니다.',
-    items: real && a.keep ? main.split(', ') : [main], one: !(real && a.keep),
-    score: real ? '다른 조가 「가짜」를 고르면 그 조마다 1점을 받습니다.' : '다른 조가 「진짜」를 고르면 그 조마다 1점을 받습니다.' };
+// ---------- 미션 안내 ----------
+const MI = { i: 0 };
+const MISSION_PHOTOS = {
+  'r-coaster-stop': '꼭대기를 지나는 롤러코스터 열차', 'r-popup': '손바닥에 올린 관람차 기념품',
+  'r-giraffe': '아기 기린의 얼굴', 'r-filming': '가까이서 본 관람차 한 칸', 'r-harmonia-stop': '공연장 음향 조정대',
+  'f-event-account': '놀이기구 앞에서 든 입장권', 'f-new-menu': '노란 트럭 앞 갓 구운 츄러스',
+  'f-pass': '문 사이에 있는 빨간 매표소', 'f-ghost-ride': '어두운 통로 끝의 불빛', 'f-wheel-rescue': '낮에 본 대관람차 전체 모습',
+  'r-drone-rehearsal': '밤하늘에 모인 드론 불빛', 'r-meerkat': '모여 선 미어캣들', 'r-wait': '절벽으로 향하는 롤러코스터',
+  'r-pumpkin-square': '가을 축제에 모아 둔 호박', 'r-island-run': '길을 따라 함께 달리는 사람들',
+  'f-looping-ship': '바다 위 바이킹', 'f-swimming-elephant': '물에 들어간 코끼리 무리',
+  'f-secret-tunnel': '풍선이 가득한 거리 퍼레이드', 'f-celebrity': '무대에서 기타를 연주하는 사람', 'f-fireworks': '밤하늘에 터진 불꽃놀이',
+  'r-bench-tortoise': '풀숲에서 발견한 거북이', 'r-dog-stroller': '유모차를 탄 강아지', 'r-million': '관람차 앞에서 찍은 가족사진',
+  'r-fog-voucher': '안개로 뿌옇게 변한 창밖', 'r-typhoon-refund': '먹구름 아래 닫힌 철문', 'f-drive-safari': '동물을 보러 가는 사파리 지프',
+  'f-pizza-delivery': '배달 상자에 담긴 피자', 'f-midnight-boat': '밤에 불이 켜진 선착장', 'f-egg-hunt': '색칠한 달걀이 담긴 바구니',
+  'f-zoo-sleepover': '해 질 무렵 불을 밝힌 텐트'
+};
+const MISSION_STEPS = {
+  news: ['글 쓰는 순서', ['제목', '무엇이 가장 눈길을 끌지 생각하고 제목을 지어요.'], ['첫 문단', '언제, 어디서 무슨 일이 있었는지 알려 줘요.'], ['둘째 문단', '그 뒤에 어떤 일이 있었는지 이어 써요.']],
+  shorts: ['쇼츠 만드는 순서', ['첫 장면', '친구들의 눈길을 끌 순간을 골라요.'], ['제목이나 자막', '화면에 담고 싶은 말을 짧게 써요.'], ['미리보기', '다른 조가 볼 화면에서 자막을 읽어 봐요.']],
+  story: ['스토리 만드는 순서', ['한 장면', '친구에게 보여 주고 싶은 순간을 골라요.'], ['한마디', '그곳에 있던 사람처럼 짧게 써요.'], ['미리보기', '다른 조가 볼 화면에서 글을 읽어 봐요.']]
+};
+function missionFacts(a, fact) {
+  const stats = a.topicId === 'r-coaster-stop' && fact.match(/^블루웨이브가 멈춘 뒤 ([\d,]+)분 만에 ([\d,]+)명이 비상계단으로 내려왔다\. 다친 사람은 없었다\.$/);
+  if (stats) return `<h3>블루웨이브에서 실제로 일어난 일</h3><dl class="mi-figures">${[[stats[1],'분','멈춘 시간'],[stats[2],'명','비상계단으로 하차'],['0','명','다친 사람']].map(([n,u,label]) => `<div><dt>${label}</dt><dd>${n}<small>${u}</small></dd></div>`).join('')}</dl>`;
+  return `<h3>${a.truth === 'real' ? '꼭 넣을 사실' : '기록부에 적힌 실제 내용'}</h3><p>${esc(fact)}</p>`;
 }
-function miOpen(v) { const a = S.data && S.data.assignment; if (!a) return; MI.v = v || MI.v; MI.i = 0; miRender(); $('#miDlg').hidden = false; }
 function miRender() {
-  const a = S.data.assignment, m = miParts(a), chips = `<ul class="mi-chips${m.one ? ' one' : ''}">${m.items.filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-  const doc = `<a class="btn btn-ghost" href="${docUrl(a.doc)}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a>`, go = `<button type="button" class="btn btn-primary" data-plus="mi-close">글 쓰러 가기${ic('arrow-right')}</button>`;
-  const sec = (icon, t, body) => `<section class="mi-sec"><h3>${ic(icon)}${t}</h3>${body}</section>`;
-  let html;
-  if (MI.v === 'B') {
-    const slides = [`<span class="mi-tag">${esc(m.tag)} · 우리 조 사건</span><h2 id="miTitle">${esc(a.title || '')}</h2><p>이번 라운드에 우리 조가 쓸 사건입니다.</p>`,
-      `<span class="mi-tag">할 일</span><h2 id="miTitle">${m.head}</h2><p>${esc(m.todo)}</p>${a.tip ? `<p class="mi-note">${esc(a.tip)}</p>` : ''}`,
-      `<span class="mi-tag">${m.ruleT}</span>${chips}<p>${esc(m.ruleD)}</p><p><b>점수</b> ${esc(m.score)}</p>`];
-    const last = MI.i >= slides.length - 1;
-    html = `<div class="mi-slide ${m.cls}">${slides[MI.i]}</div><div class="mi-foot"><div class="mi-dots">${slides.map((_, k) => `<i class="${k === MI.i ? 'on' : ''}"></i>`).join('')}</div><span class="grow"></span>${MI.i ? `<button type="button" class="btn btn-ghost" data-plus="mi-prev">이전</button>` : ''}${last ? doc + go : `<button type="button" class="btn btn-primary" data-plus="mi-next">다음${ic('chevron-right')}</button>`}</div>`;
+  const a = S.data.assignment, fmt = curRound(), real = a.truth === 'real';
+  const [order, ...steps] = MISSION_STEPS[fmt];
+  const fact = (real ? a.keep : a.catch) || a.brief || '';
+  const round = `${roundIdx(fmt) + 1}라운드 · ${ROUND_LABEL[fmt]}`;
+  const album = S.data.album || [];
+  const photo = album.find(p => p.title === MISSION_PHOTOS[a.topicId]) || album.find(p => p.title === '맑은 날의 놀이공원 정문');
+  const fullTitle = a.title || '우리 조 사건';
+  const parts = fullTitle.match(/^(.+?[.!?])\s+(.+)$/u);
+  const title = parts ? parts[1] : fullTitle, sub = parts?.[2];
+  const tag = `<span class="mi-tag"><b>${S.team}조 미션</b>${esc(round)}</span>`;
+  let content;
+  if (!MI.i) {
+    const how = a.topicId === 'r-coaster-stop' && real
+      ? '숫자와 결과는 그대로 쓰세요. 열차가 멈춘 순간을 첫 문장에 담아, 다른 조가 “정말이야?” 하고 되묻게 해 보세요.'
+      : `${real ? '기록부의 사실은 그대로 써요.' : '우리 조 주제가 실제로 일어난 것처럼 꾸며 써요.'} ${a.tip || steps[0][1]}`;
+    content = `<div class="mi-split"><section class="mi-poster">${photo ? `<img src="${esc(imgSrc(photo.img))}" alt="">` : ''}${tag}<div class="mi-caption"><span>우리 조 주제</span><h2 id="miTitle">${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div></section>
+      <section class="mi-brief"><div class="mi-label">${ic('pen-line')}우리 조가 할 일</div><h3 class="mi-task">${real ? '진짜 사건인데,<br><strong>가짜처럼</strong>' : '지어낸 사건을<br><strong>진짜처럼</strong>'} 보이게!</h3><p>${esc(how)}</p>${fact ? `<section class="mi-facts">${missionFacts(a, fact)}</section>` : ''}</section></div>`;
+  } else if (MI.i === 1) {
+    content = `<section class="mi-detail">${tag}<h2 id="miTitle">${order}</h2><ol>${steps.map(([label,how]) => `<li><b>${label}</b><span>${how}</span></li>`).join('')}</ol>${a.tip ? `<p class="mi-tip">${esc(a.tip)}</p>` : ''}</section>`;
   } else {
-    html = `<div class="mi-top ${m.cls}"><span class="mi-tag">${esc(m.tag)}</span><h2 id="miTitle">${m.head}</h2></div>
-      <div class="mi-rows">${sec('newspaper', '우리 조 사건', `<p class="mi-topic">${esc(a.title || '')}</p>`)}${sec('pen-line', '할 일', `<p>${esc(m.todo)}</p>${a.tip ? `<p class="mi-note">${esc(a.tip)}</p>` : ''}`)}
-        ${sec('clipboard-check', m.ruleT, chips + `<p class="mi-note">${esc(m.ruleD)}</p>`)}${sec('trophy', '점수', `<p>${esc(m.score)}</p>`)}</div>
-      <div class="mi-foot">${doc}<span class="grow"></span>${go}</div>`;
+    content = `<section class="mi-detail">${tag}<h2 id="miTitle">게시하기 전에 확인해요</h2><div class="mi-review">${fact ? `<section class="mi-facts">${missionFacts(a,fact)}</section>` : ''}${a.doc ? `<a class="btn btn-ghost" href="${esc(docUrl(a.doc))}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a>` : ''}</div><p>다른 조가 <strong>‘${real ? '가짜' : '진짜'}’</strong>를 고르면, 그 조마다 우리 조가 1점을 받아요.</p></section>`;
   }
-  $('#miBox').innerHTML = html; icons();
+  const labels = ['우리 조 미션',order,'마지막 확인'];
+  const last = MI.i === 2, next = MI.i === 0 ? order + ' 보기' : '마지막 확인';
+  $('#miBox').innerHTML = `<div class="mi-scroll">${content}</div><div class="mi-foot"><span class="mi-count" aria-label="3단계 중 ${MI.i+1}단계">${MI.i+1} / 3</span><span class="mi-bars" aria-hidden="true">${labels.map((_,i) => `<i class="${i===MI.i?'on':''}"></i>`).join('')}</span><span class="mi-stage">${labels[MI.i]}</span><div class="mi-actions">${MI.i ? '<button type="button" class="btn btn-ghost" data-plus="mi-prev">이전</button>' : ''}<button type="button" class="btn btn-primary" data-plus="${last?'mi-close':'mi-next'}">${last ? (fmt==='news' ? '글 쓰러 가기' : ROUND_LABEL[fmt]+' 만들기') : next}${ic('arrow-right')}</button></div></div>`;
+  const img = $('#miBox .mi-poster img');
+  if (img) img.onerror = () => { img.hidden = true; };
+  icons();
+  $('#miBox').focus({preventScroll:true});
 }
-/* 2026-11-30 사용자: B안(세 장)으로. 만들기 단계에 들어오면 배정마다 한 번 뜨고, ? 버튼으로 다시 본다 */
-{ const v = 'B';
-  { const dlg = document.createElement('div'); dlg.className = 'modal'; dlg.id = 'miDlg'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', 'miTitle');
-    dlg.innerHTML = '<div class="modal-box mi-box" id="miBox"></div>'; document.body.appendChild(dlg);
-    const old = tutShow; tutShow = (ph, force) => { const a = S.data && S.data.assignment;
-      if (ph !== 'make' || !S.team || S.screen || isAdmin() || !a) return old(ph, force);
-      const key = tutKey(ph), visit = guideVisit();
-      if (!force && load(key) === visit) return;
-      store(key, visit); miOpen(v); }; } }
+{
+  const dlg = document.createElement('div');
+  dlg.className = 'modal'; dlg.id = 'miDlg'; dlg.hidden = true;
+  dlg.setAttribute('role','dialog'); dlg.setAttribute('aria-modal','true'); dlg.setAttribute('aria-labelledby','miTitle');
+  dlg.innerHTML = '<div class="modal-box mi-box" id="miBox" tabindex="-1"></div>';
+  document.body.appendChild(dlg);
+  dlg.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const actions = dlg.querySelectorAll('button,a[href]'), first = actions[0], last = actions[actions.length-1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === $('#miBox'))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  const old = tutShow;
+  tutShow = (ph, force) => {
+    if (ph !== 'make' || !S.team || S.screen || isAdmin() || !S.data?.assignment) return old(ph, force);
+    const key = tutKey(ph), visit = guideVisit();
+    if (!force && load(key) === visit) return;
+    store(key,visit); MI.i = 0; dlg.hidden = false; miRender();
+  };
+}
 
 const cameraDialog = $('#cameraDialog'), cameraView = $('#cameraView');
 let cameraRequest = 0;
@@ -355,9 +389,13 @@ document.addEventListener('click', e => {
   else if (a === 'edit-save') editSave();
   else if (a === 'edit-overlay') albumOpen(id => { const im = new Image(); im.onload = () => { PE.ov = im; peTools(); peDraw(); }; im.src = imgSrc(id); });
   else if (a === 'edit-overlay-off') { PE.ov = null; peTools(); peDraw(); }
-  else if (a === 'mi-close') { $('#miDlg').hidden = true; if (S.data.phase === 'make' && S.team && S.tab !== 'make') { S.fmt = curRound(); showTab('make'); } }
-  else if (a === 'mi-next') { MI.i++; miRender(); }
-  else if (a === 'mi-prev') { MI.i--; miRender(); }
+  else if (a === 'mi-close') {
+    $('#miDlg').hidden = true;
+    if (S.data.phase === 'make' && S.team && S.tab !== 'make') { S.fmt = curRound(); showTab('make'); }
+    $('#makeHead [data-act="tut-again"]')?.focus({preventScroll:true});
+  }
+  else if (a === 'mi-next' && MI.i < 2) { MI.i++; miRender(); }
+  else if (a === 'mi-prev' && MI.i > 0) { MI.i--; miRender(); }
 });
 document.addEventListener('input', e => {
   const fr = e.target.dataset && e.target.dataset.frame; if (fr) { FR.v[fr] = e.target.value; $('#frameErr').textContent = ''; frameRender(); return; }
