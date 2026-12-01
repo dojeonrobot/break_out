@@ -3,9 +3,9 @@
 
 // ---------- 배정 안내: 꼭 넣을 사실 / 실제 기록 / 쓰는 요령 ----------
 function asgLinesHTML(a) {
-  const real = a.truth === 'real', main = real ? a.keep : a.catch;
-  if (!main && !a.tip) return a.brief ? `<div class="msn-keep">${esc(a.brief)}</div>` : '';   /* 옛 배정(한 줄짜리) */
-  return `<dl class="msn-lines">${main ? `<div class="${real ? 'keep' : 'catch'}"><dt>${real ? '꼭 넣을 사실' : '실제 기록'}</dt><dd>${esc(main)}</dd></div>` : ''}${a.tip ? `<div class="tip"><dt>쓰는 요령</dt><dd>${esc(a.tip)}</dd></div>` : ''}</dl>`;
+  const real = a.truth === 'real';
+  const fact = (real ? a.keep : a.catch) || (a.brief || '').replace(/^(그대로 쓸 것|실제 기록):\s*/, '');
+  return fact ? `<p class="msn-fact"><b>${real ? '꼭 넣을 사실' : '기록부의 실제 내용'}</b>${esc(fact)}</p>` : '';
 }
 /* 정답 해설에 들어가는 이유: 요령 문장은 빼고 앞의 둘만 */
 function asgWhy(a) { return (a.truth === 'real' ? a.keep : a.catch) || a.brief || a.title || ''; }
@@ -281,8 +281,9 @@ function miRender() {
     dlg.innerHTML = '<div class="modal-box mi-box" id="miBox"></div>'; document.body.appendChild(dlg);
     const old = tutShow; tutShow = (ph, force) => { const a = S.data && S.data.assignment;
       if (ph !== 'make' || !S.team || S.screen || isAdmin() || !a) return old(ph, force);
-      const key = `dorogram-mi-${S.data.classId}-${S.team}-${curRound()}-${a.assignmentId || a.topicId || ''}`; if (!force && load(key) === '1') return;
-      store(key, '1'); miOpen(v); }; } }
+      const key = tutKey(ph), visit = guideVisit();
+      if (!force && load(key) === visit) return;
+      store(key, visit); miOpen(v); }; } }
 
 const cameraDialog = $('#cameraDialog'), cameraView = $('#cameraView');
 let cameraRequest = 0;

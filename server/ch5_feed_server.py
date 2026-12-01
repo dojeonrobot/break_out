@@ -80,12 +80,17 @@ def now_ms():
 SEED_IMG_DIR = os.path.join(HERE, 'seed_images')
 
 
-def load_seed_posts():
+def seed_templates():
+    with open(SEED_PATH, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def load_seed_posts(seeds=None):
     """운영실 자료(정답이 정해진 게시물). 판별 화면에서 조 게시물과 구별되지 않도록 id는 무작위로 새로 붙인다.
     seed의 images({키: 영어 설명})는 seed_images/<id>-<키>.jpg 파일을 업로드 폴더로 복사해 imageId로 바꾸고,
     slides/scenes의 img 키도 같은 imageId로 바꾼다. 'main' 키가 대표 사진(imageId)이 된다."""
-    with open(SEED_PATH, encoding='utf-8') as f:
-        seeds = json.load(f)
+    if seeds is None:
+        seeds = seed_templates()
     out = []
     for i, s in enumerate(seeds):
         p = {k: v for k, v in s.items() if k not in ('id', 'image', 'images', 'imagePrompt', 'imagePromptEn')}
@@ -241,6 +246,8 @@ def stage_timer():
         duration = STAGE_MINUTES[DB['phase']] * 60000
         timer = {'step': step, 'end': now_ms() + duration, 'left': None}
         DB['timer'] = timer
+    if not timer.get('stageId'):
+        timer['stageId'] = uuid.uuid4().hex
     return timer
 
 
@@ -259,6 +266,29 @@ def read_db():
     db.setdefault('assign', {})
     db.setdefault('quiz', None)
     return db
+
+
+def sync_news_examples(db):
+    """진행 중인 수업에도 현재 뉴스 목록을 반영한다. 기존 예시의 ID와 조별 답은 보관한다."""
+    news = {s['id']: s for s in seed_templates() if s['format'] == 'news'}
+    by_title = {s['title']: key for key, s in news.items()}
+    missing = dict(news)
+    changed = False
+    for p in db['posts']:
+        if not p.get('seed') or p.get('format') != 'news':
+            continue
+        key = p.get('seedKey') or by_title.get(p.get('title'))
+        if key in missing:
+            del missing[key]
+            if p['status'] == 'retired':
+                p['status'] = 'approved'
+                changed = True
+        elif p['status'] != 'retired':
+            p['status'] = 'retired'
+            changed = True
+    if missing:
+        db['posts'].extend(load_seed_posts(list(missing.values())))
+    return changed or bool(missing)
 
 
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -343,7 +373,7 @@ def round_covers():
     for f in ROUNDS:
         items = [{'img': p.get('thumbImageId') or p.get('imageId'), 'title': (p.get('thumbTitle') or p.get('title') or (p.get('body') or '').split('\n')[0])[:60],
                   'name': (p.get('author') or {}).get('name', '')}
-                 for p in DB['posts'] if p.get('seed') and p.get('format') == f and (p.get('imageId') or p.get('thumbImageId'))]
+                 for p in DB['posts'] if p.get('seed') and p.get('format') == f and p['status'] != 'retired' and (p.get('imageId') or p.get('thumbImageId'))]
         out[f] = items[:4]
     return out
 
@@ -443,6 +473,8 @@ def public_post(p, team, admin=False):
 
 
 def visible_to(p, team, admin):
+    if p['status'] == 'retired':
+        return False
     if admin:
         return True
     if team and not p.get('seed') and p['team'] == team:
@@ -1104,7 +1136,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     global DB
     DB = read_db()
-    if not DB.get('classId') or not DB.get('timer'):
+    if sync_news_examples(DB) or not DB.get('classId') or not (DB.get('timer') or {}).get('stageId'):
         DB.setdefault('classId', uuid.uuid4().hex)
         save_and_broadcast()
     load_album()

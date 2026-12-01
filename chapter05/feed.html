@@ -202,8 +202,6 @@
     .st-badge { position: absolute; top: 48px; right: 0; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; border: 2px solid var(--surface); }
     .ts-real { background: var(--real-bg); color: var(--real); } .ts-fake { background: var(--fake-bg); color: var(--fake); } .ts-unsure { background: var(--unsure-bg); color: var(--unsure); } .ts-mine { background: #fff; color: #d62976; box-shadow: 0 0 0 1px #d62976 inset; }
     /* 판별 결과 테두리: 맞힘 초록, 틀림 빨강 (2026-11-27 사용자) */
-    .nc.jr-right, .tile.jr-right .sf, .st.jr-right .st-ring { box-shadow: 0 0 0 3px var(--real); border-color: var(--real); }
-    .nc.jr-wrong, .tile.jr-wrong .sf, .st.jr-wrong .st-ring { box-shadow: 0 0 0 3px var(--fake); border-color: var(--fake); }
     .tray-empty { font-size: 13px; color: var(--muted); padding: 10px 2px 14px; }
 
     /* ---------- 필터 ---------- */
@@ -294,6 +292,8 @@
     /* 뉴스 카드 */
     .nc { width: 100%; border: 1px solid var(--line); background: var(--surface); text-align: left; color: var(--ink); padding: 0 0 14px; border-radius: 14px; overflow: hidden; display: grid; gap: 8px; transition: transform .18s cubic-bezier(.16,1,.3,1), box-shadow .18s; }
     .nc:hover { transform: translateY(-2px); box-shadow: 0 10px 26px color-mix(in srgb, #262626 12%, transparent); }
+    .nc.jr-right, .tile.jr-right .sf, .st.jr-right .st-ring { box-shadow: 0 0 0 3px var(--real); border-color: var(--real); }
+    .nc.jr-wrong, .tile.jr-wrong .sf, .st.jr-wrong .st-ring { box-shadow: 0 0 0 3px var(--fake); border-color: var(--fake); }
     .nc .ni-title, .nc .ni-sub, .nc .ni-meta, .nc .ni-outlet { padding: 0 14px; }
     .ni-outlet { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; margin-top: 4px; }
     .ni-outlet .ol { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; color: #fff; font-family: "Noto Serif KR", serif; font-weight: 900; letter-spacing: -0.01em; }
@@ -304,6 +304,7 @@
     /* 뉴스 라운드는 노트북에서 4×2 (2026-11-27 사용자): 부제는 목록에서 빼고 상세에서만 */
     @media (min-width: 1024px) {
       .round-list .news-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+      .round-list .news-examples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .round-list .news-list .ni-sub { display: none; }
       .round-list .news-list .ni-title { font-size: 15px; }
       .round-list .news-list .nc { gap: 7px; padding-bottom: 12px; }
@@ -498,7 +499,7 @@
     .vd { flex: 1; min-width: 0; border: 0; background: transparent; border-radius: 11px; padding: 11px 6px; font-weight: 800; font-size: 15px; display: grid; justify-items: center; gap: 4px; color: var(--muted); }
     .vd .icon { width: 22px; height: 22px; }
     .vd[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-    .vd[data-v="real"][aria-pressed="true"] { color: var(--real); } .vd[data-v="fake"][aria-pressed="true"] { color: var(--fake); } .vd[data-v="unsure"][aria-pressed="true"] { color: var(--ink); }
+    .vd[aria-pressed="true"] { color: var(--ink); outline: 2px solid var(--blue); }
     .crit { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; } .crit .icon { width: 15px; height: 15px; }
     .crit[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
     .judge .btn-primary { width: 100%; min-height: 44px; font-size: 15px; border-radius: 10px; }
@@ -516,14 +517,16 @@
     .b-real { background: var(--real-bg); color: var(--real); } .b-fake { background: var(--fake-bg); color: var(--fake); } .b-unsure { background: var(--unsure-bg); color: var(--unsure); }
     .answer { border-top: 1px solid var(--line); display: grid; }
     .ans-head { display: flex; align-items: center; gap: 12px; padding: 16px; color: #fff; }
-    .answer.real .ans-head { background: var(--real); } .answer.fake .ans-head { background: var(--fake); }
+    .answer.real, .answer.right { --answer-ink: var(--real); --answer-bg: #146c43; }
+    .answer.fake, .answer.wrong { --answer-ink: var(--fake); --answer-bg: #af3043; }
+    .ans-head { background: var(--answer-bg); }
     .ans-head .mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.22); flex: none; } .ans-head .mark .icon { width: 24px; height: 24px; stroke-width: 2.5; }
     .ans-head b { display: block; font-size: 20px; line-height: 1.15; } .ans-head span { font-size: 13px; opacity: .9; }
     .ans-body { padding: 14px 16px 16px; display: grid; gap: 14px; }
     .ans-lead { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.5; word-break: keep-all; }
     .ans-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
     .ans-list li { display: grid; grid-template-columns: 22px 1fr; gap: 9px; font-size: 14.5px; line-height: 1.55; word-break: keep-all; }
-    .ans-list li .icon { width: 20px; height: 20px; margin-top: 2px; } .answer.fake .ans-list .icon { color: var(--fake); } .answer.real .ans-list .icon { color: var(--real); }
+    .ans-list li .icon { width: 20px; height: 20px; margin-top: 2px; } .ans-list .icon { color: var(--answer-ink); }
     .ans-cards { display: grid; gap: 8px; }
     .ans-card { display: grid; grid-template-columns: 36px 1fr; gap: 10px; padding: 12px; border-radius: 12px; background: var(--surface-2); }
     .ans-card .ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface); } .ans-card .ic .icon { width: 18px; height: 18px; }
@@ -685,7 +688,7 @@
     .igc-steps { display: grid; grid-template-columns: 1fr 1fr; margin: -4px -6px 0; }
     .igc-step { border: 0; background: none; padding: 8px 6px; font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; display: flex; gap: 6px; align-items: center; justify-content: center; }
     .igc-step b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-2); color: var(--ink); font-size: 11px; }
-    .igc-step[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); } .igc-step[aria-selected="true"] b { background: var(--ink); color: var(--surface); }
+    .igc-step[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); } .igc-step[aria-pressed="true"] b { background: var(--ink); color: var(--surface); }
     .mk-prev-area { flex: 1; min-height: 0; overflow: auto; }
     .thumb-prev { display: grid; justify-items: center; gap: 8px; padding: 4px 0; } .thumb-prev .cap { font-size: 12px; color: var(--muted); text-align: center; } .thumb-prev .tile { width: 240px; pointer-events: none; } .thumb-prev .nc { width: 100%; pointer-events: none; border: 1px solid var(--line); border-radius: 12px; } .thumb-prev .st { pointer-events: none; }
     #preview .post { font-size: 12px; } #preview .cap { font-size: 12px; color: var(--muted); text-align: center; padding: 6px 0; }
@@ -847,6 +850,51 @@
     .returned-note .icon { flex: none; margin-top: 2px; } .returned-note span { color: var(--ink); font-weight: 500; }
     .ad-post .clue { margin-top: 4px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 12.5px; line-height: 1.5; word-break: keep-all; }
     .ad-post .clue b { color: var(--fake); } .ad-post.returned { outline: 2px solid var(--fake); }
+    .make-workspace { min-width: 0; }
+    .make-editor { min-width: 0; }
+    .make-editor .mk-drop { flex-shrink: 0; }
+    .make-editor:has(#makeWrap[hidden]) + .mk-live { display: none; }
+    .make-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .make-tools .msn-doc { min-height: 40px; text-decoration: none; }
+    #missionCard .msn { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 9px 14px; border-width: 1px; border-left-width: 4px; border-radius: 9px; }
+    .msn-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .msn-type { font-size: 11.5px; border-radius: 4px; padding: 2px 6px; }
+    .real .msn-type { background: var(--real-bg); color: var(--real); }
+    .fake .msn-type { background: var(--fake-bg); color: var(--fake); }
+    #missionCard h3 { font-size: 17px; line-height: 1.35; margin: 0; word-break: keep-all; }
+    .msn-fact { margin: 0; font-size: 13.5px; line-height: 1.45; word-break: keep-all; }
+    .msn-fact b { margin-right: 6px; }
+    .igc.mk > .mk-done { padding: 6px 14px; }
+    .make-workspace > .mk-live { min-width: 0; padding: 0; gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+    .preview-head h3 { margin: 0; font-size: 15px; }
+    .preview-head .igc-steps { display: flex; }
+    .preview-head .igc-step { min-height: 36px; padding: 6px 10px; }
+    .mk-live .mk-prev-area { flex: 1; min-height: 0; overflow: auto; }
+    #preview .post { border: 0; border-radius: 0; }
+    @media (min-width: 1024px) {
+      .make-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: 12px; flex: 1; min-height: 0; }
+      .make-workspace:has(#makeWrap[hidden]) { grid-template-columns: minmax(0, 1fr); }
+      .make-editor { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+      .make-editor .mk-body.wiz { grid-template-columns: minmax(0, 1fr); }
+      .make-editor .wiz-nav { padding: 8px 14px; }
+      .make-editor .mk-body.wiz .mk-col { padding: 10px 14px; gap: 8px; }
+      .mk-live #preview, .mk-live #preview .post, .mk-live #preview .news { min-height: 100%; }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .make-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+      .make-workspace > .mk-live { position: sticky; top: 8px; max-height: calc(100dvh - 56px); }
+      .make-workspace:has(#makeWrap[hidden]) { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767px) {
+      .make-workspace > .mk-live { margin-top: 12px; }
+      #makeHead { flex-wrap: wrap; gap: 6px; }
+      #makeHead h2 { font-size: 16px; } .make-tools { gap: 4px; }
+    }
+    @media (max-width: 480px) {
+      .top-in { flex-wrap: wrap; min-height: 54px; height: auto; gap: 3px 6px; padding: 4px 10px; }
+      .top-in .brand { font-size: 24px; } .top-in .nav-btn { width: 32px; }
+    }
     .make-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
     .make-head h2 { margin: 0; font-size: 20px; }
     .make-head .back { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
@@ -919,6 +967,8 @@
     <!-- 만들기 -->
     <section id="tab-make" hidden>
       <div class="make-head" id="makeHead"></div>
+      <div class="make-workspace">
+      <div class="make-editor">
       <div id="makeGuide"></div>
       <div class="mk-top" id="mkTop">
         <div class="mission" id="missionCard"></div>
@@ -935,11 +985,6 @@
           <ol class="wiz-steps" id="wizSteps" aria-label="만들기 단계"></ol>
           <div class="mk-body wiz">
             <div class="mk-col">
-              <div class="igc-steps" role="tablist">
-                <button type="button" class="igc-step" data-mstep="thumb" aria-selected="true"><b>1</b><span id="pvTab1">목록</span></button>
-                <button type="button" class="igc-step" data-mstep="detail" aria-selected="false"><b>2</b><span id="pvTab2">본문</span></button>
-              </div>
-              <div class="mk-prev-area"><div class="thumb-prev" id="thumbPrev"></div><div id="preview" hidden></div></div>
               <div class="my-posts" id="myPosts"></div>
             </div>
             <div class="mk-col">
@@ -1025,8 +1070,20 @@
               </div>
             </div>
           </div>
+          <div class="mk-done" id="mkDone"></div>
           <div class="wiz-nav" id="wizNav"></div>
         </form>
+      </div>
+      </div>
+      <aside class="mk-live" aria-label="게시물 미리보기">
+        <header class="preview-head"><h3>게시물 미리보기</h3>
+          <div class="igc-steps" role="group" aria-label="미리보기 화면 선택">
+            <button type="button" class="igc-step" data-mstep="thumb" aria-pressed="false" id="pvTab1">목록</button>
+            <button type="button" class="igc-step" data-mstep="detail" aria-pressed="true" id="pvTab2">본문</button>
+          </div>
+        </header>
+        <div class="mk-prev-area"><div class="thumb-prev" id="thumbPrev" hidden></div><div id="preview"></div></div>
+      </aside>
       </div>
     </section>
 
@@ -1124,15 +1181,9 @@ function missionHTML(a) {
   if (!a) return `<div class="msn none"><div class="msn-t"><b>아직 배정이 없습니다</b><p>관리자가 만들기 단계를 열면 우리 조가 쓸 사건이 정해집니다.</p></div></div>`;
   const real = a.truth === 'real';
   return `<div class="msn ${real ? 'real' : 'fake'}">
-    <div class="msn-flow" aria-label="${real ? '진짜 사건을 가짜처럼' : '없던 사건을 진짜처럼'}">
-      <span class="from">${real ? '진짜 사건' : '없던 사건'}</span>${ic('arrow-right', 'arr')}<span class="to">${real ? '가짜처럼' : '진짜처럼'}</span></div>
-    <div class="msn-t">
-      <b>${real ? `이 사건이 가짜처럼 보이게 써 보세요` : `이 사건이 실제로 일어난 것처럼 써 보세요`}</b>
-      <p>${real ? '다른 조가 「가짜」라고 고르면 우리 조가 1점을 받아요. 숫자·시간·이름은 기록부와 똑같이 씁니다.' : '다른 조가 「진짜」라고 고르면 우리 조가 1점을 받아요. 어떤 기록을 보면 사실을 확인할 수 있을지 살펴보세요.'}</p>
-      <div class="msn-topic"><span>우리 조 주제</span><b>${esc(a.title || '주제 없음')}</b></div>
-      ${asgLinesHTML(a)}
-    </div>
-    <a class="btn btn-ghost msn-doc" href="${docUrl(a.doc)}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a></div>`;
+    <div class="msn-meta"><span>우리 조 주제</span><span class="msn-type">${real ? '진짜 사건 → 가짜처럼' : '지어낸 사건 → 진짜처럼'}</span></div>
+    <h3>${esc(a.title || '주제 없음')}</h3>
+    ${asgLinesHTML(a)}</div>`;
 }
 const docOptions = sel => Object.entries(ARC.types).map(([t, v]) => { const ds = ARC.docs.filter(d => d.type === t); return ds.length ? `<optgroup label="${v.label}">${ds.map(d => `<option ${sel === d.title ? 'selected' : ''}>${d.title.replace(/</g, '&lt;')}</option>`).join('')}</optgroup>` : ''; }).join('');
 /* 글에 나온 숫자·계정을 뽑아 자료실 검색어로 쓴다 */
@@ -1243,7 +1294,8 @@ async function initTeam() {
   else { $('#teamModal').hidden = false; refresh(); }
 }
 function setTeam(t, silent) {
-  setTimeout(() => { if (S.data && !S.screen) tutShow(S.data.phase); }, 600);
+  S.enteringTeam = true;
+  S.tut = null; $('#tut').hidden = true; $('#miDlg').hidden = true;
   if ($('#cameraDialog').open) $('#cameraDialog').close();
   S.team = t || null; S.screen = t === 0; document.body.classList.remove('admin');
   document.body.classList.toggle('screen', S.screen);
@@ -1276,25 +1328,29 @@ async function refresh() {
     const classChanged = S.data && S.data.classId !== d.classId;
     const phaseChanged = S.data && S.data.phase !== d.phase;
     const roundChanged = S.data && S.data.round !== d.round;
+    const stageChanged = !!S.data && (phaseChanged || roundChanged || classChanged || d.timer?.stageId !== S.data.timer?.stageId);
+    const teamEntered = S.enteringTeam;
+    S.enteringTeam = false;
     const teamsChanged = !S.data || S.data.teamCount !== d.teamCount;
     S.data = d; S.version = d.version;
     if (teamsChanged) renderTeamGrid(d.teamCount);
     if (S.team && S.team > d.teamCount) { S.team = null; $('#teamModal').hidden = false; }
-    if (phaseChanged || roundChanged || classChanged || changedAssignment) {
+    if (stageChanged || teamEntered || changedAssignment) {
       S.tut = null; $('#tut').hidden = true; $('#miDlg').hidden = true;
       for (const id of ['albumDlg', 'frameDlg', 'editDlg', 'prof', 'friendDlg']) $('#' + id).hidden = true;
       if (S.modal) closePost();
     }
     if (changedAssignment && $('#cameraDialog').open) $('#cameraDialog').close();
     if (!S.form || roundChanged || changedAssignment) { resetForm(); restoreWriting(key); }
-    if ((phaseChanged || roundChanged || classChanged || (changedAssignment && key && S.tab === 'make')) && !isAdmin() && (S.team || S.screen) && $('#teamModal').hidden) {
+    const followStage = (stageChanged || teamEntered || (changedAssignment && key)) && !isAdmin() && (S.team || S.screen) && $('#teamModal').hidden;
+    if (followStage) {
       /* 관리자가 단계를 넘기면 아이들 노트북·진행 화면이 지금 할 화면으로 따라감 */
       const say = { read: `${ROUND_LABEL[d.round]} 예시가 열렸어요`, make: `우리 조 ${ROUND_LABEL[d.round]}를 만들 시간이에요`, judge: `다른 조 ${ROUND_LABEL[d.round]}를 판별할 시간이에요`, reveal: '정답 공개!' }[d.phase];
       if (d.phase === 'make' && S.team) { S.fmt = d.round; showTab('make'); } else { showTab('feed'); S.fmt = d.round; S.filter = 'all'; }
-      if (say) toast(say);
-      setTimeout(() => { if (S.data?.classId === d.classId && S.data.phase === d.phase && curRound() === d.round && S.writingKey === key) tutShow(d.phase); }, 400);
+      if (say && !teamEntered && S.screen) toast(say);
     }
     render();
+    if (followStage && S.team) tutShow(d.phase, stageChanged);
     tmTick();
 
   } catch (e) {
@@ -1355,7 +1411,7 @@ function stateBadge(p, cls) {
   if (isAdmin()) { const t = truthOf(p); return `<span class="${cls} ts-${t}">${p.seed ? '예시' : (p.team || '?') + '조'} · ${t === 'real' ? '진짜' : '가짜'}</span>`; }
   // 정답을 아는 게시물: 맞히면 초록, 틀리면 빨강, 안 골랐으면 회색 (2026-11-27 사용자)
   if ((p.seed && p.answer) || reveal) { const t = p.seed && p.answer ? p.answer.truth : truthOf(p), jr = judgeMark(p), tl = (p.seed ? '' : '정답 ') + (t === 'real' ? '진짜' : '가짜');
-    return `<span class="${cls} ${jr === 'right' ? 'ts-real' : jr === 'wrong' ? 'ts-fake' : 'ts-unsure'}">${tl}${jr === 'right' ? ' · 맞힘' : jr === 'wrong' ? ' · 틀림' : ''}</span>`; }
+    return `<span class="${cls} ${jr === 'right' ? 'ts-real' : jr === 'wrong' ? 'ts-fake' : 'ts-unsure'}">${tl}${jr === 'right' ? ' · 맞혔어요' : jr === 'wrong' ? ' · 틀렸어요' : ''}</span>`; }
   if (mine) return `<span class="${cls} ts-${mine.verdict}">${{ real: '진짜라고 판정', fake: '가짜라고 판정', unsure: '모르겠음' }[mine.verdict]}</span>`;
   if (p.mine) return `<span class="${cls} ts-mine">우리 조</span>`;
   return '';
@@ -1578,7 +1634,7 @@ function renderFeed() {
   $('#feed').innerHTML = !posts.length ? `<div class="panel-empty">${empty}</div>`
     : f === 'story' ? `<div class="shorts-grid story-grid">${posts.map(storyCardHTML).join('')}</div>`
     : f === 'shorts' ? `<div class="shorts-grid">${posts.map(tileHTML).join('')}</div>`
-    : `<div class="news-list">${posts.map(newsItemHTML).join('')}</div>`;
+    : `<div class="news-list${now && d.phase === 'read' ? ' news-examples' : ''}">${posts.map(newsItemHTML).join('')}</div>`;
   renderModal();
 }
 function renderTwist() {
@@ -1647,7 +1703,7 @@ function boardHTML() {
 const TUT = {
   read: f => [['a1', 'message-circle-warning', `도로그램에 ${ROUND_LABEL[f]}가 올라왔어요`, '진짜일까요, 가짜일까요? 하나씩 눌러서 열어 보세요.'],
     ['a2', 'library-big', '자료실에서 찾아보세요', '오른쪽 「자료실 열기」를 누르면 새 탭에 도로랜드 기록부가 열려요. 글에 나온 사건과 숫자가 거기 있는지, 있다면 똑같은지 보세요.'],
-    ['a3', 'circle-check', '진짜인지 가짜인지 고르세요', '고르면 바로 정답과 해설이 나와요. 왜 진짜인지, 어디가 거짓인지 알게 돼요.'],
+    ['a3', 'circle-check', '진짜인지 가짜인지 고르세요', '진짜나 가짜를 고르고 제출하세요. 맞히면 초록색, 틀리면 빨간색으로 표시돼요. 해설에서 이유를 확인하세요.'],
     ['a4', 'scale', '자극적이라고 가짜가 아니에요', '멀쩡해 보인다고 진짜도 아니에요. 기록부에 그 일이 있었는지, 숫자가 맞는지가 기준이에요. 예시로 연습해 볼까요?']],
   make: f => [['a1', 'shuffle', '우리 조에 배정이 왔어요', '진짜 사건을 가짜처럼 쓰거나, 없던 사건을 진짜처럼 써요. 화면 위 카드에 우리 조 배정과 주제가 있어요.'],
     ['a2', 'pen-line', `${ROUND_LABEL[f]}를 써요`, '오른쪽 미리보기를 보면서 제목, 부제, 본문을 채워요. 숫자와 시간은 기록부와 똑같아야 해요.'],
@@ -1655,12 +1711,14 @@ const TUT = {
   judge: f => [['a1', 'users', '모든 조가 같은 글을 봐요', '한 문제씩 전 노트북에 동시에 떠요. 우리 조 노트북 한 대로 제출해요.'],
     ['a2', 'library-big', '자료실로 확인하고 고르세요', '사건이 기록부에 있는지, 숫자가 맞는지 찾아본 뒤 진짜·가짜를 제출해요.'],
     ['a3', 'eye', '마감되면 정답이 나와요', '정답과 함께 그 글을 쓴 조의 설명, 맞힌 조와 속은 조가 보여요.'],
-    ['a4', 'trophy', '점수', '맞히면 1점. 우리 글에 속은 조가 있으면 조마다 1점이에요. 마지막 문제 뒤에 라운드 점수가 나와요.']]
+    ['a4', 'trophy', '점수', '맞히면 1점. 우리 글에 속은 조가 있으면 조마다 1점이에요. 마지막 문제 뒤에 라운드 점수가 나와요.']],
+  reveal: f => [['a4', 'trophy', `${ROUND_LABEL[f]} 라운드가 끝났어요`, '우리 조가 맞힌 문제와 이번 라운드 점수를 확인해 보세요.']]
 };
-const tutKey = ph => 'dorogram-tut-' + ph;
+const tutKey = ph => ['dorogram-guide', S.data.classId, S.team, curRound(), ph].join(':');
+const guideVisit = () => [S.data.timer?.stageId || curRound(), S.data.assignment?.assignmentId || S.data.assignment?.topicId || ''].join(':');
 function tutShow(ph, force) {
   if (!TUT[ph] || S.screen || isAdmin() || !S.team) return;
-  if (!force && load(tutKey(ph)) === '1') return;
+  if (!force && load(tutKey(ph)) === guideVisit()) return;
   S.tut = { ph, i: 0, slides: TUT[ph](curRound()) };
   tutRender();
 }
@@ -1672,7 +1730,7 @@ function tutRender() {
   box.hidden = false; icons();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tut]'); if (!b) return;
-  if (b.dataset.tut === 'next') { S.tut.i++; tutRender(); } else { store(tutKey(S.tut.ph), '1'); S.tut = null; tutRender(); } });
+  if (b.dataset.tut === 'next') { S.tut.i++; tutRender(); } else { store(tutKey(S.tut.ph), guideVisit()); S.tut = null; tutRender(); } });
 document.addEventListener('click', e => { if (e.target.closest('[data-act="tut-again"]')) tutShow(S.data.phase, true); });
 
 // ---------- 상세 카드 (실제 서비스 화면) ----------
@@ -1841,17 +1899,19 @@ function judgeHTML(p) {
 const sentences = t => String(t || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[^\s])/).map(s => s.trim()).filter(Boolean);
 function answerHTML(p) {
   const mine = S.data.myJudgments[p.id];
+  const outcome = judgeMark(p);
   const head = (truth, who) => { const hit = mine ? (mine.verdict === truth ? '맞혔어요!' : mine.verdict === 'unsure' ? '모르겠다고 넘겼어요' : '틀렸어요') : '';
-    return `<div class="ans-head"><span class="mark">${ic(truth === 'fake' ? 'x' : 'check')}</span><div><b>${hit || (truth === 'fake' ? '가짜' : '진짜')}</b><span>${hit ? `정답은 <strong>${truth === 'fake' ? '가짜' : '진짜'}</strong> · ` : ''}${who}</span></div></div>`; };
+    const icon = outcome ? (outcome === 'right' ? 'check' : 'x') : (truth === 'fake' ? 'x' : 'check');
+    return `<div class="ans-head" tabindex="-1"><span class="mark">${ic(icon)}</span><div><b>${hit || (truth === 'fake' ? '가짜' : '진짜')}</b><span>${hit ? `정답은 <strong>${truth === 'fake' ? '가짜' : '진짜'}</strong> · ` : ''}${who}</span></div></div>`; };
   const card = (icon, label, title, desc) => `<div class="ans-card"><span class="ic">${ic(icon)}</span><div><small>${label}</small><b>${esc(title)}</b>${desc ? `<p>${esc(desc)}</p>` : ''}</div></div>`;
   if (p.seed && p.answer) { const a = p.answer, cr = C.CRITERIA[a.criterion], tc = C.TACTICS.find(x => x.id === a.tactic);
     let ss = sentences(a.explain); if (ss.length > 1 && /^(가짜|진짜|믿기 어렵)/.test(ss[0]) && ss[0].length < 16) ss = ss.slice(1);
-    return `<div class="answer ${a.truth}">${head(a.truth, '예시 해설')}<div class="ans-body">
-      <ul class="ans-list">${ss.map(s => `<li>${ic(a.truth === 'fake' ? 'search-x' : 'badge-check')}<span>${esc(s)}</span></li>`).join('')}</ul>
+    return `<div class="answer ${outcome || a.truth}">${head(a.truth, '예시 해설')}<div class="ans-body">
+      <ul class="ans-list">${ss.map(s => `<li>${ic('file-text')}<span>${esc(s)}</span></li>`).join('')}</ul>
       ${a.doc || a.part || tc ? `<div class="ans-cards">${a.doc ? card('file-text', a.truth === 'fake' ? '어긋난 자료실 문서' : '근거가 된 자료실 문서', a.doc, '') : ''}${a.part ? card('search-x', '거짓으로 쓴 곳', a.part, '') : ''}${tc ? card('drama', '쓴 수법', tc.id, tc.desc) : ''}</div>` : ''}
       ${p.counts ? countsHTML(p.counts) : ''}</div></div>`; }
   if (revealed(p) && p.secret) { const s = p.secret, real = s.truth === 'real';
-    return `<div class="answer ${s.truth}">${head(s.truth, `${p.team}조가 쓴 ${real ? '진짜 (가짜처럼 썼음)' : '가짜 (진짜처럼 썼음)'}`)}<div class="ans-body">
+    return `<div class="answer ${outcome || s.truth}">${head(s.truth, `${p.team}조가 쓴 ${real ? '진짜 (가짜처럼 썼음)' : '가짜 (진짜처럼 썼음)'}`)}<div class="ans-body">
       <div class="ans-cards">${!real && s.event ? card('drama', '지어낸 사건', s.event, '') : ''}${s.fact ? card('file-text', real ? '근거가 된 기록부 문서' : '이 사건이 없었다는 기록부 문서', s.fact, '') : ''}${s.clue ? card(real ? 'badge-check' : 'search-x', real ? `${p.team}조의 설명 · 왜 진짜인가` : `${p.team}조의 설명 · 기록부에는`, s.clue, '') : ''}${s.tactic ? card('wand-sparkles', '포장 방식', s.tactic, (C.TACTICS.find(x => x.id === s.tactic) || {}).desc) : ''}</div>
       ${p.counts ? countsHTML(p.counts, s.truth) : ''}</div></div>`; }
   return '';
@@ -1869,8 +1929,8 @@ function sideHTML(p) {
   const own = !!p.mine, a = p.author || {}, f = C.FORMATS[p.format] || {};
   return `${statusHTML(p)}
       <div class="side-who">${whoBtn(p, `<span class="avatar" style="background:${esc(a.color || '#4b5563')}">${initials(a.name)}</span>`)}<div style="min-width:0"><div class="nm">${whoBtn(p, esc(a.name || '이름 없음') + vbadge(a))}</div><div class="meta">${esc(f.label || '')} · ${esc(a.handle || '')} · ${kindChip(a)}${a.followers ? ` · ${followLabel(p, a)} ${esc(a.followers)}` : ''}</div></div></div>
-      ${arcLookHTML(p)}
-      ${canJudge(p) ? judgeHTML(p) : ''}${answerHTML(p)}
+      ${p.seed ? answerHTML(p) : ''}${arcLookHTML(p)}
+      ${canJudge(p) ? judgeHTML(p) : ''}${p.seed ? '' : answerHTML(p)}
       ${own || revealed(p) ? `<div class="row-actions"><button type="button" class="btn btn-ghost" data-act="png" data-id="${p.id}">${ic('image-down')}이미지로 저장</button>${own && S.data.phase === 'make' ? `<button type="button" class="btn btn-ghost" data-act="edit" data-id="${p.id}">${ic('pencil')}고치기</button><button type="button" class="btn btn-ghost" data-act="del" data-id="${p.id}" style="color:var(--fake)">${ic('trash-2')}지우기</button>` : ''}</div>` : ''}`;
 }
 function postShell(p) {
@@ -1886,6 +1946,7 @@ function renderModal() {
   if (!p) { closePost(); return; }
   $$('#pmBox [data-act="reason"]').forEach(i => { (S.draft[i.dataset.id] ||= {}).reason = i.value; });
   const focused = document.activeElement?.dataset?.act === 'reason', scroll = $('#pmBox .post-side')?.scrollTop || 0;
+  const showResult = S.modalRendered === p.id && p.seed && p.answer && !$('#pmBox .answer');
   if (S.modalRendered !== p.id) {
     $('#pmBox').innerHTML = postShell(p); S.modalRendered = p.id;
     const target = $('#pmBox .png-target'); target.innerHTML = cardHTML(p);
@@ -1899,6 +1960,11 @@ function renderModal() {
   const vp = $('#pmBox [data-act="vprev"]'), vn = $('#pmBox [data-act="vnext"]'); if (vp) vp.disabled = j <= 0; if (vn) vn.disabled = j >= same.length - 1;
   $('#pmCount').textContent = i >= 0 ? `${i + 1} / ${list.length}` : '';
   box.hidden = false;
+  if (showResult) {
+    const result = side.querySelector('.ans-head');
+    result.focus({ preventScroll: true });
+    result.scrollIntoView({ block: 'nearest' });
+  }
   if (focused) { const el = $('#pmBox [data-act="reason"]'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
   icons();
 }
@@ -1992,7 +2058,7 @@ async function submitJudge(id, btn) {
   const dft = S.draft[id] || {}, errEl = $(`[data-err="${id}"]`);
   if (!dft.verdict) { errEl.textContent = '진짜인지 가짜인지 골라 주세요.'; return; }
   btn.disabled = true;
-  try { const result = await api('/judge', { team: S.team, postId: id, verdict: dft.verdict, criterion: 'cross', reason: dft.reason || '', doc: dft.doc || '' }); delete S.draft[id]; toast(result.alreadySubmitted ? '우리 조가 이미 제출한 답을 확인하세요.' : S.data.posts.find(x => x.id === id)?.seed ? '해설을 확인하세요.' : '제출했습니다. 다른 조를 기다리는 중입니다.'); await refresh(); }
+  try { const result = await api('/judge', { team: S.team, postId: id, verdict: dft.verdict, criterion: 'cross', reason: dft.reason || '', doc: dft.doc || '' }); delete S.draft[id]; if (result.alreadySubmitted) toast('우리 조가 이미 제출한 답을 확인하세요.'); else if (!S.data.posts.find(x => x.id === id)?.seed) toast('제출했습니다. 다른 조를 기다리는 중입니다.'); await refresh(); }
   catch (err) { errEl.textContent = err.message; btn.disabled = false; }
 }
 async function deleteOwn(id) {
@@ -2063,10 +2129,6 @@ function wizInit() {
     const rest = document.createElement('div'); rest.id = 'acctOwn'; rest.hidden = true;
     rest.innerHTML = '<div class="inner"></div>';
     const inner = rest.querySelector('.inner'); [$('#optKind').closest('.field'), $('.mk-grid', cols[2])].forEach(el => el && inner.appendChild(el)); pk.after(rest); }
-  // 미리보기는 단계와 상관없이 오른쪽에 항상 둔다 (2026-11-10)
-  const live = document.createElement('div'); live.className = 'mk-live';
-  live.innerHTML = `<div class="mk-h">${ic('eye')}미리보기</div>`;
-  live.appendChild($('.igc-steps', cols[0])); live.appendChild($('.mk-prev-area', cols[0])); $('.mk-body.wiz').appendChild(live);
   const more = (host, id, title, ids) => { const d = document.createElement('details'); d.className = 'mk-more'; d.id = id;
     d.innerHTML = `<summary>${ic('plus')}${title}${ic('chevron-down', 'chev')}</summary><div class="inner"></div>`; const inner = d.querySelector('.inner');
     ids.forEach(sel => { const el = typeof sel === 'string' ? $(sel) : sel; if (el) inner.appendChild(el); }); host.appendChild(d); };
@@ -2088,8 +2150,6 @@ function wizInit() {
   if (sh) sh.innerHTML = `${ic('lock-keyhole')}이유 적기 <span class="small muted" style="font-weight:400">정답 공개 때 해설로 모든 조에게 보입니다</span>`;
   // 오류 문구는 「다음」 버튼 바로 위에 (2026-11-27: 오류가 숨은 칸에 떠서 버튼이 안 먹는 것처럼 보였음)
   $('#wizNav').before($('#formErr'));
-  // 미리보기 머리: 완성본 + 채운 항목
-  const lh = $('.mk-live .mk-h'); if (lh) { lh.innerHTML = `${ic('sparkles')}게시물 미리보기`; lh.insertAdjacentHTML('afterend', '<div class="mk-done" id="mkDone"></div>'); }
   $('#wizSteps').addEventListener('click', e => { const li = e.target.closest('li[data-w]'); if (li && (li.dataset.w !== 'check' || wizCheck('write'))) wizGo(li.dataset.w); });
   $('#wizNav').addEventListener('click', e => { const b = e.target.closest('[data-wnav]'); if (!b) return; const i = WIZ.findIndex(w => w[0] === S.wstep);
     if (b.dataset.wnav === 'next') { if (wizCheck(S.wstep)) wizGo(WIZ[Math.min(i + 1, WIZ.length - 1)][0]); } else wizGo(WIZ[Math.max(i - 1, 0)][0]); });
@@ -2129,9 +2189,12 @@ function renderMake() {
   if (S.screen || !S.team) return;
   const d = S.data, mine = myPosts(), ret = mine.find(p => p.status === 'returned' && p.format === curRound());
   const cur = mine.filter(p => p.format === curRound() && p.status !== 'returned').length;
-  $('#missionCard').innerHTML = missionHTML(d.assignment);
+  const mission = missionHTML(d.assignment);
+  if ($('#missionCard').dataset.content !== mission) {
+    $('#missionCard').innerHTML = mission;
+    $('#missionCard').dataset.content = mission;
+  }
   $('#missionCard').className = 'mission-asg';
-  $('#makeHead').insertAdjacentHTML('afterend', '');
   const rn = $('#returnedNote'); if (rn) rn.remove();
   if (ret && S.editing !== ret.id) $('#makeHead').insertAdjacentHTML('afterend', `<div class="returned-note" id="returnedNote">${ic('undo-2')}<div>관리자가 돌려보냈어요. 단서를 고쳐서 다시 올려 주세요.${ret.note ? `<br><span>${esc(ret.note)}</span>` : ''}</div><button type="button" class="btn btn-primary" data-act="edit" data-id="${ret.id}" style="margin-left:auto">고치기</button></div>`);
   $('#myPosts').innerHTML = mine.length ? `<div class="flabel small">우리 조 게시물</div>` + mine.map(p => `<div class="mp-row">${p.imageId ? `<img src="${imgSrc(p.imageId)}" alt="">` : '<div class="noimg"></div>'}
@@ -2141,7 +2204,7 @@ function renderMake() {
   $('#makeClosed').innerHTML = `<b>우리 조 ${ROUND_LABEL[curRound()]}를 올렸습니다.</b><p class="muted small">위 목록에서 보기, 고치기, 지우기를 할 수 있습니다. 모든 조가 올리면 관리자가 판별을 시작합니다.</p>`;
   $('#makeNotice').hidden = true;
   $('#makeGuide').innerHTML = '';
-  $('#makeHead').innerHTML = `<button type="button" class="back" data-act="home-make">${ic('chevron-left')}처음으로</button><h2>${roundIdx(curRound()) + 1}라운드 · 우리 조 ${ROUND_LABEL[curRound()]} 만들기</h2><button type="button" class="tut-again" data-act="tut-again" aria-label="미션 설명 다시 보기" title="미션 설명 다시 보기">${ic('circle-help')}</button>`;
+  $('#makeHead').innerHTML = `<button type="button" class="back" data-act="home-make">${ic('chevron-left')}처음으로</button><h2>${roundIdx(curRound()) + 1}라운드 · 우리 조 ${ROUND_LABEL[curRound()]} 만들기</h2><div class="make-tools">${d.assignment?.doc ? `<a class="btn btn-ghost msn-doc" href="${docUrl(d.assignment.doc)}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a>` : ''}<button type="button" class="tut-again" data-act="tut-again" aria-label="미션 설명 다시 보기" title="미션 설명 다시 보기">${ic('circle-help')}</button></div>`;
   if (canMake) { fillForm(); renderWiz(); }
 }
 const TPL_OPTS = [['auto', '자동', 'shuffle'], ['frame', '프레임', 'panel-top'], ['full', '큰 제목', 'heading-1'], ['cam', '카메라', 'camera'], ['pola', '폴라로이드', 'image'], ['collage', '콜라주', 'layout-grid'], ['black', '자막형', 'captions'], ['text', '글만', 'quote']];
@@ -2210,7 +2273,7 @@ function renderPreview() {
     md.innerHTML = `<span class="cnt">${n === items.length ? '게시 준비 완료' : `필수 ${n}/${items.length}`}</span>` + items.map(([l, ok]) => `<span class="chip${ok ? ' ok' : ''}">${ic(ok ? 'check' : 'circle')}${l}</span>`).join(''); }
   const thumb = S.mstep === 'thumb';
   { const tl = { news: ['뉴스 목록', '기사 본문'], shorts: ['썸네일', '영상 화면'], story: ['스토리 목록', '스토리 화면'] }[f.format] || ['목록', '본문']; $('#pvTab1').textContent = tl[0]; $('#pvTab2').textContent = tl[1]; }
-  $$('.igc-step').forEach(b => b.setAttribute('aria-selected', b.dataset.mstep === S.mstep));
+  $$('.igc-step').forEach(b => b.setAttribute('aria-pressed', b.dataset.mstep === S.mstep));
   $('#preview').hidden = thumb; $('#thumbPrev').hidden = !thumb;
   if (thumb) {
     const where = C.FORMATS[f.format].where;
@@ -2223,6 +2286,10 @@ function renderPreview() {
   }
   lucide.createIcons({ attrs: { class: 'icon' } });
 }
+$('.mk-live .igc-steps').addEventListener('click', e => {
+  const button = e.target.closest('[data-mstep]');
+  if (button) { S.mstep = button.dataset.mstep; renderPreview(); }
+});
 $('#postForm').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.format && !b.disabled) S.form.format = b.dataset.format;
@@ -2230,12 +2297,11 @@ $('#postForm').addEventListener('click', e => {
   else if (b.dataset.kind) S.form.kind = b.dataset.kind;
   else if (b.dataset.color) S.form.color = b.dataset.color;
   else if (b.dataset.tpl && !b.disabled) S.form.thumbTpl = b.dataset.tpl;
-  else if (b.dataset.mstep) S.mstep = b.dataset.mstep;
   else if (b.id === 'btnArcOpen') { S.form.arcQ = $('#fArcQ').value.trim(); window.open(arcUrl(S.form.arcQ), '_blank', 'noopener'); return; }
   else if (b.dataset.rmextra !== undefined) S.form.extraImages.splice(+b.dataset.rmextra, 1);
   else if (b.id === 'thumbUseMain') S.form.thumbImageId = null;
   else return;
-  if (!b.dataset.mstep) S.changedWriting = true;
+  S.changedWriting = true;
   fillForm();
 });
 $('#postForm').addEventListener('input', e => {
