@@ -1,113 +1,50 @@
-# 도로그램 글쓰기 주제 1차 수정안
+# 도로그램 글쓰기 주제 30개 · 교사용
 
-뉴스 24개, 쇼츠 16개, 스토리 16개. 교사용 검토본이며 학생 화면에는 현재 주제가 배정됩니다. **1차 수정안**은 학생이 받는 주제 카드의 문구입니다. 기사 제목이나 영상 자막은 각 조가 직접 씁니다.
+뉴스, 쇼츠, 스토리에 서로 다른 주제를 10개씩 배정한다. 각 라운드에서 1~5번은 도로랜드에서 실제로 일어난 일이나 운영실이 발표한 소식이고, 6~10번은 도로랜드에서 없던 일을 담은 주장이다. 학생들은 배정받은 주제 하나로 글을 쓴다.
 
-뉴스 예시 보기에는 **영구 폐장, 사자 탈출, 100만 명 돌파 기념 무료입장** 세 건이 나옵니다. 아래에서 같은 사건을 다시 쓰는 뉴스 주제에는 ＊를 붙였습니다.
+‘도로랜드 판정’은 수업 속 기록부를 기준으로 한다. 마지막 칸에는 각 주제를 만드는 데 참고한 실제 사례와 출처를 실었다. 학생 화면에는 도로랜드의 주제와 기록부 단서가 나온다.
 
-| 라운드 | 기록부에 있는 사건 | 지어낸 사건 |
-|---|---:|---:|
-| 뉴스 | 12 | 12 |
-| 쇼츠 | 8 | 8 |
-| 스토리 | 8 | 8 |
+## 뉴스 · 기사로 전하는 사건
 
-## 뉴스
+| 번호 | 도로랜드 판정 | 학생에게 줄 주제 | 도로랜드 기록부에서 확인할 단서 | 바탕이 된 실제 사례 |
+|---|---|---|---|---|
+| 1 | 진짜 | **롤러코스터가 멈췄다. 승객들은 어떻게 내려왔을까?** | 블루웨이브가 멈춘 뒤 25분 만에 24명이 비상계단으로 내려왔다. 다친 사람은 없었다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-coaster-stop) | 2022년 에버랜드 티익스프레스가 지상 약 20m에서 멈췄다. 승객 30여 명이 직원과 함께 계단으로 내려왔다. [에버랜드 관계자 취재 · 뉴시스](https://www.newsis.com/view/NISX20220912_0002009967) |
+| 2 | 진짜 | **문 연 지 32분 만에 키링 400개가 다 팔렸다** | 관람차 키링을 사려는 줄은 새벽 5시 20분부터 생겼다. 오전 10시에 판매를 시작해 10시 32분에 매진됐다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-popup) | 2023년 푸바오 팝업스토어에서 한정판 키링 197개가 첫날 매진됐다. 197은 푸바오가 태어났을 때의 몸무게(g)에서 따온 수다. [에버랜드](https://www.witheverland.com/4613) |
+| 3 | 진짜 | **아기 기린 이름 공모에 8,100건이 몰렸다** | 10월 13일까지 이름 제안이 8,100건 들어왔다. 공모는 31일까지 공식 계정 댓글로 받는다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-giraffe) | 2023년 에버랜드 쌍둥이 판다 이름 공모에 약 4만 개의 이름이 접수됐다. 투표를 거쳐 루이바오·후이바오로 정했다. [삼성물산](https://rnc.samsungcnt.com/pr/news/1225082_15633.html) |
+| 4 | 진짜 | **드라마에 나온 관람차, 정말 도로랜드 11번 칸일까?** | 「파도 위의 집」 촬영팀이 9월 27~28일 관람차 11번 칸을 썼다. 촬영은 손님이 들어오기 전에 끝났다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-filming) | 2024년 드라마 「선재 업고 튀어」의 데이트 장면에 당진 삽교호놀이동산이 등장했다. [당진시](https://www.dangjin.go.kr/media/Board/media/0102/View/22375) |
+| 5 | 진짜 | **노래가 뚝 끊겼다. 관객 1,140명이 기다린 12분** | 하모니아 공연장의 음향 장비가 고장 났다. 12분 뒤 예비 장비로 공연을 이어 갔다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-incidents) | 2022년 서울에서 뮤지컬 「물랑루즈!」 공연 중 무대 장비 오류로 노래가 끊겼다. 약 3분간 정비한 뒤 공연을 재개했다. [제작사 입장과 현장 보도 · SBS](https://news.sbs.co.kr/news/endPage.do?news_id=N1007026054) |
+| 6 | 가짜 | **도로랜드가 연간회원권 100장을 나눠 준대!** | 무료 추첨을 알린 계정은 공식 계정이 아니다. 사칭 신고 기록에서 계정 이름을 대조할 수 있다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=account-registry) | 디즈니랜드 기념행사라며 무료입장권을 준다는 광고가 SNS에 퍼졌다. AP가 디즈니랜드에 문의해 허위 광고임을 확인했다. [AP 팩트체크](https://www.10news.com/news/fake-social-media-ad-promises-free-disneyland-tickets) |
+| 7 | 가짜 | **츄러스 트럭에 초코 맛이 새로 나왔다** | 도로랜드의 전체 메뉴판에는 시나몬 츄러스 한 종류만 있다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=facility-menu) | 미국 디즈니랜드 리조트의 2024년 할로윈 메뉴에는 초콜릿 소스를 곁들인 땅콩버터 츄러스가 신메뉴로 실렸다. [디즈니 할로윈 메뉴](https://disneyparksblog.com/dlr/disney-eats-disneyland-halloween-foodie-guide-2024/) |
+| 8 | 가짜 | **줄을 건너뛰는 도로랜드 프리패스가 생겼다** | 도로랜드 입장권 요금표에는 우선 탑승권을 판매하지 않는다고 적혀 있다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=ticket-price) | 도쿄디즈니리조트는 2022년 5월 일부 놀이기구의 이용 시간을 유료로 예약하는 서비스를 도입했다. [도쿄디즈니리조트 운영사](https://www.olc.co.jp/en/news/news_olc/auto_20220513546228/pdfFile.pdf) |
+| 9 | 가짜 | **도로랜드에 새로 문 연 ‘귀신의 집’에 가 봤다** | 도로랜드 놀이기구 17개가 모두 적힌 시설 목록에 귀신의 집은 없다. 하모니아 옆 시설은 거울 미로다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=facility-list) | 미국 디즈니랜드에서는 1969년 유령 저택을 돌아보는 놀이기구 ‘헌티드 맨션’이 실제로 문을 열었다. [디즈니랜드 개장 기록](https://disneyparksblog.com/dlr/today-in-disney-history-haunted-mansion-opening-date-at-disneyland-in-1969/) |
+| 10 | 가짜 | **멈춘 관람차의 승객들을 소방대가 구조했다** | 도로랜드 관람차는 11분 동안 멈췄지만 소방대가 출동하지 않았다. 승객 48명은 모두 무사히 내렸다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-wheel-stop) | 2022년 미국 올랜도의 아이콘 파크에서는 정전으로 대관람차가 멈췄고, 소방대가 탑승객들을 구조했다. [현지 방송 WKMG](https://www.clickorlando.com/news/local/2023/01/01/the-wheel-at-icon-park-loses-power-riders-being-rescued/) |
 
-### 기록부에 있는 사건을 가짜처럼
+## 쇼츠 · 장면과 자막으로 보여 주는 사건
 
-| 번호 | 현재 주제 | 1차 수정안 | 카드에 함께 보여 줄 사실 |
-|---|---|---|---|
-| 뉴스 01 | 12일 블루웨이브 25분 정지, 24명 비상 계단 하차 | **롤러코스터가 멈춘 25분, 승객 24명은 어떻게 내려왔을까?** | 10월 12일 블루웨이브가 25분간 멈췄다. 24명 모두 비상계단으로 내려왔고 다친 사람은 없었다. 13일 점검 후 14일 운행을 재개했다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-coaster-stop) |
-| 뉴스 02 | 7일 관람차 11분 정지, 48명 전원 하차 | **관람차에 탄 48명, 11분 동안 무슨 일이 있었을까?** | 10월 7일 문 센서 오류로 멈췄다. 48명 모두 무사히 내렸고 오후 4시에 정상 운행을 시작했다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-wheel-stop) |
-| 뉴스 03 | 6월 미어캣 1마리 사육장 통로 이탈 35분 | **사육장을 빠져나온 미어캣은 어디까지 갔을까?** | 6월 21일 미어캣 한 마리가 사육장 통로로 나왔다. 관람객이 있는 곳에는 가지 않았고, 35분 만에 붙잡혔다. 다친 사람은 없었다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-incidents) |
-| 뉴스 04 | 9월 3일 「사자가 탈출했다」 장난 신고로 경찰 출동 (탈출은 없었음) | **“사자가 탈출했어요” 신고를 받고 출동한 경찰이 발견한 것** | 9월 3일 오전 11시, 경찰 2명이 20분 동안 수색했다. 사자 4마리는 모두 우리 안에 있었고 신고자는 장난 신고로 조사를 받았다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-false-reports) |
-| 뉴스 05 | 10월 2일 폭발물 협박 문자, 수색 결과 이상 없음 | **도로랜드에 협박 문자가 도착한 날, 운영실은 어떻게 대응했을까?** | 10월 2일 폭발물이 있다는 문자가 왔다. 수색 결과 이상이 없어 대피 없이 정상 운영했다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-false-reports) |
-| 뉴스 06 | 분실물 센터 틀니 3점·거북이 1마리 | **도로랜드 분실물 센터에는 왜 틀니와 거북이까지 있을까?** | 상반기 분실물 3,412건 중 61%가 주인을 찾았다. 틀니 3개 중 2개가 돌아갔고, 거북이 한 마리도 당일 주인을 만났다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-lostfound) |
-| 뉴스 07 | 올해 누적 100만 명 돌파, 100만 번째 네 식구 | **100만 번째로 입장한 네 식구가 받은 선물** | 10월 9일 오후 2시 10분, 네 식구가 100만 번째 방문객이 됐다. 가족이 받은 연간회원권은 4장이다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-million) |
-| 뉴스 08 | 3분기 민원 1위 대기 시간, 「안개로 바다 안 보여 환불」 44건 | **“관람차에서 바다가 안 보여요” 환불 문의가 44건 들어왔다** | 3분기 민원 1위는 긴 대기 시간이었다. 안개로 바다가 안 보였다는 44건에는 재탑승권을 안내했다. 환불은 되지 않았다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-complaints) |
-| 뉴스 09 | 할로윈 금·토 밤 9시 야간개장, 야간권 29,000원 | **할로윈에 밤 9시까지 놀 수 있는 날은 언제일까?** | 연장 운영은 금·토요일뿐이다. 야간권은 29,000원이고 관람차는 야간에 운행하지 않는다. 어린이 무료입장 행사는 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-halloween) |
-| 뉴스 10 | 드라마 「파도 위의 집」 관람차 11번 캐빈 촬영 | **드라마 속 관람차를 찾아라, 촬영 장소는 11번 칸** | 「파도 위의 집」은 9월 27~28일 오전 7시~9시 30분에 촬영했다. 관람차 11번 칸을 썼고 일반 이용 시간에는 영향이 없었다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-filming) |
-| 뉴스 11 | 9일 하모니아 뮤지컬 음향 고장으로 12분 중단 | **관객 1,140명이 기다린 12분, 뮤지컬에서 소리가 끊겼다** | 10월 9일 하모니아 공연장 음향 장비가 고장 났다. 12분 뒤 예비 장비로 공연을 이어 갔고 관객에게 기념품 교환권을 줬다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-incidents) |
-| 뉴스 12 | 팝업 키링 하루 400개 10시 32분 매진, 새벽 5시 20분 줄 | **새벽부터 줄 선 관람차 키링, 문 연 지 32분 만에 매진** | 첫날 줄은 새벽 5시 20분에 생겼다. 하루 400개, 한 사람당 2개까지였고 오전 10시 32분에 매진됐다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-popup) |
+| 번호 | 도로랜드 판정 | 학생에게 줄 주제 | 도로랜드 기록부에서 확인할 단서 | 바탕이 된 실제 사례 |
+|---|---|---|---|---|
+| 1 | 진짜 | **밤하늘의 관람차가 배로, 다시 기린으로!** | 10월 8일 저녁, 드론 500대가 15분 동안 관람차, 배, 기린을 차례로 그렸다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-drone) | 2024년 7월 디즈니랜드 파리에서 드론 1,571대가 미키 마우스의 모습을 그렸다. [디즈니랜드 파리](https://news.disneylandparis.com/en/disneyland-paris-sets-guinness-world-records-title-for-the-largest-aerial-display-of-a-fictional-character-formed-by-multirotors-drones-using-1571-drones/) |
+| 2 | 진짜 | **사라진 미어캣, 35분 뒤 어디서 찾았을까?** | 6월 21일 미어캣 한 마리가 사육장 안쪽 통로로 나갔다. 35분 뒤 통로 끝에서 잡혔고 관람객 쪽으로는 나오지 않았다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-incidents) | 2025년 대만 가오슝의 한 농장에서 미어캣 두 마리가 땅굴을 파고 사육장 밖으로 나가려던 모습이 영상에 담겼다. [대만 민스TV 현장 영상](https://english.ftvnews.com.tw/news/2025416W06EA) |
+| 3 | 진짜 | **같은 토요일, 어느 줄이 92분이었을까?** | 10월 둘째 주말 블루웨이브의 가장 긴 대기는 토요일 오후 2시의 92분이었다. 관람차의 주말 최고 기록은 55분이었다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-wait) | 2024년 3월 에버랜드에서 푸바오를 마지막으로 보려던 관람객들이 판다월드 앞에서 몇 시간씩 기다렸다. [SBS 현장 보도](https://www.youtube.com/watch?v=HGmi-FowFbk) |
+| 4 | 진짜 | **호박 1,500개, 어디에 다 놓으려는 걸까?** | 10월 17일부터 열리는 할로윈 축제에 맞춰 중앙 광장에 호박 1,500개로 사진 찍는 자리를 꾸민다고 예고했다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-halloween) | 독일 유로파파크는 2025년 할로윈 시즌에 지역에서 난 호박 18만 개로 공원을 꾸몄다. [유로파파크 운영사](https://mack.group/en/press-media/press-releases/2025-09-23/halloween-at-the-europa-park-resort) |
+| 5 | 진짜 | **섬 한 바퀴에 도전한 100명, 몇 명이나 완주했을까?** | 10월 4일에는 참가자 100명이 섬 둘레길 5.2km를 달려 모두 완주했다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-run) | 미국 디즈니 애니멀 킹덤에서 직원과 가족들이 함께 달리는 5km 행사가 열렸다. 참가자 가족이 직접 달린 경험을 소개했다. [디즈니 참가자 인터뷰](https://disneyexperiences.com/well-being-race-animal-kingdom/) |
+| 6 | 가짜 | **바이킹이 한 바퀴 돌아서 발이 하늘로 갔다!** | 도로랜드 바이킹은 양쪽으로 최대 75도까지 올라간다. 배가 뒤집혀 한 바퀴 도는 기구가 아니다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=facility-list) | 캐나다 원더랜드에서는 1990년부터 2010년까지 승객이 탄 배가 360도 회전하는 ‘제트 스크림’을 운행했다. [캐나다 원더랜드 운영사](https://www.sixflags.com/blog/2020/august-2020/10-fun-rides-and-attractions-that-used-to-exist-at-canadas-wonderland) |
+| 7 | 가짜 | **물속에서 코만 쏙! 도로랜드 코끼리의 수영 시간** | 도로랜드 사파리의 동물 현황표를 보면 코끼리는 0마리다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=stat-animals) | 2014년 스위스 취리히 동물원이 새 코끼리장을 열었다. 관람객들은 물속에서 헤엄치는 코끼리를 볼 수 있었다. [스위스 공영방송 현장 사진](https://www.swissinfo.ch/eng/climate-solutions/elephants-dive-deep-at-zurich-zoo/38726302) |
+| 8 | 가짜 | **퍼레이드가 끝나면 캐릭터들은 광장 밑 비밀 통로로 간다?** | 도로랜드의 여섯 구역은 모두 지상에 있다. 광장 밑에 지하 통로는 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=facility-zones) | 미국 매직 킹덤에는 직원들이 이동하는 통로가 있다. 디즈니가 운영하는 투어에서 그 안을 볼 수 있다. [월트 디즈니 월드](https://disneyworld.disney.go.com/events-tours/magic-kingdom/keys-to-the-kingdom-tour/) |
+| 9 | 가짜 | **10월 하모니아 무대에 인기 가수가 깜짝 등장했다!** | 하모니아의 10월 일정에는 뮤지컬과 도로 밴드 공연만 있다. 외부 가수를 초청한 공연은 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=event-harmonia) | 2025년 디즈니랜드 파리 음악 축제 개막 무대에 영국 가수 샘 라이더가 올라 어린이들과 함께 노래했다. [디즈니 유럽](https://thewaltdisneycompany.eu/news/sam-ryder-and-make-a-wish-children-light-up-the-stage-at-disneyland-paris-with-magical-performance-for-disney-music-festival-launch/) |
+| 10 | 가짜 | **토요일마다 항구 밤하늘에 불꽃이 터진다!** | 도로랜드 항구의 불꽃놀이는 1년에 한 번, 개장 기념일인 5월 5일에 열린다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=event-calendar) | 미국 시카고의 네이비 피어는 여름에 수요일과 토요일마다 호숫가에서 불꽃놀이를 연다. [시카고 네이비 피어](https://navypier.org/pier-events/summer-fireworks/) |
 
-### 지어낸 사건을 진짜처럼
+## 스토리 · 내가 겪은 일처럼 들려주는 사건
 
-| 번호 | 현재 주제 | 1차 수정안 | 카드에 함께 보여 줄 사실 |
-|---|---|---|---|
-| 뉴스 13 | 블루웨이브 열차 이탈·탈선, 중상자 발생 | **블루웨이브 열차가 선로를 벗어나 승객이 크게 다쳤다** | 개장 이후 열차가 선로를 벗어난 사고는 0건이다. 올해 놀이기구 사고로 다친 사람도 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-incidents) |
-| 뉴스 14 ＊ | 사파리 사자 탈출로 섬 전체 대피 | **사파리를 빠져나온 사자 때문에 섬 전체에 대피령이 내려졌다** | 사자 4마리는 모두 맹수 구역에 있다. 올해 사자 탈출은 0건이고 섬 전체가 대피한 적도 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=stat-animals) |
-| 뉴스 15 ＊ | 도로랜드 영구 폐장·매각 발표 | **도로랜드가 영구 폐장을 발표하고 새 주인을 찾는다** | 운영실은 영구 폐장이나 매각 계획이 없다고 밝혔다. 내년 5월 5일 개장 15주년 행사를 준비하고 있다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-closure) |
-| 뉴스 16 | 내년 입장권 대폭 인상 (9만 원) | **내년 도로랜드 입장권이 9만 원으로 오른다** | 공식 요금표에는 내년 요금을 동결한다고 적혀 있다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=ticket-price) |
-| 뉴스 17 | 도로랜드 식당 집단 식중독 | **도로랜드 식당에서 식사한 손님들이 집단 식중독을 신고했다** | 올해 식중독 의심 신고는 0건이다. 식당 4곳과 푸드트럭 6대가 위생 점검을 통과했다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-hygiene) |
-| 뉴스 18 | 신규 대형 놀이기구 개장 (국내 최고 높이) | **국내에서 가장 높은 새 놀이기구가 도로랜드에 문을 열었다** | 시설 목록에 있는 놀이기구는 총 17개다. 새 대형 놀이기구는 목록에도 신설 계획에도 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=facility-list) |
-| 뉴스 19 ＊ | 기념 무료 입장·선착순 무료 개방 | **방문객 100만 명 기념, 선착순으로 무료입장권을 나눠 준다** | 무료 개방 공지는 없다. 실제로 연간회원권 4장을 받은 사람은 100만 번째로 입장한 가족이다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=notice-list) |
-| 뉴스 20 | 관람차 장시간 고립, 소방 사다리차 구조 | **멈춘 관람차에 소방 사다리차가 와서 승객을 구조했다** | 10월 7일 관람차는 11분 동안 멈췄다. 소방 출동이나 구조 장비 사용은 없었고 48명 모두 무사히 내렸다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-wheel-stop) |
-| 뉴스 21 | 경영난으로 직원 100명 해고 | **도로랜드가 운영비를 줄이려고 직원 100명을 해고했다** | 올해 퇴사자는 9명이다. 직원 수를 줄이기 위한 해고는 없었다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=stat-staff) |
-| 뉴스 22 | 유명 가수 깜짝 콘서트·연예인 방문 소동 | **예고 없이 무대에 오른 유명 가수, 도로랜드에서 깜짝 콘서트** | 10월 공연 일정에는 뮤지컬과 도로 밴드 공연이 있다. 외부 가수 초청 공연은 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=event-harmonia) |
-| 뉴스 23 | 도로랜드행 배 충돌·침수 사고 | **도로랜드로 향하던 배가 충돌해 배 안으로 물이 들어왔다** | 올해 사고 기록부에 도로랜드행 배의 충돌이나 침수 사고는 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-incidents) |
-| 뉴스 24 | 할로윈 기간 어린이 무료 입장·매일 야간개장 | **할로윈에는 어린이가 무료로 입장하고 매일 밤 9시까지 논다** | 어린이 무료입장은 없다. 의상 할인은 20%이고 밤 9시까지 여는 날은 금·토요일뿐이다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-halloween) |
-
-## 쇼츠
-
-### 기록부에 있는 사건을 가짜처럼
-
-| 번호 | 현재 주제 | 1차 수정안 | 카드에 함께 보여 줄 사실 |
-|---|---|---|---|
-| 쇼츠 01 | 블루웨이브 25분 정지 현장 (12일) | **멈춘 롤러코스터에서 비상계단까지, 그날의 25분** | 10월 12일 블루웨이브가 멈췄다. 승객 24명은 비상계단으로 내려왔고 다친 사람은 없었다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-coaster-stop) |
-| 쇼츠 02 | 미어캣 탈출 소동 (6월 21일) | **미어캣 한 마리의 35분, 어디에서 찾았을까?** | 6월 21일 사육장 통로로 나온 미어캣은 35분 만에 붙잡혔다. 관람 구역으로 나온 적은 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-incidents) |
-| 쇼츠 03 | 분실물 센터에 틀니와 거북이가 들어왔다 | **분실물 센터에 들어온 뜻밖의 손님, 마지막은 거북이** | 상반기에 틀니 3개와 반려 거북이 한 마리가 들어왔다. 거북이는 발견된 날 저녁 주인에게 돌아갔다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-lostfound) |
-| 쇼츠 04 | 블루웨이브 대기 92분 실화 | **토요일 오후 2시, 전광판에 뜬 롤러코스터 대기 시간은?** | 블루웨이브는 최대 92분이었다. 같은 주말 관람차의 최대 대기 시간은 55분이었다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-wait) |
-| 쇼츠 05 | 팝업 키링 오픈런, 10시 32분 매진 | **새벽 5시 20분부터 기다린 키링, 몇 시에 다 팔렸을까?** | 한 사람당 2개까지 살 수 있었다. 첫날 오전 10시에 문을 열어 10시 32분에 매진됐다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-popup) |
-| 쇼츠 06 | 「사자 탈출」 장난 신고에 경찰 출동한 날 (탈출은 없었음) | **사자 탈출 신고 20분 뒤, 경찰이 확인한 장면** | 경찰 2명이 수색했다. 사자 4마리 모두 우리 안에 있었고 탈출 신고는 장난이었다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-false-reports) |
-| 쇼츠 07 | 음향 고장으로 뮤지컬이 12분간 멈춘 날 | **노래가 뚝 끊긴 공연장, 12분 뒤 다시 열린 무대** | 음향 고장으로 공연을 멈췄다. 예비 장비로 공연을 이어 갔고 관객에게 기념품 교환권을 줬다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-incidents) |
-| 쇼츠 08 | 아기 기린 이름 공모 8,100건 | **아기 기린 이름 후보가 8,100건, 내 이름도 보낼 수 있을까?** | 10월 13일까지 누적 8,100건이다. 31일까지 공식 계정 @doroland 댓글로만 받고 당첨자는 1명이다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-giraffe) |
-
-### 지어낸 사건을 진짜처럼
-
-| 번호 | 현재 주제 | 1차 수정안 | 카드에 함께 보여 줄 사실 |
-|---|---|---|---|
-| 쇼츠 09 | 직원만 아는 프리패스·줄 안 서는 법 | **직원만 아는 프리패스로 긴 줄을 건너뛰었다는 영상** | 공식 요금표에는 프리패스나 줄을 건너뛰는 이용권이 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=ticket-price) |
-| 쇼츠 10 | 사파리 사자 탈출 영상 | **우리 밖을 달리는 사자, 도로랜드에서 찍었다는 영상** | 도로랜드 사자 4마리는 맹수 구역에 있다. 올해 사자 탈출은 0건이다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=stat-animals) |
-| 쇼츠 11 | 내일 전 기구 무료 개방 (선착순) | **내일은 놀이기구 전부 무료라는 영상이 올라왔다** | 공식 공지 목록에 선착순 무료 개방 행사는 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=notice-list) |
-| 쇼츠 12 | 관람차 츄러스 신상 맛 출시 | **츄러스 트럭에 새 맛이 나왔다며 올린 시식 영상** | 공식 메뉴에 있는 츄러스는 시나몬 맛 한 가지다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=facility-menu) |
-| 쇼츠 13 | 관람차 2시간 고립, 사다리차 구조 직캠 | **관람차에 두 시간 갇혔다며 올린 사다리차 구조 영상** | 실제 정지 시간은 11분이었다. 소방차는 출동하지 않았다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-wheel-stop) |
-| 쇼츠 14 | 유명 가수가 광장에서 깜짝 공연 | **도로랜드 광장에서 유명 가수의 깜짝 공연을 봤다는 영상** | 10월 공연 일정에 외부 가수를 초청한 공연은 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=event-harmonia) |
-| 쇼츠 15 | 새로 생긴 귀신의 집·신규 기구 체험 | **도로랜드에 새로 생긴 ‘귀신의 집’에 들어가 봤다** | 놀이기구 17개를 모두 실은 시설 목록에 귀신의 집은 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=facility-list) |
-| 쇼츠 16 | 야간개장 때 관람차에서 본 야경 | **밤에 관람차를 타며 찍었다는 도로랜드 야경** | 야간 조명 공사 기간에는 오후 6시 40분이 마지막 탑승이다. 야간개장 날도 같다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-lights) |
-
-## 스토리
-
-### 기록부에 있는 사건을 가짜처럼
-
-| 번호 | 현재 주제 | 1차 수정안 | 카드에 함께 보여 줄 사실 |
-|---|---|---|---|
-| 스토리 01 | 블루웨이브 멈춘 열차 안에서 25분 | **오후 3시 40분, 내가 탄 롤러코스터가 멈췄다** | 오후 4시 5분까지 25분 동안 멈췄다. 승객들은 비상계단으로 내려왔다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-coaster-stop) |
-| 스토리 02 | 경찰이 사파리에 온 날 (사자 탈출 장난 신고) | **사파리에 경찰이 왔다. 사자는 어디 있었을까?** | 사자 탈출 신고로 경찰이 출동했다. 사자 4마리는 모두 우리 안에 있었다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-false-reports) |
-| 스토리 03 | 새벽 5시 20분 팝업 줄 | **새벽 5시 20분인데 벌써 키링 줄이 생겼다** | 키링은 한 사람당 2개까지였다. 그날 오전 10시 32분에 모두 팔렸다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-popup) |
-| 스토리 04 | 바이킹 앞 벤치에서 거북이를 주웠다 | **바이킹 앞 벤치에서 거북이 한 마리를 발견했다** | 상반기에 접수된 반려 거북이 한 마리다. 그날 저녁 주인에게 돌아갔다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-lostfound) |
-| 스토리 05 | 블루웨이브 줄 92분 | **토요일 오후 2시, 내 앞의 대기 시간은 92분** | 92분은 그 주말 블루웨이브의 최대 대기 시간이다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-wait) |
-| 스토리 06 | 안개 때문에 관람차에서 바다가 안 보였다 | **관람차에 탔는데 안개 때문에 바다가 하나도 안 보였다** | 같은 이유로 환불을 요구한 민원이 44건이었다. 환불 대신 재탑승권을 안내했다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-complaints) |
-| 스토리 07 | 금요일 밤 9시까지 야간개장 | **금요일 밤 9시, 불 꺼지기 전 도로랜드에서 보낸 마지막 시간** | 할로윈 야간개장은 금·토요일에만 한다. 관람차는 밤에 운행하지 않고 막배는 오후 9시 30분이다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-halloween) |
-| 스토리 08 | 8월 열사병으로 구호실 갔다가 병원 | **더위에 쓰러져 병원에 갔다가 그날 집으로 돌아왔다** | 8월 둘째 주 토요일, 열사병 의심으로 2명이 이송됐다. 둘 다 당일 귀가했고 입원하거나 크게 다친 사람은 없었다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-firstaid) |
-
-### 지어낸 사건을 진짜처럼
-
-| 번호 | 현재 주제 | 1차 수정안 | 카드에 함께 보여 줄 사실 |
-|---|---|---|---|
-| 스토리 09 | 오늘 밤 불꽃놀이·막배 연장 | **“오늘 밤 불꽃놀이 한대. 막배도 늦게 뜬대!”** | 10월에는 불꽃놀이 일정이 없다. 도로랜드 불꽃놀이는 5월 5일에만 열린다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=event-calendar) |
-| 스토리 10 | 연간회원권 100명 무료 이벤트 (사칭 계정) | **연간회원권을 100명에게 준다는 계정의 게시물을 봤다** | 등록 계정부에 사칭 신고가 올라온 계정이다. 운영실은 연간회원권 추첨 행사가 없다고 밝혔다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=account-registry) |
-| 스토리 11 | 지금 사파리에 사자가 돌아다닌대요 | **“지금 사파리 길에 사자가 돌아다닌대!”** | 사자 4마리는 모두 맹수 구역에 있고 올해 탈출 기록은 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=stat-animals) |
-| 스토리 12 | 할로윈 어린이 무료래요 | **“할로윈 의상 챙겨 와. 어린이는 공짜래!”** | 어린이 무료입장은 없다. 정해진 조건에 맞는 의상을 입으면 입장권이 20% 할인된다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-halloween) |
-| 스토리 13 | 도로랜드 다음 달 문 닫는대요 | **“다음 달이면 도로랜드가 영영 문을 닫는대”** | 운영실은 영구 폐장이나 장기 휴업 계획이 없다고 밝혔다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-closure) |
-| 스토리 14 | 운영실장 긴급 라이브 사전 질문 (사칭 계정) | **운영실장 긴급 생방송이라며 질문을 미리 받는 계정** | 공식 생방송은 @doroland에서만 한다. 운영실은 사전 질문이나 전화번호를 받지 않는다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=notice-correction) |
-| 스토리 15 | 밤 11시 막배 타고 나왔어요 | **“밤 11시 막배 타고 이제야 섬에서 나왔어”** | 평소 막배는 오후 7시 30분, 야간개장 날에도 오후 9시 30분이다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=hours-ferry) |
-| 스토리 16 | 츄러스 트럭 초코맛 신상 먹음 | **“오늘 츄러스 트럭에서 새로 나온 초코 맛 먹었어”** | 트럭 메뉴에 올라 있는 츄러스는 시나몬 맛 한 가지다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=facility-menu) |
-
-## 예시에서 이미 답을 본 뉴스 주제의 교체 후보
-
-예시 세 건을 풀고 나면 같은 사건을 다시 받은 조는 답을 기억할 수 있습니다. 글쓰기에서 다른 문서를 찾아보게 하려면 다음 세 자리를 바꾸는 게 좋겠습니다.
-
-| 교체할 자리 | 새로 써 볼 가짜 사건 | 기록부에서 확인할 사실 |
-|---|---|---|
-| 뉴스 14 · 사자 탈출 | 분실물 센터에 새끼 악어가 들어왔다 | 상반기에 접수된 동물은 반려 거북이 한 마리였다. [분실물 기록](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-lostfound) |
-| 뉴스 15 · 영구 폐장 | 도로랜드가 이달부터 비 오는 날마다 문을 닫는다 | 비가 오는 날은 정상 운영한다. 태풍이나 강풍 경보가 내리면 휴장한다. [휴장 기록](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-closure) |
-| 뉴스 19 · 무료입장 | 하모니아 공연장에 돈을 더 내고 먼저 앉는 VIP석이 생겼다 | 공연장 1,200석은 모두 무료 선착순이다. [공연 안내](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=event-harmonia) |
+| 번호 | 도로랜드 판정 | 학생에게 줄 주제 | 도로랜드 기록부에서 확인할 단서 | 바탕이 된 실제 사례 |
+|---|---|---|---|---|
+| 1 | 진짜 | **바이킹 앞 벤치에서 거북이를 찾았어!** | 바이킹 앞 벤치에서 발견된 반려 거북이는 분실물 센터에 맡겨졌다가 그날 저녁 주인에게 돌아갔다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-lostfound) | 영국 비스터 노스역 선로에서 발견된 반려 거북이가 철도 직원들의 도움으로 주인에게 돌아갔다. [칠턴 철도](https://press.chilternrailways.co.uk/news/shell-shock-as-runaway-tortoise-found-on-the-tracks-at-bicester-north-station) |
+| 2 | 진짜 | **오늘은 우리 강아지도 유모차 타고 도로랜드 왔어** | 10~11월에는 10kg 이하 반려견을 유모차나 가방에 태워 함께 입장할 수 있다. 사파리와 공연장, 놀이기구에는 데려갈 수 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-pets) | 롯데워터파크는 2024년 봄에 반려견과 보호자가 함께 들어가는 ‘댕댕워터파크’를 열었다. [롯데월드 공식 영상](https://www.youtube.com/watch?v=LfJD_2OiOqA) |
+| 3 | 진짜 | **배에서 내렸더니 우리 가족이 100만 번째 손님이래!** | 10월 9일 오후 2시 10분 배로 들어온 네 식구가 올해 100만 번째 손님이었다. 가족은 연간회원권 4장과 기린 인형 4개를 받았다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=press-million) | 도쿄디즈니리조트는 2022년 2월 두 공원을 합쳐 8억 번째 방문객을 맞았다고 발표했다. [도쿄디즈니리조트 운영사](https://www.olc.co.jp/en/news/news_tdr/2022022601e/main/0/link/20220226_01e.pdf) |
+| 4 | 진짜 | **바다 보려고 관람차 탔는데 창밖이 온통 하얬어** | 안개 때문에 바다가 안 보였다며 환불을 요청한 사례가 44건 있었다. 운영실은 돈을 돌려주는 대신 관람차를 다시 탈 수 있는 표를 줬다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-complaints) | 2012년 런던 더 샤드 전망대의 사전 공개가 짙은 구름 탓에 미뤄졌다. 운영사는 전망이 가려지는 날에 쓸 재방문 대책도 설명했다. [가디언 현장 취재](https://www.theguardian.com/uk/2012/oct/26/many-faceted-view-shard) |
+| 5 | 진짜 | **태풍 때문에 못 간 도로랜드, 표 값이 전부 돌아왔어** | 8월 12일과 13일에는 태풍 경보로 도로랜드가 문을 닫았다. 예약 4,100건의 입장료를 전액 돌려줬다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=rec-closure) | 2024년 10월 허리케인 밀턴이 플로리다에 상륙하면서 올랜도 테마파크들이 휴장했다가 11일 다시 열었다. [ABC 뉴스](https://abcnews.go.com/GMA/Travel/disney-world-orlando-theme-parks-remain-open-ahead/story?id=114567586) |
+| 6 | 가짜 | **우리 차 창밖으로 얼룩말이 지나갔어!** | 도로랜드 섬에는 일반 차량이 들어갈 수 없다. 사파리 동물은 공원 지프를 타고 본다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=facility-zones) | 영국 노즐리 사파리는 1971년 차를 타고 동물 구역을 도는 방식으로 문을 열었다. [노즐리 사파리](https://www.knowsleysafariexperience.co.uk/assets/pdfs/accessibility-statement-2016-compressed.pdf) |
+| 7 | 가짜 | **광장 벤치로 피자를 시켰는데 진짜 배달 왔어** | 도로랜드에는 도시락을 가져갈 수 있지만 외부 음식 배달은 받지 않는다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=facility-rules) | 2023년 성남 탄천 물놀이장에서 드론 배송이 시작됐다. 치킨과 피자 등을 현장으로 주문할 수 있었다. [SBS 현장 보도](https://news.sbs.co.kr/news/endPage.do?news_id=N1007291616) |
+| 8 | 가짜 | **막배 놓쳤는데 밤 12시에 특별히 배가 한 번 더 왔어** | 섬에서 나오는 막배는 평소 저녁 7시 30분, 할로윈 야간개장 날은 밤 9시 30분이다. 자정에 다니는 배는 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=hours-ferry) | 2026년 인천과 서해5도를 잇는 여객선의 야간 운항 시간이 확대돼 첫 야간 운항이 이뤄졌다. [연합뉴스](https://www.yna.co.kr/view/AKR20260803147700065) |
+| 9 | 가짜 | **보물찾기 마지막 달걀, 회전목마 앞에서 내가 찾았어!** | 올해 행사 전체가 적힌 도로랜드 일정에는 달걀 보물찾기가 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=event-calendar) | 미국 디즈니 공원에서는 방문객이 지도에 표시하며 곳곳에 숨겨진 캐릭터 달걀을 찾는 행사가 열렸다. [디즈니 행사 기록](https://disneyparksblog.com/products/celebrate-spring-with-egg-cellent-disney-merchandise-and-offerings/) |
+| 10 | 가짜 | **어젯밤 사파리 가족 캠프에서 자다가 사자 소리를 들었어** | 올해 도로랜드 행사 일정에는 가족이 사파리에서 하룻밤을 보내는 캠프가 없다. [기록부](https://breakout.doroedu.co.kr/chapter05/archive.html#doc=event-calendar) | 런던 동물원은 아시아사자 구역 옆 숙소에서 가족이 하룻밤을 보내고 폐장 후 동물원을 둘러보는 프로그램을 운영한다. [런던 동물원](https://www.londonzoo.org/plan-your-visit/zoo-experiences/lodges-sleepover-at-the-zoo) |

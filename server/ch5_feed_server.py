@@ -211,6 +211,35 @@ def ensure_assignment():
         DB['assign'][rd] = cur
 
 
+def refresh_unstarted_topics():
+    """현재 라운드에서 빠진 주제는 글을 쓰기 전인 조에 한해 같은 진위의 새 주제로 바꾼다."""
+    import random
+    rd = DB['round']
+    assigned = DB['assign'].get(rd, {})
+    posted = {str(p['team']) for p in DB['posts'] if not p.get('seed') and p.get('format') == rd}
+    changed = False
+    for truth, topics in TOPICS.get(rd, {}).items():
+        if not topics:
+            continue
+        counts = dict.fromkeys((t['id'] for t in topics), 0)
+        pending = []
+        for team, a in assigned.items():
+            if a.get('truth') != truth:
+                continue
+            topic_id = a.get('topicId')
+            if topic_id in counts:
+                counts[topic_id] += 1
+            elif not a.get('started') and team not in posted:
+                pending.append(a)
+        for a in pending:
+            fewest = min(counts.values())
+            topic = random.choice([t for t in topics if counts[t['id']] == fewest])
+            a.update(topic_fields(topic), assignmentId=uuid.uuid4().hex)
+            counts[topic['id']] += 1
+            changed = True
+    return changed
+
+
 def quiz_posts(rd=None):
     rd = rd or DB.get('round')
     return [p for p in DB['posts'] if not p.get('seed') and p['status'] == 'approved' and p.get('format') == rd]
@@ -986,6 +1015,7 @@ class Handler(BaseHTTPRequestHandler):
                 DB['round'] = b['round']
             if DB['phase'] == 'make':
                 ensure_assignment()
+                refresh_unstarted_topics()
             if DB['phase'] == 'judge' and not quiz():
                 quiz_start()
             save_and_broadcast()
@@ -1136,7 +1166,8 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     global DB
     DB = read_db()
-    if sync_news_examples(DB) or not DB.get('classId') or not (DB.get('timer') or {}).get('stageId'):
+    topics_changed = DB['phase'] == 'make' and refresh_unstarted_topics()
+    if sync_news_examples(DB) or topics_changed or not DB.get('classId') or not (DB.get('timer') or {}).get('stageId'):
         DB.setdefault('classId', uuid.uuid4().hex)
         save_and_broadcast()
     load_album()

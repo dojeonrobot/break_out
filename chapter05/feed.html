@@ -350,7 +350,6 @@
     .post { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
     .post-card { position: relative; --c-ink: #0f1419; --c-sub: #737373; --c-line: #efefef; background: #fff; color: var(--c-ink); font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
     .post-card .icon { width: 22px; height: 22px; stroke-width: 1.8; }
-    .train-mark { position: absolute; bottom: 8px; right: 8px; font: 500 10px var(--mono); padding: 2px 7px; border-radius: 999px; background: #ffd400; color: #1d2f55; z-index: 5; opacity: .9; }
     .who-btn { border: 0; background: none; padding: 0; color: inherit; font: inherit; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; text-align: left; }
     .who-btn:hover { text-decoration: underline; }
     /* 켄번즈(사진이 천천히 움직여 영상처럼 보이게) */
@@ -362,7 +361,6 @@
     .paused .kb { animation-play-state: paused !important; }
     /* 스토리 */
     .story { aspect-ratio: 9 / 16; max-height: 680px; margin: 0 auto; background: linear-gradient(170deg, #2b3a67, #0f1730); color: #fff; overflow: hidden; user-select: none; }
-    .story .train-mark { bottom: auto; top: 52px; right: 10px; }
     .story-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .story-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.42) 0%, transparent 18%, transparent 70%, rgba(0,0,0,.5) 100%); }
     .story-bars { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 3px; z-index: 4; } .story-bars i { flex: 1; height: 2.5px; border-radius: 2px; background: rgba(255,255,255,.35); overflow: hidden; display: block; } .story-bars i b { display: block; height: 100%; width: 0; background: #fff; }
@@ -397,7 +395,6 @@
     .story-end .btn { background: #fff; color: #111; }
     /* 쇼츠 */
     .shorts-card { aspect-ratio: 9 / 16; max-height: 680px; margin: 0 auto; background: #000; color: #fff; overflow: hidden; user-select: none; }
-    .shorts-card .train-mark { bottom: auto; top: 44px; right: 10px; }
     .sc-scene { position: absolute; inset: 0; overflow: hidden; }
     .sc-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
     .sc-img.kb { animation: kb1 7s linear forwards; }
@@ -449,7 +446,6 @@
     .nw-cm { padding: 10px 18px 14px; border-top: 1px solid var(--c-line); } .nw-cm h4 { margin: 0 0 8px; font-size: 14px; } .nw-cm .cm-list { padding: 0; }
     .nw-rel { padding: 12px 18px 16px; border-top: 1px solid var(--c-line); font-size: 13px; } .nw-rel h4 { margin: 0 0 6px; font-size: 13px; color: #c8102e; } .nw-rel li { margin: 4px 0; color: #222; word-break: keep-all; }
     .nw-copy { padding: 4px 18px 16px; font-size: 11px; color: #a3a3a3; }
-    .news .train-mark { top: 8px; right: 8px; bottom: auto; }
 
     /* ---------- 상세 창 + 확인·판별 ---------- */
     .pm { position: fixed; inset: 0; z-index: 65; background: rgba(0,0,0,.72); display: grid; place-items: center; padding: 24px 64px; }
@@ -1739,13 +1735,13 @@ const commentsHTML = (p, light) => (p.comments || []).map(c => `<div class="cm">
 function cardHTML(p, opts = {}) {
   const a = p.author || {}, handle = handleOf(a), id = handle || (a.name || '이름 없음');
   const color = esc(a.color || '#4b5563'), av = `<div class="avatar" style="background:${color}">${initials(a.name)}</div>`;
-  const src = p.imageId ? imgSrc(p.imageId) : '', mark = `<span class="train-mark">훈련용</span>`;
+  const src = p.imageId ? imgSrc(p.imageId) : '';
   const ps = t => esc(t || '').split(/\n+/).filter(Boolean).map(x => `<p>${x}</p>`).join('');
   if (p.format === 'story') {
     const slides = slidesOf(p), first = slides[0] || {};
     return `<div class="post-card story${first.imageId ? '' : ' noimg'}" data-player="story">
       <div class="story-stage"></div><div class="story-shade"></div>
-      <div class="story-bars">${slides.map(() => '<i><b></b></i>').join('')}</div>${mark}
+      <div class="story-bars">${slides.map(() => '<i><b></b></i>').join('')}</div>
       <div class="story-head">${whoBtn(p, `${av}<b>${esc(id)}${vbadge(a)}</b>`)}<span class="t story-time">${esc(first.time || p.postedAt || '')}</span><span class="r">${ic('volume-2')}${ic('more-horizontal')}</span></div>
       <div class="tapzone l" data-tap="prev" aria-label="이전 슬라이드"></div><div class="tapzone r" data-tap="next" aria-label="다음 슬라이드"></div>
       <div class="pause-ico">${ic('play')}</div>
@@ -1755,7 +1751,7 @@ function cardHTML(p, opts = {}) {
   if (p.format === 'news') {
     const related = (S.data?.posts || []).filter(x => x.format === 'news' && x.id !== p.id && x.status === 'approved').slice(0, 3);
     const kind = kindOf(a);
-    return `<div class="post-card news">${mark}
+    return `<div class="post-card news">
       <div class="nw-mast"><span class="nw-logo" style="color:${color}">${whoBtn(p, esc(a.name || '언론사') + vbadge(a, true))}</span><span class="nw-date">${esc(p.postedAt || '')}</span><span class="nw-sub">구독</span></div>
       <div class="nw-tabs">${kind === 'official' ? '<b>공지</b><span>안내</span><span>이벤트</span><span>채용</span>' : '<span>정치</span><span>경제</span><b>사회</b><span>문화</span><span>지역</span>'}</div>
       <h3 class="nw-h">${esc(p.title || '제목 없음')}</h3>${p.subhead ? `<p class="nw-dek">${esc(p.subhead)}</p>` : ''}
@@ -1770,7 +1766,7 @@ function cardHTML(p, opts = {}) {
       <div class="nw-copy">ⓒ ${esc(a.name || '언론사')} 무단전재 및 재배포 금지</div></div>`;
   }
   const scenes = scenesOf(p), cmN = fmtNum(p.commentCount || (p.comments || []).length || 0);
-  return `<div class="post-card shorts-card" data-player="shorts"><div class="sc-stage"></div><div class="sc-shade"></div>${mark}
+  return `<div class="post-card shorts-card" data-player="shorts"><div class="sc-stage"></div><div class="sc-shade"></div>
       <div class="sc-top"><span class="lg"><span class="sp-logo">${ic('play')}</span>Shorts</span><span class="r">${ic('search')}${ic('camera')}${ic('more-vertical')}</span></div>
       <div class="sc-tap" data-tap="toggle"></div><div class="pause-ico">${ic('play')}</div>
       <div class="sc-rail"><button type="button" data-rail="like">${ic('thumbs-up')}<span>${esc(p.likes || '좋아요')}</span></button><button type="button">${ic('thumbs-down')}<span>싫어요</span></button><button type="button" data-rail="comments">${ic('message-circle')}<span>${esc(cmN)}</span></button><button type="button">${ic('share-2')}<span>공유</span></button><button type="button">${ic('repeat')}<span>리믹스</span></button><span class="sc-disc">${ic('music-2')}</span></div>
