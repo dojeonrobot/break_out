@@ -867,6 +867,9 @@
     .preview-head .igc-step { min-height: 36px; padding: 6px 10px; }
     .mk-live .mk-prev-area { flex: 1; min-height: 0; overflow: auto; }
     #preview .post { border: 0; border-radius: 0; }
+    #preview:has(.news), #preview .post:has(> .news) { display: grid; }
+    #preview .news { display: flex; flex-direction: column; }
+    #preview .nw-foot { margin-top: auto; }
     @media (min-width: 1024px) {
       .make-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: 12px; flex: 1; min-height: 0; }
       .make-workspace:has(#makeWrap[hidden]) { grid-template-columns: minmax(0, 1fr); }
@@ -874,7 +877,7 @@
       .make-editor .mk-body.wiz { grid-template-columns: minmax(0, 1fr); }
       .make-editor .wiz-nav { padding: 8px 14px; }
       .make-editor .mk-body.wiz .mk-col { padding: 10px 14px; gap: 8px; }
-      .mk-live #preview, .mk-live #preview .post, .mk-live #preview .news { min-height: 100%; }
+      .mk-live #preview, .mk-live #preview .post { min-height: 100%; }
     }
     @media (min-width: 768px) and (max-width: 1023px) {
       .make-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
@@ -2289,7 +2292,7 @@ function renderPreview() {
     $('#thumbPrev').innerHTML = `<div class="cap">${where}에 이렇게 보입니다</div>${html}`;
   } else {
     const n = f.format === 'story' ? slidesOf(p).length : f.format === 'shorts' ? scenesOf(p).length : 0;
-    $('#preview').innerHTML = `<div class="post" style="display:block">${cardHTML(p, { static: true })}</div>${n ? `<div class="cap">${f.format === 'story' ? '슬라이드' : '장면'} ${n}개 · 재생은 피드에서 눌러 확인</div>` : ''}`;
+    $('#preview').innerHTML = `<div class="post">${cardHTML(p, { static: true })}</div>${n ? `<div class="cap">${f.format === 'story' ? '슬라이드' : '장면'} ${n}개 · 재생은 피드에서 눌러 확인</div>` : ''}`;
     const card = $('#preview .post-card'); if (card && f.format !== 'news') { playerMount(card, p, f.format, false); }
   }
   lucide.createIcons({ attrs: { class: 'icon' } });
