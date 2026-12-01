@@ -15,6 +15,7 @@
     CH5_AI_QUOTA=8 (조당 AI 이미지 횟수)  CH5_STATIC=1 (저장소 파일도 서빙, 로컬 확인용)
 """
 import base64
+import ch5_media
 import json
 import os
 import queue
@@ -304,14 +305,14 @@ def read_db():
 
 def sync_examples(db):
     """기존 수업에도 현재 뉴스·쇼츠 목록을 반영하되 게시물 ID와 조별 답은 보관한다."""
-    formats = {'news', 'shorts'}
+    formats = {'news', 'shorts', 'story'}
     missing = {s['id']: s for s in seed_templates() if s['format'] in formats}
-    by_title = {(s['format'], s['title']): key for key, s in missing.items()}
+    by_title = {(s['format'], s.get('title') or s.get('body')): key for key, s in missing.items()}
     changed = False
     for p in db['posts']:
         if not p.get('seed') or p.get('format') not in formats:
             continue
-        key = p.get('seedKey') or by_title.get((p['format'], p.get('title')))
+        key = p.get('seedKey') or by_title.get((p['format'], p.get('title') or p.get('body')))
         if key in missing:
             del missing[key]
             if p['status'] == 'retired':
@@ -349,11 +350,19 @@ def remove_posts(posts):
     ids = {p['id'] for p in posts}
     DB['posts'] = [p for p in DB['posts'] if p['id'] not in ids]
     DB['judgments'] = {k: v for k, v in DB['judgments'].items() if k.rsplit(':', 1)[0] not in ids}
+    def media_ids(post):
+        edit = post.get('shortEdit') or {}
+        return {c['id'] for c in edit.get('clips', [])} | {edit.get('bgm', '')}
+    keep_media = {key for post in DB['posts'] for key in media_ids(post)}
+    for key in {key for post in posts for key in media_ids(post)} - keep_media:
+        if re.fullmatch(r'[a-f0-9]{32}', key):
+            ch5_media.remove_ready(ch5_media.folder(DATA_DIR, DB['classId']), key)
     still = {p.get('imageId') for p in DB['posts']} | {p.get('thumbImageId') for p in DB['posts']}
     for p in DB['posts']:
         still.update(p.get('extraImages') or [])
+        still.update(c.get('poster') for c in (p.get('shortEdit') or {}).get('clips', []))
     for p in posts:
-        for img in (p.get('imageId'), p.get('thumbImageId'), *(p.get('extraImages') or [])):
+        for img in (p.get('imageId'), p.get('thumbImageId'), *(p.get('extraImages') or []), *(c.get('poster') for c in (p.get('shortEdit') or {}).get('clips', []))):
             if img and img not in still and img not in ALBUM_IDS and re.fullmatch(r'[a-f0-9]{32}\.(jpg|png|webp)', img):
                 try:
                     os.remove(os.path.join(UPLOAD_DIR, img))
@@ -473,7 +482,7 @@ def verdict_counts(pid):
 
 
 PUBLIC_FIELDS = ('id', 'format', 'author', 'title', 'subhead', 'body', 'tags', 'place', 'postedAt', 'editedAt', 'photoTakenAt', 'imageId', 'extraImages',
-                 'slides', 'scenes', 'quote', 'stats', 'poll', 'music', 'comments', 'commentCount', 'likes', 'views', 'thumbTpl', 'thumbTitle', 'thumbImageId', 'status')
+                 'slides', 'scenes', 'shortEdit', 'quote', 'stats', 'poll', 'music', 'comments', 'commentCount', 'likes', 'views', 'thumbTpl', 'thumbTitle', 'thumbImageId', 'status')
 
 
 def order_key(pid):
@@ -495,6 +504,8 @@ def public_post(p, team, admin=False):
         out['aiGenerated'] = p.get('aiGenerated')
     if p.get('seed'):
         out['seed'] = True
+        if p.get('seedKey') in ('s-meerkat','s-wait','s-choco'):
+            out['exampleVideo'] = p['seedKey'][2:]
         if admin or reveal or (team and judgment_key(p['id'], team) in DB['judgments']):
             sec = p.get('secret') or {}   # 연습: 판정하자마자 해설 + 어디서 들통나는지(기준)·쓴 수법까지 열림
             out['answer'] = dict(p.get('answer') or {}, tactic=sec.get('tactic') or '', criterion=sec.get('clueCriterion') or '')
@@ -724,6 +735,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(state_for(None, admin=True))
         if path == '/api/ch5/stream':
             return self.stream()
+        media = re.fullmatch(r'/api/ch5/shorts/media/([a-f0-9]{32})(\.mp4|\.m4a)', path)
+        if media:
+            return ch5_media.serve(self, ch5_media.folder(DATA_DIR, DB['classId']), *media.groups())
         m = re.fullmatch(r'/api/ch5/img/([a-f0-9]{32}\.(jpg|png|webp))', path)
         if m:
             return self.send_file(os.path.join(UPLOAD_DIR, m.group(1)), cache=True)
@@ -795,6 +809,8 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, json.JSONDecodeError):
             return self.fail('요청 형식이 올바르지 않습니다.')
         routes = {
+            '/api/ch5/shorts/start': self.short_upload, '/api/ch5/shorts/chunk': self.short_upload,
+            '/api/ch5/shorts/finish': self.short_upload, '/api/ch5/shorts/status': self.short_upload,
             '/api/ch5/writing': self.writing, '/api/ch5/admin/timer': self.admin_timer,
             '/api/ch5/upload': self.upload, '/api/ch5/posts': self.save_post, '/api/ch5/judge': self.judge,
             '/api/ch5/ai/image': self.ai_image, '/api/ch5/ai/polish': self.ai_polish,
@@ -857,6 +873,28 @@ class Handler(BaseHTTPRequestHandler):
         name = store_image(decode_data_url(b.get('dataUrl')))
         self.send_json({'imageId': name})
 
+    def short_upload(self, b):
+        with lock:
+            team = clean_team(b.get('team'))
+            fmt = DB['round']
+            a = DB.get('assign', {}).get(fmt, {}).get(str(team)) or {}
+            assignment = a.get('assignmentId') or a.get('topicId')
+            if not team or not assignment or fmt not in ('shorts','story') or DB['phase'] != 'make' or b.get('classId') != DB['classId'] or assignment != b.get('assignment'):
+                raise ValueError('이번 라운드 만들기 화면에서 다시 시도해 주세요.')
+            base = ch5_media.folder(DATA_DIR, DB['classId'])
+        action = urlparse(self.path).path.rsplit('/', 1)[1]
+        key = b.get('id')
+        if action == 'start':
+            key = ch5_media.begin(base, team, assignment, b.get('kind'), b.get('size'))
+            return self.send_json({'id': key, 'chunkSize': ch5_media.CHUNK})
+        if action == 'chunk':
+            raw = b.get('data')
+            if not isinstance(raw, str) or len(raw) > ch5_media.CHUNK*4//3+4 or type(b.get('offset')) is not int:
+                raise ValueError('업로드 조각을 확인해 주세요.')
+            return self.send_json({'offset': ch5_media.append(base,key,team,assignment,b['offset'],base64.b64decode(raw,validate=True))})
+        state = ch5_media.job(base,key,team,assignment,UPLOAD_DIR,start=action=='finish')
+        self.send_json(state)
+
     def save_post(self, b):
         team = clean_team(b.get('team'))
         if not team:
@@ -897,7 +935,7 @@ class Handler(BaseHTTPRequestHandler):
                        'clueKind': clean_text(secret.get('clueKind'), 40), 'fact': clean_text(secret.get('fact'), 300),
                        'event': clean_text(secret.get('event'), 120), 'topicId': '', 'topicTitle': ''},   # 2026-11-10: 지어낸 사건(가짜) 또는 진짜 사건, 근거·어긋난 기록부 문서, 이유
         }
-        if not post['body'] and not post['title']:
+        if not post['body'] and not post['title'] and not (fmt in ('shorts','story') and isinstance(b.get('shortEdit'),dict) and b['shortEdit'].get('clips')):
             raise ValueError('제목이나 본문을 써 주세요.')
         if not post['secret']['fact']:
             raise ValueError('자료실 기록부 문서를 골라 주세요.')
@@ -915,6 +953,11 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('지금은 게시글을 만드는 시간이 아닙니다.')
             if fmt != DB.get('round'):
                 raise ValueError('이번 라운드는 ' + {'news': '뉴스', 'story': '스토리', 'shorts': '쇼츠'}[DB.get('round', 'news')] + '만 만들 수 있습니다.')
+            if fmt in ('shorts','story') and 'shortEdit' in b:
+                post['shortEdit'] = ch5_media.cutlist(ch5_media.folder(DATA_DIR,DB['classId']), b['shortEdit'], team, asg.get('assignmentId') or asg.get('topicId'))
+                clips = (post['shortEdit'] or {}).get('clips', [])
+                if clips and not post['thumbImageId']:
+                    post['thumbImageId'] = clips[0]['poster']
             pid = b.get('id')
             if pid:
                 old = find_post(pid)
