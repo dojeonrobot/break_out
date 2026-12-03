@@ -1946,7 +1946,7 @@ function cardHTML(p, opts = {}) {
   const track = SHORT_TRACKS[p.shortEdit?.bgm] || p.shortEdit?.musicName || p.music || (p.exampleVideo ? '내레이션과 배경음악' : (a.name || '우리 조') + ' · 원본 오디오');
   if (p.format === 'story') {
     const scenes = scenesOf(p);
-    return `<div class="post-card story shorts-card film-story" data-player="shorts">
+    return `<div class="post-card story shorts-card film-story${scenes[0]?.demo ? ' story-example' : ''}" data-player="shorts">
       <div class="sc-stage"></div><div class="story-shade"></div>
       <div class="story-bars">${scenes.map(() => '<i><b></b></i>').join('')}</div>
       <div class="story-head">${whoBtn(p, `${av}<b>${esc(id)}${vbadge(a)}</b>`)}<span class="t story-time"></span><button type="button" class="short-sound" data-short-sound>소리 끄기</button></div>

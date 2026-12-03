@@ -2,11 +2,12 @@
 
 ## 2026-12-03 도로그램 스토리와 쇼츠 영상
 
-- 뉴스·쇼츠·스토리 예시는 반드시 세 편씩 둔다. 쇼츠는 무료입장권 당첨 DM, 블루웨이브 대기 92분, 초코 츄러스 세 편이다. 스토리는 항구 팝업 대기 줄, 안개 속 관람차, 밤 막배로 각 두 장이다. 무료입장권 편을 스토리에서 쇼츠로 옮길 때 기존 게시물 ID와 조별 판정을 이어받는다.
+- 뉴스·쇼츠·스토리의 ‘예시’ 탭에는 운영실이 지정한 세 편만 표시한다. 학생이 만든 게시물은 ‘우리 조가 만든 것’에서 연다. 쇼츠는 무료입장권 당첨 DM, 블루웨이브 대기 92분, 초코 츄러스다. 스토리는 항구 팝업 대기 줄, 안개 속 관람차, 밤 막배로 각 두 장이다. 무료입장권 편을 스토리에서 쇼츠로 옮길 때 기존 게시물 ID와 조별 판정을 이어받는다.
 - 무료입장권 쇼츠는 모아가 셀카에 대고 당첨 소식을 두 번 외치면서 시작한다. 운동화 끈을 묶은 뒤 DM의 10월 18일을 보고 다시 침대에 눕는다. DM에는 발신 계정과 선착순 인원을 함께 표시한다. 도입의 반복과 자막 타이밍은 사용자가 지정한 두 영상을 참고했다. [허준원 방송국 브이로그](https://www.tiktok.com/@huhderma/video/7620816713734573333) · [뽕구 크리스마스 알바 브이로그](https://www.tiktok.com/@ppong_guu/video/7588634009555569941)
 - 모아의 목소리는 한국어 기본 음색으로 당첨 환호와 마지막 혼잣말을 따로 합성했다. 셀카와 운동화 장면 위에 새로 만든 비트와 효과음을 편집했다. [셀카 촬영 장면](https://www.pexels.com/video/a-woman-doing-a-video-selfie-6965118/) · [운동화 끈 장면](https://www.pexels.com/video/a-person-tying-a-shoelace-8992073/) · [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)
 - 스토리 만들기에서 장마다 사진과 글을 붙이고 순서를 옮길 수 있다. 촬영·파일 업로드·영상 편집도 쓸 수 있다. 마지막 장에서는 같은 이야기를 다시 보거나 판별한다.
-- 나머지 쇼츠와 스토리도 한국어 1인칭 대사와 자막을 사용한다. 막배 편은 귀갓길 통화로 들려준다. [휴대폰 손 클로즈업](https://www.pexels.com/video/a-person-using-a-smartphone-13929579/) · [줄 서는 장면](https://www.pexels.com/video/people-waiting-in-line-6229548/) · [관람차](https://www.pexels.com/video/walking-underneath-a-ferris-wheel-18681432/) · [밤 선착장](https://www.pexels.com/video/passengers-disembarking-from-a-ferry-boat-at-night-10727877/) · [Supertonic](https://github.com/supertone-inc/supertonic)
+- 대기 시간 쇼츠는 “야 뛰어!”로 시작해 친구가 보낸 ‘92분’ 메시지에서 발소리가 끊긴다. 츄러스 편은 반이 사라진 바퀴를 먼저 보여 주고, 통째로 들고 있던 3초 전으로 돌아간다. 초코 바퀴를 온전히 들었을 때와 반을 먹은 뒤의 사진은 같은 손과 구도로 생성했다. [달리는 발](https://www.pexels.com/video/person-wearing-shoes-running-3999619/) · [롤러코스터](https://www.pexels.com/video/36057803/) · [츄러스를 초코에 찍는 장면](https://www.pexels.com/video/a-person-dipping-a-churro-5255993/)
+- 팝업 스토리의 첫 장은 10월 7일의 새벽 줄, 둘째 장은 10월 10일 키링 400개가 품절된 뒤 남은 사진첩이다. 안개 편은 바다를 찍으려던 카메라에서 재탑승권으로 이어진다. 막배 편은 밤 11시 엄마와의 통화 중에 밤 10시 관람차 사진을 보내는 설정이다. 안개 낀 캐빈과 밤 항구 사진은 장면에 맞게 생성했다. 대사는 한국어로 합성해 대화의 호흡에 맞춰 자막과 효과음을 편집했다. [줄 서는 사람들](https://www.pexels.com/video/people-waiting-in-line-6229548/) · [관람차](https://www.pexels.com/video/walking-underneath-a-ferris-wheel-18681432/) · [야외 통화 장면](https://www.pexels.com/video/man-having-a-video-call-while-showing-his-surrounding-6414089/) · [밤 선착장](https://www.pexels.com/video/passengers-disembarking-from-a-ferry-boat-at-night-10727877/) · [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)
 
 ## 2026-12-03 도로그램 판별 기준과 예시 해설
 

@@ -264,16 +264,16 @@
    "bio": "신상 먹거리 1등으로 먹기",
    "color": "#92400e"
   },
-  "title": "한 입만 달랬다가 알게 된 초코 츄러스",
-  "body": "한 입 얻어먹으려다 영상부터 찍음. 오늘 관람차 츄러스 초코맛이 나왔대.\n\n친구가 산 건 7,500원. 1인 1개래서 진짜 한 입만 먹기로 했다.",
+  "title": "한 입만이라며. 내 바퀴 반 어디 갔어?!",
+  "body": "노란 트럭에 관람차 츄러스 초코맛 나왔대. 7,500원에 한 사람에 하나래.\n\n친구가 진짜 딱 한 입만 달라길래 줬거든? 야. 바퀴 반이 없잖아!",
   "scenes": [
    {
     "img": "main",
-    "text": "한 입 얻어먹으려다 영상부터 찍음. 오늘 관람차 츄러스 초코맛이 나왔대."
+    "text": "노란 트럭에 관람차 츄러스 초코맛 나왔대. 7,500원에 한 사람에 하나래."
    },
    {
-    "img": "b",
-    "text": "친구가 산 건 7,500원. 1인 1개래서 진짜 한 입만 먹기로 했다."
+    "img": "after",
+    "text": "친구가 진짜 딱 한 입만 달라길래 줬거든? 야. 바퀴 반이 없잖아!"
    }
   ],
   "tags": "#신상 #츄러스",
@@ -293,8 +293,8 @@
    }
   ],
   "images": {
-   "main": "chocolate coated churro shaped like a ferris wheel on a paper tray, yellow truck behind, vertical",
-   "b": "people queueing at a yellow churro food truck in a plaza, vertical"
+   "main": "whole chocolate-dipped Ferris wheel churro outdoors by a yellow food truck",
+   "after": "the same Ferris wheel churro in the same hand with half the wheel eaten"
   },
   "secret": {
    "truth": "fake",
@@ -309,7 +309,8 @@
    "truth": "fake",
    "explain": "가짜입니다. 노란 트럭의 관람차 모양 츄러스는 시나몬맛 한 가지이고 6,500원이에요. 신메뉴 보도자료에도 구매 제한은 없다고 나와요. 초코맛을 7,500원에 한 개씩만 판다는 주장이 달라요.",
    "doc": "[보도자료] 10월 신메뉴 「관람차 츄러스」 출시, 6,500원"
-  }
+  },
+  "thumbTitle": "한 입만이라며?!"
  },
  {
   "id": "s-wait",
@@ -325,16 +326,16 @@
    "bio": "퇴근하고 달립니다",
    "color": "#0ea5e9"
   },
-  "title": "9분이야, 92분이야?",
-  "body": "10월 10일 토요일 오후 2시. 블루웨이브 줄 끝에서 친구한테 몇 분인지 다시 물어봤다. 92분 맞대.\n\n나 일단 츄러스 사 올게.",
+  "title": "9분이래서 뛰었는데",
+  "body": "“야 뛰어! 블루웨이브 9분이래!” 나 그 말 하고 진짜 뛰었거든?\n\n10월 10일 토요일 오후 2시, 친구가 보낸 메시지를 다시 봤다. 블루웨이브 92분. 나 방금 왜 뛴 거야.",
   "scenes": [
    {
     "img": "main",
-    "text": "10월 10일 토요일 오후 2시. 블루웨이브 줄 끝에서 친구한테 몇 분인지 다시 물어봤다. 92분 맞대."
+    "text": "“야 뛰어! 블루웨이브 9분이래!” 나 그 말 하고 진짜 뛰었거든?"
    },
    {
-    "img": "b",
-    "text": "나 일단 츄러스 사 올게."
+    "img": "chat",
+    "text": "10월 10일 토요일 오후 2시, 친구가 보낸 메시지를 다시 봤다. 블루웨이브 92분. 나 방금 왜 뛴 거야."
    }
   ],
   "tags": "#대기시간 #도로랜드",
@@ -347,8 +348,8 @@
   "music": "달리는직장인 · 원본 오디오",
   "comments": [],
   "images": {
-   "main": "extremely long zigzag queue line at a roller coaster entrance, sunny afternoon, vertical, seen from behind",
-   "b": "digital waiting time display board concept at an amusement park plaza, no readable text, vertical"
+   "main": "Bluewave coaster train racing along its track",
+   "chat": "a friend’s message giving the Bluewave wait as 92 minutes, Saturday October 10 at 2 PM"
   },
   "secret": {
    "truth": "real",
@@ -363,7 +364,8 @@
    "truth": "real",
    "explain": "진짜입니다. 10월 10일 토요일 오후 2시 블루웨이브 대기 시간은 92분이었어요. 영상에서 친구가 되묻는 9분과 실제로 기다려야 하는 92분을 주말 대기 시간 집계에서 구분할 수 있어요.",
    "doc": "[운영 기록] 10월 둘째 주 주말 대기 시간 집계 (10일 ~ 11일)"
-  }
+  },
+  "thumbTitle": "9분이래서 뛰었는데"
  },
  {
   "id": "t-popup",
@@ -380,12 +382,12 @@
    "color": "#be185d"
   },
   "title": "",
-  "body": "나름 일찍 왔다고 생각했거든? 10월 7일 첫날엔 새벽 5시 20분부터 줄이 생겼고 문 열 땐 약 200m였대.\n\n10월 10일 토요일엔 오전 10시에 열고 10시 32분에 키링 400개 품절. 내 키링은…?",
+  "body": "저 끝까지 다 줄이야? 10월 7일 첫날 새벽 5시 20분에 첫 줄이 생겼대. 오전 10시에 문 열 땐 한 200m였대.\n\n10월 10일 토요일에도 오전 10시에 열었거든? 10시 32분에 관람차 키링 400개 품절. 키링은 없고… 줄 사진 보실 분?",
   "slides": [
    {
-    "img": "main",
-    "text": "나름 일찍 왔다고 생각했거든? 10월 7일 첫날엔 새벽 5시 20분부터 줄이 생겼고 문 열 땐 약 200m였대.",
-    "time": "첫날 새벽 5:20",
+    "img": "queue",
+    "text": "저 끝까지 다 줄이야? 10월 7일 첫날 새벽 5시 20분에 첫 줄이 생겼대. 오전 10시에 문 열 땐 한 200m였대.",
+    "time": "10월 7일 첫날",
     "sticker": {
      "type": "place",
      "text": "항구 광장 팝업스토어"
@@ -393,8 +395,8 @@
    },
    {
     "img": "b",
-    "text": "10월 10일 토요일엔 오전 10시에 열고 10시 32분에 키링 400개 품절. 내 키링은…?",
-    "time": "토 오전 10:40"
+    "text": "10월 10일 토요일에도 오전 10시에 열었거든? 10시 32분에 관람차 키링 400개 품절. 키링은 없고… 줄 사진 보실 분?",
+    "time": "10월 10일 토요일"
    }
   ],
   "tags": "",
@@ -404,8 +406,8 @@
   "likes": "",
   "views": "530",
   "images": {
-   "main": "dawn queue in front of a white pop-up store tent at a harbor plaza, vertical",
-   "b": "two small ferris wheel keyrings held up in front of the sea, vertical"
+   "queue": "a long line of people waiting outdoors",
+   "b": "a sign recording that all 400 Ferris wheel keyrings sold out at 10:32 on October 10"
   },
   "secret": {
    "truth": "real",
@@ -437,11 +439,11 @@
    "color": "#0e7490"
   },
   "title": "",
-  "body": "바다 보여 줄게. 잠깐만. …보여? 난 창문만 보여.\n\n안내소에서 환불은 안 된다고 다시 타는 표를 줬어. 7~9월에 같은 민원이 44건이었대. 다음엔 날씨부터 볼게.",
+  "body": "야, 바다 찍는다. 셋, 둘, 하나! 어? 카메라 켰는데? 안개야. 전부 안개야!\n\n내려와서 환불되냐고 했거든? 환불은 안 된대. 다시 타는 표 받았어. 찾아보니 7~9월에 안개로 바다가 안 보인다는 민원이 44건. 다음엔 날씨부터.",
   "slides": [
    {
     "img": "main",
-    "text": "바다 보여 줄게. 잠깐만. …보여? 난 창문만 보여.",
+    "text": "야, 바다 찍는다. 셋, 둘, 하나! 어? 카메라 켰는데? 안개야. 전부 안개야!",
     "time": "어제 오후 4:40",
     "sticker": {
      "type": "place",
@@ -449,8 +451,8 @@
     }
    },
    {
-    "img": "main",
-    "text": "안내소에서 환불은 안 된다고 다시 타는 표를 줬어. 7~9월에 같은 민원이 44건이었대. 다음엔 날씨부터 볼게.",
+    "img": "pass",
+    "text": "내려와서 환불되냐고 했거든? 환불은 안 된대. 다시 타는 표 받았어. 찾아보니 7~9월에 안개로 바다가 안 보인다는 민원이 44건. 다음엔 날씨부터.",
     "time": "어제 오후 5:05"
    }
   ],
@@ -461,7 +463,8 @@
   "likes": "",
   "views": "118",
   "images": {
-   "main": "thick fog seen from inside a ferris wheel cabin, white nothing outside the window, vertical"
+   "main": "sea fog outside a Ferris wheel gondola window with a teal rail",
+   "pass": "Ferris wheel reride voucher and the July–September entry for 44 complaints about the hidden sea"
   },
   "secret": {
    "truth": "real",
@@ -493,21 +496,21 @@
    "color": "#7c3aed"
   },
   "title": "",
-  "body": "엄마, 나 이제 배 탔어. 열한 시. 할로윈이라 이게 막배야.\n\n아까 열 시에 전화했어? 나 그때 관람차 타고 있었어. 위에서 찍은 거 보내 줄게.",
+  "body": "“엄마, 나 배 탔어!” “지금 몇 신데?” “열한 시! 할로윈이라 이게 마지막 배야.”\n\n“열 시엔 왜 전화 안 받았어?” 그때 나 관람차 꼭대기였지. 사진 보냈더니 엄마가 딱 한마디. “전화는 못 받아도 사진은 찍었네?”",
   "slides": [
    {
-    "img": "main",
-    "text": "엄마, 나 이제 배 탔어. 열한 시. 할로윈이라 이게 막배야.",
-    "time": "어제 밤 11:20",
+    "img": "call",
+    "text": "“엄마, 나 배 탔어!” “지금 몇 신데?” “열한 시! 할로윈이라 이게 마지막 배야.”",
+    "time": "어제 밤 11:00",
     "sticker": {
      "type": "place",
      "text": "도로1호"
     }
    },
    {
-    "img": "main",
-    "text": "아까 열 시에 전화했어? 나 그때 관람차 타고 있었어. 위에서 찍은 거 보내 줄게.",
-    "time": "어제 밤 11:22"
+    "img": "view",
+    "text": "“열 시엔 왜 전화 안 받았어?” 그때 나 관람차 꼭대기였지. 사진 보냈더니 엄마가 딱 한마디. “전화는 못 받아도 사진은 찍었네?”",
+    "time": "어제 밤 11:02"
    }
   ],
   "tags": "",
@@ -517,7 +520,8 @@
   "likes": "",
   "views": "2,700",
   "images": {
-   "main": "night ferry deck with city lights across the water, vertical, no faces"
+   "call": "camera-phone view of a caller outside at night",
+   "view": "the harbor from a Ferris wheel cabin in a phone message marked 10 PM"
   },
   "secret": {
    "truth": "fake",
