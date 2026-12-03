@@ -1483,7 +1483,7 @@ function showTab(t) {
   window.scrollTo({ top: 0 });
 }
 
-// 어떤 게시물을 보여 줄지: 예제는 살펴보기·만들기 단계에, 조 게시물은 판별·공개 단계에. 칩으로 바꿀 수 있음.
+// 목록, 개수, 상세 보기의 이전·다음은 같은 필터를 사용한다.
 function feedPosts() {
   const d = S.data;
   let posts = d.posts.filter(p => p.status === 'approved' && (!S.fmt || p.format === S.fmt));   /* 예시는 서버가 그 라운드 예시 보기 때만 보냄, 관리자은 전부 */
@@ -1695,14 +1695,19 @@ function guideHTML(f, open) {
   return `<details class="guide"${open ? ' open' : ''}><summary>${ic('lightbulb')}${ROUND_LABEL[f]}에서 진짜·가짜 가려내기${ic('chevron-down', 'chev')}</summary>
     <div class="guide-cols">${col('', '확인할 곳', g.look)}${col('fake', '가짜가 숨는 곳', g.fake)}${col('real', '진짜의 특징', g.real)}</div></details>`;
 }
-function renderFilters(posts) {
-  const d = S.data, adm = isAdmin(), now = S.fmt === curRound(), chips = [['all', '전체']];
+function roundFilters() {
+  const d = S.data, adm = isAdmin(), now = S.fmt === curRound();
+  const examples = now && d.phase === 'read';
+  const chips = examples ? [['seed', '예시']] : [['all', '전체']];
   if (!adm && now && d.phase === 'judge') chips.push(['todo', '아직 판별 안 함']);
   if (d.posts.some(p => p.mine && p.format === S.fmt)) chips.push(['mine', '우리 조가 만든 것']);
-  if (adm) chips.push(['seed', '예시'], ['team', '조 게시물']);
-  if (!chips.some(c => c[0] === S.filter)) S.filter = 'all';
+  if (adm && !examples) chips.push(['seed', '예시']);
+  if (adm) chips.push(['team', '조 게시물']);
+  return chips;
+}
+function renderFilters(chips, count) {
   $('#filters').innerHTML = (chips.length > 1 ? chips.map(([k, l]) => `<button type="button" class="chip" data-filter="${k}" aria-pressed="${S.filter === k}">${l}</button>`).join('') : '')
-    + `<span class="cnt">${posts.length}개</span>`;
+    + `<span class="cnt">${chips.length === 1 && S.filter === 'seed' ? '예시 ' : ''}${count}개</span>`;
 }
 /* 조의 SNS 프로필 (장식: 팔로워·좋아요는 조 번호로 정해지는 숫자, 게시물 수는 실제) */
 const meFollowKey = () => 'dorogram-follow-' + (isAdmin() ? 'admin' : S.team || 0);
@@ -1740,6 +1745,8 @@ function renderFeed() {
   $('#rounds').hidden = !home; $('#roundView').hidden = home;
   if (home) { renderHomeHead(); renderRounds(); renderModal(); return; }
   $('#homeHead').hidden = true; $('#meProf').hidden = true;
+  const chips = roundFilters();
+  if (!chips.some(([key]) => key === S.filter)) S.filter = chips[0][0];
   const f = S.fmt, now = f === curRound(), posts = feedPosts(), adm = isAdmin(), L = ROUND_LABEL[f];
   const canMakeNow = now && d.phase === 'make' && !S.screen && S.team;
   $('#roundHead').innerHTML = `<button type="button" class="back" data-act="home">${ic('chevron-left')}처음으로</button><h2>${roundIdx(f) + 1}라운드 · ${L}</h2>${canMakeNow ? `<button type="button" class="btn btn-primary" data-goto="make">${ic('square-plus')}우리 조 ${L} 만들기</button>` : ''}${now && S.team && !adm && TUT[d.phase] ? `<button type="button" class="tut-again" data-act="tut-again" aria-label="안내 다시 보기">${ic('circle-help')}</button>` : ''}`;
@@ -1749,7 +1756,7 @@ function renderFeed() {
     : d.phase === 'judge' ? (S.team ? `다른 조 ${L}를 눌러 판별하세요. 남은 것 ${left}개` : `다른 조 ${L}를 판별하는 시간이에요.`) : '';
   $('#roundHint').hidden = true;
   $('#guideBox').innerHTML = '';
-  renderFilters(posts);
+  renderFilters(chips, posts.length);
   const empty = S.filter === 'todo' ? '다 판별했습니다.' : S.filter === 'mine' ? '우리 조가 만든 게시물이 없습니다.' : now && d.phase === 'make' ? '다른 조 게시물은 판별 시간에 보입니다.' : '아직 게시물이 없습니다.';
   $('#feed').innerHTML = !posts.length ? `<div class="panel-empty">${empty}</div>`
     : f === 'story' ? `<div class="shorts-grid story-grid">${posts.map(storyCardHTML).join('')}</div>`
