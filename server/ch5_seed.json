@@ -211,8 +211,8 @@
    "bio": "주말에 뭐 했는지 여기에 남겨요",
    "color": "#7548AA"
   },
-  "title": "야, 이거 나 당첨된 거 맞지?",
-  "body": "나 도로랜드 무료입장권 당첨됐어! 친구도 어디 보재서 DM 캡처함.\n\n보낸 계정은 @doroland_official_kr. 10월 18일 일요일 선착순 5,000명 안에 들었대. 엄마한테도 보내야지.",
+  "title": "저 됐다구요!! 도로랜드 무료입장권!!",
+  "body": "여러분 저 됐어요!! 도로랜드 무료입장권이요!! 나 이거 보고 신발부터 신었잖아 ㅋㅋ\n\n@doroland_official_kr에서 온 DM 다시 보니까 10월 18일(일)이래요. 선착순 5,000명 안에 들었대요. 아… 다시 눕자.",
   "tags": "#도로랜드 #무료입장권",
   "place": "",
   "postedAt": "오늘",
@@ -220,7 +220,7 @@
   "likes": "",
   "views": "246",
   "images": {
-   "main": "Creator checking a message on her phone"
+   "main": "Creator leaning into her phone camera after reading the DM"
   },
   "secret": {
    "truth": "fake",
@@ -236,17 +236,17 @@
    "doc": "[운영실 공지] 사실 확인: 최근 떠도는 이야기에 대한 운영실의 입장 (10월 10일)",
    "explain": "가짜입니다. 모아가 받은 DM에는 10월 18일에 쓸 무료입장권이라고 적혀 있어요. 운영실의 사실 확인 공지에는 선착순 무료입장 계획이 없어요. 보낸 계정 @doroland_official_kr도 등록 계정부에서 사칭 신고 계정으로 확인돼요."
   },
-  "thumbTitle": "나 진짜 된 거야?",
+  "thumbTitle": "저 됐다구요!!",
   "thumbTpl": "full",
   "music": "모아의 주말 · 원본 오디오",
   "scenes": [
    {
     "img": "main",
-    "text": "나 도로랜드 무료입장권 당첨됐어! 친구도 어디 보재서 DM 캡처함."
+    "text": "여러분 저 됐어요!! 도로랜드 무료입장권이요!! 나 이거 보고 신발부터 신었잖아 ㅋㅋ"
    },
    {
     "img": "main",
-    "text": "보낸 계정은 @doroland_official_kr. 10월 18일 일요일 선착순 5,000명 안에 들었대. 엄마한테도 보내야지."
+    "text": "@doroland_official_kr에서 온 DM 다시 보니까 10월 18일(일)이래요. 선착순 5,000명 안에 들었대요. 아… 다시 눕자."
    }
   ]
  },

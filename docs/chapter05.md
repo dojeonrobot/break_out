@@ -3,9 +3,10 @@
 ## 2026-12-03 도로그램 스토리와 쇼츠 영상
 
 - 뉴스·쇼츠·스토리 예시는 반드시 세 편씩 둔다. 쇼츠는 무료입장권 당첨 DM, 블루웨이브 대기 92분, 초코 츄러스 세 편이다. 스토리는 항구 팝업 대기 줄, 안개 속 관람차, 밤 막배로 각 두 장이다. 무료입장권 편을 스토리에서 쇼츠로 옮길 때 기존 게시물 ID와 조별 판정을 이어받는다.
-- 당첨 소식은 친구와 DM을 함께 보는 대화로, 막배는 귀갓길 통화로 들려준다. 대사를 다 읽어 주지 않아도 발신 계정이나 시각을 확인할 수 있게 소품 화면을 남긴다. 대화가 끊기는 길이와 화면 속 단서를 보여주는 순서를 참고한 영상은 [숏박스 「새벽 라면 야식」](https://www.youtube.com/shorts/qeT1Yy84WLs)과 [젼언니의 언박싱](https://www.tiktok.com/@jeon_unni/video/7710555228218625300)이다.
+- 무료입장권 쇼츠는 모아가 셀카에 대고 당첨 소식을 두 번 외치면서 시작한다. 운동화 끈을 묶은 뒤 DM의 10월 18일을 보고 다시 침대에 눕는다. DM에는 발신 계정과 선착순 인원을 함께 표시한다. 도입의 반복과 자막 타이밍은 사용자가 지정한 두 영상을 참고했다. [허준원 방송국 브이로그](https://www.tiktok.com/@huhderma/video/7620816713734573333) · [뽕구 크리스마스 알바 브이로그](https://www.tiktok.com/@ppong_guu/video/7588634009555569941)
+- 모아의 목소리는 한국어 기본 음색으로 당첨 환호와 마지막 혼잣말을 따로 합성했다. 셀카와 운동화 장면 위에 새로 만든 비트와 효과음을 편집했다. [셀카 촬영 장면](https://www.pexels.com/video/a-woman-doing-a-video-selfie-6965118/) · [운동화 끈 장면](https://www.pexels.com/video/a-person-tying-a-shoelace-8992073/) · [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)
 - 스토리 만들기에서 장마다 사진과 글을 붙이고 순서를 옮길 수 있다. 촬영·파일 업로드·영상 편집도 쓸 수 있다. 마지막 장에서는 같은 이야기를 다시 보거나 판별한다.
-- 영상 여섯 편은 한국어 1인칭 대사와 자막을 사용한다. 출연 장면은 공개 실사 영상으로 편집했고 음성은 로컬 모델로 합성했다. [휴대폰 알림에 반응하는 장면](https://www.pexels.com/video/a-woman-is-laughing-while-holding-a-phone-15909403/) · [휴대폰 손 클로즈업](https://www.pexels.com/video/a-person-using-a-smartphone-13929579/) · [줄 서는 장면](https://www.pexels.com/video/people-waiting-in-line-6229548/) · [관람차](https://www.pexels.com/video/walking-underneath-a-ferris-wheel-18681432/) · [밤 선착장](https://www.pexels.com/video/passengers-disembarking-from-a-ferry-boat-at-night-10727877/) · [Supertonic](https://github.com/supertone-inc/supertonic)
+- 나머지 쇼츠와 스토리도 한국어 1인칭 대사와 자막을 사용한다. 막배 편은 귀갓길 통화로 들려준다. [휴대폰 손 클로즈업](https://www.pexels.com/video/a-person-using-a-smartphone-13929579/) · [줄 서는 장면](https://www.pexels.com/video/people-waiting-in-line-6229548/) · [관람차](https://www.pexels.com/video/walking-underneath-a-ferris-wheel-18681432/) · [밤 선착장](https://www.pexels.com/video/passengers-disembarking-from-a-ferry-boat-at-night-10727877/) · [Supertonic](https://github.com/supertone-inc/supertonic)
 
 ## 2026-12-03 도로그램 판별 기준과 예시 해설
 
