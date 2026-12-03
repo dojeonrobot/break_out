@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
@@ -14,6 +15,25 @@ with patch.dict(os.environ, {'CH5_ADMIN_KEY': 'local-test'}):
 
 
 class ExampleSyncTest(unittest.TestCase):
+    def test_ticket_moves_to_shorts_without_adding_an_example(self):
+        with tempfile.TemporaryDirectory() as temporary, patch.object(feed, 'UPLOAD_DIR', temporary):
+            db = feed.fresh_db()
+            ticket = next(p for p in db['posts'] if p['seedKey'] == 's-ticket')
+            ticket_id = ticket['id']
+            ticket.update(seedKey='t-ticket', format='story')
+            old = dict(ticket, id='old-meerkat', seedKey='s-meerkat', format='shorts')
+            db['posts'].append(old)
+            judgments = {feed.judgment_key(p['id'], 1): {'verdict': 'fake'} for p in (ticket, old)}
+            db['judgments'] = copy.deepcopy(judgments)
+
+            self.assertTrue(feed.sync_examples(db))
+            active = [p for p in db['posts'] if p['status'] == 'approved']
+            self.assertEqual(Counter(p['format'] for p in active), {'news': 3, 'shorts': 3, 'story': 3})
+            self.assertEqual((ticket['id'], ticket['seedKey'], ticket['format']), (ticket_id, 's-ticket', 'shorts'))
+            self.assertEqual(old['status'], 'retired')
+            self.assertEqual(db['judgments'], judgments)
+            self.assertFalse(feed.sync_examples(db))
+
     def test_existing_class_updates_without_losing_judgments(self):
         with tempfile.TemporaryDirectory() as temporary, patch.object(feed, 'UPLOAD_DIR', temporary):
             db = feed.fresh_db()

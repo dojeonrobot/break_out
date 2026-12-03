@@ -4,8 +4,8 @@ function shortMusicSrc(edit) {
   if (!edit?.bgm) return '';
   return Object.hasOwn(SHORT_TRACKS,edit.bgm) ? 'audio/shorts/'+edit.bgm+'.mp3' : API+'/shorts/media/'+edit.bgm+'.m4a';
 }
-const SHORT_EXAMPLES={"wait":8.755,"choco":9.421,"meerkat":10.555};
-const STORY_EXAMPLES={"ticket":[3.2,9.188],"popup":[4.7,9.655],"fog":[3.3,8.521],"ferry-late":[4.9,10.221]};
+const SHORT_EXAMPLES={"ticket":10.621,"wait":7.821,"choco":9.088};
+const STORY_EXAMPLES={"popup":[5.233,9.588],"fog":[4.7,11.055],"ferry-late":[4.167,9.788]};
 const exampleVideoQuery = new URL(document.currentScript.src).search;
 function shortSceneLength(s) { return s.videoId || s.demo ? (s.end-s.start)*1000 : durOf('shorts',s.text); }
 function shortTime(seconds) {

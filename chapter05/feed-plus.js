@@ -253,7 +253,7 @@ const MISSION_PHOTOS = {
   'r-giraffe': '아기 기린의 얼굴', 'r-filming': '가까이서 본 관람차 한 칸', 'r-harmonia-stop': '공연장 음향 조정대',
   'f-event-account': '놀이기구 앞에서 든 입장권', 'f-new-menu': '노란 트럭 앞 갓 구운 츄러스',
   'f-pass': '문 사이에 있는 빨간 매표소', 'f-ghost-ride': '어두운 통로 끝의 불빛', 'f-wheel-rescue': '낮에 본 대관람차 전체 모습',
-  'r-drone-rehearsal': '밤하늘에 모인 드론 불빛', 'r-meerkat': '모여 선 미어캣들', 'r-wait': '절벽으로 향하는 롤러코스터',
+  'r-drone-rehearsal': '밤하늘에 모인 드론 불빛', 'r-wheel-lights': '낮에 본 대관람차 전체 모습', 'r-wait': '절벽으로 향하는 롤러코스터',
   'r-pumpkin-square': '가을 축제에 모아 둔 호박', 'r-island-run': '길을 따라 함께 달리는 사람들',
   'f-looping-ship': '바다 위 바이킹', 'f-swimming-elephant': '물에 들어간 코끼리 무리',
   'f-secret-tunnel': '풍선이 가득한 거리 퍼레이드', 'f-celebrity': '무대에서 기타를 연주하는 사람', 'f-fireworks': '밤하늘에 터진 불꽃놀이',

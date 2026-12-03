@@ -320,6 +320,9 @@ def sync_examples(db):
     # 같은 예시가 여러 번 저장된 옛 수업에서는 현재 사용 중인 게시물을 우선한다.
     for post in sorted((p for p in db['posts'] if p.get('seed')), key=lambda p: p['status'] == 'retired'):
         key = post.get('seedKey') or by_title.get((post['format'], post.get('title') or post.get('body')))
+        # 스토리에서 쇼츠로 옮긴 무료입장권 예시의 기존 게시물과 판정을 잇는다.
+        if key == 't-ticket':
+            key = 's-ticket'
         if key not in examples or key in seen:
             if post['status'] != 'retired':
                 post['status'] = 'retired'
@@ -516,7 +519,7 @@ def public_post(p, team, admin=False):
         out['aiGenerated'] = p.get('aiGenerated')
     if p.get('seed'):
         out['seed'] = True
-        if p.get('seedKey') in ('s-meerkat','s-wait','s-choco','t-ticket','t-popup','t-fog','t-ferry-late'):
+        if p.get('seedKey') in ('s-ticket','s-wait','s-choco','t-popup','t-fog','t-ferry-late'):
             out['exampleVideo'] = p['seedKey'][2:]
         if admin or reveal or (team and judgment_key(p['id'], team) in DB['judgments']):
             sec = p.get('secret') or {}   # 연습: 판정하자마자 해설 + 어디서 들통나는지(기준)·쓴 수법까지 열림
