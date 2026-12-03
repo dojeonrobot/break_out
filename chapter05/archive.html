@@ -238,7 +238,7 @@
       request = crypto.getRandomValues(new Uint32Array(1))[0];
       channel.postMessage({type: 'select-document', request, post: context.get('post'), doc: S.doc, team: context.get('team'), classId: context.get('class')});
       clearTimeout(replyTimer);
-      replyTimer = setTimeout(() => { if ($('#evidenceStatus')) $('#evidenceStatus').textContent = '판별 화면에서 근거 문서를 직접 선택해 주세요.'; }, 1500);
+      replyTimer = setTimeout(() => { if ($('#evidenceStatus')) $('#evidenceStatus').textContent = '판별 화면에서 같은 문제가 열려 있는지 확인하세요. 찾은 단서를 한 줄로 적어도 돼요.'; }, 1500);
       return;
     }
     if (e.target.closest('#backBtn')) { S.doc = null; render(); pushUrl(); }

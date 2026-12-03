@@ -777,12 +777,6 @@
     /* 튜토리얼 (단계에 처음 들어올 때, 노트북마다 한 번) */
     .tut { position: fixed; inset: 0; z-index: 65; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 16px; } .tut[hidden] { display: none; }
     .tut-box { width: min(440px, 100%); background: var(--surface); color: var(--ink); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 80px -30px rgba(0,0,0,.6); }
-    .tut-art { height: 190px; display: grid; place-items: center; background: var(--surface-2); } .tut-art .icon { width: 72px; height: 72px; stroke-width: 1.4; color: var(--ink); }
-    .tut-art.a1 { background: linear-gradient(135deg, #ffe7ef, #fff3e0); } .tut-art.a2 { background: linear-gradient(135deg, #e3ecff, #eef6ff); } .tut-art.a3 { background: linear-gradient(135deg, #e6f6ee, #fdeced); } .tut-art.a4 { background: linear-gradient(135deg, #f3f4f6, #e9ebef); }
-    @media (prefers-color-scheme: dark) { .tut-art.a1, .tut-art.a2, .tut-art.a3, .tut-art.a4 { background: var(--surface-2); } }
-    .tut-body { padding: 22px 24px 20px; display: grid; gap: 8px; } .tut-body h2 { margin: 0; font-size: 21px; line-height: 1.3; letter-spacing: -.01em; word-break: keep-all; } .tut-body p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
-    .tut-foot { display: flex; align-items: center; gap: 10px; padding: 0 24px 22px; } .tut-dots { display: flex; gap: 6px; flex: 1; } .tut-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); } .tut-dots i.on { background: var(--ink); width: 18px; border-radius: 4px; }
-    .tut-foot .btn { min-height: 42px; padding: 0 18px; border-radius: 12px; } .tut-skip { border: 0; background: none; color: var(--muted); font-size: 14px; }
     .round-head .tut-again { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); display: grid; place-items: center; } .round-head .tut-again .icon { width: 18px; height: 18px; }
     /* ---------- 조 고르기·토스트·스켈레톤 ---------- */
     .modal { position: fixed; inset: 0; z-index: 50; background: rgba(14, 20, 34, .72); display: grid; place-items: center; padding: 16px; }
@@ -1159,7 +1153,7 @@
               <div id="realFields" class="mk-stack" hidden>
                 <div class="field"><label for="fBasis">근거가 된 기록부 문서</label><select id="fBasis"></select></div>
                 <div class="field"><label for="fBasisNote">왜 진짜인가요? 기록부의 어느 내용과 맞나요?</label><textarea id="fBasisNote" rows="2" placeholder="예: 사고 기록부에 12일 오후 3시 40분 블루웨이브 25분 정지, 24명 하차, 부상 0명"></textarea>
-                  <p class="small muted" style="margin:0">자극적으로 써도 숫자·시간·이름은 기록부와 똑같아야 합니다. 어긋나면 가짜로 판정됩니다.</p></div>
+                  <p class="small muted" style="margin:0">제목을 과장하거나 낱말을 바꿔도 사건·숫자·결과는 기록과 같아야 합니다.</p></div>
               </div>
               <div class="mk-foot">
                 <p class="err" id="formErr" role="alert"></p>
@@ -1232,7 +1226,7 @@
     <button class="pm-nav next" id="pmNext" aria-label="다음 게시물"><i data-lucide="chevron-right" class="icon"></i></button>
   </div>
   <div class="prof" id="prof" hidden role="dialog" aria-modal="true" aria-label="계정 정보"><div class="prof-box" id="profBox"></div></div>
-  <div class="tut" id="tut" hidden role="dialog" aria-modal="true" aria-label="시작 안내"><div class="tut-box" id="tutBox"></div></div>
+  <div class="tut photo-tut" id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="photoGuideTitle"><div class="tut-box" id="tutBox" tabindex="-1"></div></div>
   <div class="tp" id="teamModal" hidden role="dialog" aria-modal="true" aria-labelledby="tpTitle">
     <div class="tp-box">
       <div class="tp-head"><div class="tp-logo">Dorogram</div><h2 id="tpTitle">우리 조를 골라 주세요</h2></div>
@@ -1275,15 +1269,11 @@ const REG_ACCOUNTS = (() => { const d = ARC_DOC('account-registry'); return d ? 
 const arcUrl = q => 'archive.html' + (q ? '?q=' + encodeURIComponent(q) : '');
 const docUrl = id => 'archive.html#doc=' + encodeURIComponent(id || '');
 const docTitle = id => (ARC_DOC(id) || {}).title || '';
-/* 배정 안내 카드: 진짜 사건을 가짜처럼 / 가짜 사건을 진짜처럼 */
-function asgHTML(a, mini) { if (!a) return ''; const real = a.truth === 'real';
-  return `<div class="asg ${a.truth}${mini ? ' mini' : ''}"><div class="k"><small>우리 조 배정</small><b>${real ? '진짜를<br>가짜처럼' : '가짜를<br>진짜처럼'}</b></div><div class="t"><b>${esc(a.title || '주제 없음')}</b><p>${esc(a.brief || '')}</p></div>${mini ? '' : `<a class="btn btn-ghost" href="${docUrl(a.doc)}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a>`}</div>`; }
-/* 만들기 화면 맨 위 미션 띠 (2026-11-27 사용자: 진짜면 가짜처럼, 가짜면 진짜처럼 만든다는 걸 아이들이 확실히 알아야 함) */
 function missionHTML(a) {
   if (!a) return `<div class="msn none"><div class="msn-t"><b>아직 배정이 없습니다</b><p>관리자가 만들기 단계를 열면 우리 조가 쓸 사건이 정해집니다.</p></div></div>`;
   const real = a.truth === 'real';
   return `<div class="msn ${real ? 'real' : 'fake'}">
-    <div class="msn-meta"><span>우리 조 주제</span><span class="msn-type">${real ? '진짜 사건 → 가짜처럼' : '지어낸 사건 → 진짜처럼'}</span></div>
+    <div class="msn-meta"><span>우리 조 주제</span><span class="msn-type">${C.MISSION[a.truth].team} · ${C.MISSION[a.truth].aim}</span></div>
     <h3>${esc(a.title || '주제 없음')}</h3>
     ${asgLinesHTML(a)}</div>`;
 }
@@ -1352,7 +1342,7 @@ function regCheck(a) {
     const near = REG_ACCOUNTS.find(x => (a.name || '').replace(/\s/g, '').includes(x.name.replace(/\s/g, '')) || x.name.replace(/\s/g, '').includes((a.name || '').replace(/\s/g, '').slice(0, 3)));
     return { cls: 'no', text: `등록 계정부에 없는 ${C.AUTHOR_KINDS[k].label} 계정${near ? ` (등록된 ${near.name}은 ${near.handle})` : ''}` };
   }
-  return { cls: 'na', text: '개인·크리에이터 계정은 등록 계정부에 없습니다. 내용이 자료실과 맞는지 보세요.' };
+  return { cls: 'na', text: '이 계정은 등록 목록에 없어요. 게시물의 핵심 주장을 기록부와 비교하세요.' };
 }
 
 async function api(path, body) {
@@ -1725,19 +1715,13 @@ function renderMeProf() {
 }
 function renderHomeHead() {
   renderMeProf();
-  const d = S.data, box = $('#homeHead'), f = curRound(), L = ROUND_LABEL[f], i = roundIdx(f) + 1;
-  if (S.screen) { box.hidden = true; return; }
-  const txt = { read: [`${i}라운드 ${L} · 예시 보기`, `예시 ${L}를 눌러 진짜인지 가짜인지 골라 보세요. 고르면 바로 해설이 나와요.`, `${L} 예시 보기`],
-    make: [`${i}라운드 ${L} · 만들기`, d.assignment ? `우리 조는 「${d.assignment.title}」을(를) ${d.assignment.truth === 'real' ? '진짜 사건인데 가짜처럼' : '없던 일인데 진짜처럼'} 써요.` : `우리 조 ${L}를 만드는 시간이에요.`, `우리 조 ${L} 만들기`],
-    judge: [`${i}라운드 ${L} · 판별`, `모든 조가 같은 ${L}를 보고 동시에 진짜인지 가짜인지 제출해요. 문제마다 정답과 해설이 바로 나와요.`, `판별 문제 보기`],
-    reveal: [`${i}라운드 ${L} · 라운드 끝`, `이번 라운드 점수와 누적 점수를 확인해요.`, `점수 보기`] }[d.phase];
-  box.hidden = true;   /* 2026-11-10: 안내 문장은 두지 않는다 (인스타에 이런 상자 없음) */
+  $('#homeHead').hidden = true;
 }
 function renderFeed() {
   const d = S.data, home = !S.fmt;
   if (!d) return;   /* 관리자 입장 직후 상태를 받기 전 (progress null 오류) */
   renderOpBar();
-  const quizMode = !isAdmin() && d.quiz && S.fmt === curRound() && (d.phase === 'judge' || (d.phase === 'reveal' && d.quiz.done));
+  const quizMode = !isAdmin() && S.fmt === curRound() && (d.phase === 'reveal' || (d.phase === 'judge' && d.quiz));
   if (!quizMode) { $('#quiz').hidden = true; if (S.quizRendered) { S.quizRendered = null; $('#quiz').innerHTML = ''; } }
   if (quizMode) { $('#rounds').hidden = true; $('#roundView').hidden = true; $('#homeHead').hidden = true; $('#meProf').hidden = true; $('#twist').hidden = true; renderQuiz(); renderModal(); return; }
   $('#rounds').hidden = !home; $('#roundView').hidden = home;
@@ -1781,10 +1765,10 @@ function renderScores() {
 // ---------- 판별 퀴즈: 모든 조가 같은 문제를 동시에 (2026-11-10) ----------
 function renderQuiz() {
   const d = S.data, q = d.quiz, box = $('#quiz');
-  if (!q) { box.hidden = true; return false; }
+  if (!q && d.phase !== 'reveal') { box.hidden = true; return false; }
   box.hidden = false;
-  const p = q.postId ? d.posts.find(x => x.id === q.postId) : null, n = d.teamCount, L = ROUND_LABEL[curRound()];
-  if (q.done || !p) { if (S.quizRendered !== 'board') { playerStop(); S.quizRendered = 'board'; } box.innerHTML = boardHTML(); icons(); return true; }
+  const p = q?.postId ? d.posts.find(x => x.id === q.postId) : null, n = d.teamCount, L = ROUND_LABEL[curRound()];
+  if (d.phase === 'reveal' || q?.done || !p) { if (S.quizRendered !== 'board') { playerStop(); S.quizRendered = 'board'; } box.innerHTML = boardHTML(); icons(); return true; }
   if (S.quizRendered !== p.id) {
     playerStop();
     box.innerHTML = `<div class="qz"><div class="qz-head"></div><div class="qz-body"><div class="qz-post"><div class="png-target"></div></div><div class="qz-side"></div></div></div>`;
@@ -1797,7 +1781,7 @@ function renderQuiz() {
   const activeField = document.activeElement === searchField ? 'search' : document.activeElement?.dataset?.act;
   const cursor = document.activeElement?.selectionStart;
   const mine = d.myJudgments[p.id], own = !!p.mine, voters = n - 1;
-  $('#quiz .qz-head').innerHTML = `<span class="qz-num">문제 ${q.idx + 1} / ${q.total}</span><h2>${L} 판별</h2><span class="qz-state">${q.revealed ? `${ic('eye')}정답 공개` : `<i class="dot"></i>제출한 조 ${q.voted} / ${voters}`}</span>`;
+  $('#quiz .qz-head').innerHTML = `<span class="qz-num">문제 ${q.idx + 1} / ${q.total}</span><h2>${L} 판별</h2><span class="qz-state">${q.revealed ? `${ic('eye')}정답 공개` : `<i class="dot"></i>제출한 조 ${q.voted} / ${voters}`}</span>${guideAgainButton()}`;
   let side;
   if (q.revealed) side = answerHTML(p);
   else if (S.screen) side = `<div class="qz-wait"><span class="big">${q.voted}<small style="font-size:18px;color:var(--muted)"> / ${voters}</small></span><b>제출한 조</b><p>모든 조가 제출하면 관리자가 마감합니다.</p></div>`;
@@ -1812,6 +1796,9 @@ function renderQuiz() {
   icons();
   return true;
 }
+function guideAgainButton() {
+  return S.team && !isAdmin() && !S.screen ? `<button type="button" class="tut-again" data-act="tut-again" aria-label="안내 다시 보기">${ic('circle-help')}</button>` : '';
+}
 function boardHTML() {
   const d = S.data, round = curRound();
   const roundScores = new Map((d.roundScores || []).map(row => [row.team, row]));
@@ -1819,53 +1806,63 @@ function boardHTML() {
     const result = roundScores.get(row.team);
     return `<tr class="${row.team === S.team ? 'me' : ''}"><th scope="row">${row.team}조</th><td class="num">${result?.total ?? 0}점 <small>(${result?.fooled ?? 0}개 조)</small></td><td class="num">${row.total}점</td></tr>`;
   }).join('');
-  return `<div class="board"><div class="board-hero"><h2>${roundIdx(round) + 1}라운드 ${ROUND_LABEL[round]} 끝</h2>${roundIdx(round) < 2 ? '<p>관리자가 다음 라운드를 열면 화면이 바뀌어요.</p>' : ''}</div>
+  return `<div class="board"><div class="board-hero"><h2>${roundIdx(round) + 1}라운드 ${ROUND_LABEL[round]} 끝</h2>${roundIdx(round) < 2 ? '<p>관리자가 다음 라운드를 열면 화면이 바뀌어요.</p>' : ''}${guideAgainButton()}</div>
     <div class="board-card"><table aria-label="조별 점수"><thead><tr><th scope="col">조</th><th scope="col" class="num">이번 라운드 획득 점수 <small>(속인 조 수)</small></th><th scope="col" class="num">누적 점수</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
 
 // ---------- 튜토리얼: 글 대신 네 장으로 (2026-11-10) ----------
-const PHOTO_GUIDES = {
+const READ_GUIDES = {
+  news: [
+    ['기사 읽기','이 기사는 무슨 일이 있었다고 하나요?','기사 한 편을 열고 제목과 본문을 읽어요. 사파리 기사라면 어떤 동물이 몇 마리 탈출했다고 하는지 찾아보세요.','기록 찾는 법 보기'],
+    ['자료실 검색','‘사자’로 검색해 보세요.','사파리 동물 현황에서 사자 수와 올해 탈출 건수를 찾아 기사와 비교해요.','답 고르는 법 보기'],
+    ['답 고르기','기사의 핵심 주장이 사실인가요?','기록에서 확인한 사건을 바탕으로 우리 조의 답을 골라요.','해설 보는 법 보기'],
+    ['해설 읽기','우리 조가 찾은 단서와 비교해요.','예시는 답을 내면 바로 해설이 열려요. 맞히면 초록색, 틀리면 빨간색으로 표시돼요.','뉴스 보러 가기']
+  ],
   story: [
     ['우리 조가 먼저 할 일','스토리를 하나 열고 첫 장을 봐요.','누가 어디에서 무슨 장면을 봤다고 하나요? 다음 장으로 넘기며 확인하고 싶은 말을 하나 골라요.','단서 찾는 법 보기'],
     ['단서 찾기','글 속 장소와 시간을 자료실에서 찾아요.','같은 장소에서 같은 일이 있었는지 기록과 비교해 보세요.','답 고르는 법 보기'],
     ['답 고르기','우리 조의 답을 골라요.','진짜인지 가짜인지 의논하고 한 대에서 제출해요. 예시 스토리는 제출하면 바로 해설이 열려요.','해설 보는 법 보기'],
     ['해설 읽기','어느 장면이 단서였나요?','맞혔으면 초록색, 틀렸으면 빨간색으로 보여요. 해설을 읽고 다음 스토리를 열어요.','스토리 보러 가기']
   ],
-  read: [
+  shorts: [
     ['우리 조가 먼저 할 일','쇼츠를 하나 골라 자막부터 읽어 봐요.','언제, 어디서, 무슨 일이 있었대요? 영상에서 확인하고 싶은 말을 하나 골라요.','단서 찾는 법 보기'],
     ['단서 찾기','자막에 나온 말과 기록을 비교해요.','자료실을 열고 놀이기구 이름, 날짜, 대기 시간을 찾아요. 영상 속 말과 같은지 살펴보세요.','답 고르는 법 보기'],
     ['답 고르기','우리 조의 답을 골라요.','진짜인지 가짜인지 의논하고, 한 대에서 답을 제출해요. 예시 쇼츠는 제출하면 바로 해설이 열려요.','해설 보는 법 보기'],
     ['해설 읽기','어떤 단서가 답을 알려 줬나요?','맞혔으면 초록색, 틀렸으면 빨간색으로 보여요. 해설에서 이유를 확인하고 다음 쇼츠를 골라요.','쇼츠 보러 가기']
-  ],
-  judge: [
-    ['우리 조가 먼저 할 일','다른 조가 만든 게시물을 함께 봐요.','모든 조에 같은 문제가 떠요. 우리 조가 쓴 게시물 차례에는 다른 조가 답을 고르는 동안 기다려요.','단서 찾는 법 보기'],
-    ['답 고르기','기록을 찾고 우리 조의 답을 골라요.','게시물 속 사건과 숫자를 자료실에서 확인해요. 진짜인지 가짜인지 의논한 뒤 한 대에서 제출하세요.','정답 공개 안내'],
-    ['마감 뒤에 보이는 화면 예시','우리 조가 고른 답, 기록과 같았을까요?','관리자가 마감하면 정답이 열려요. 글을 쓴 조의 설명을 읽고 어떤 단서가 맞았는지 확인해요.','점수 계산 보기'],
-    ['점수 확인','한 문제를 맞힐 때마다 1점!','우리 조가 쓴 글에 다른 조가 속아도 조마다 1점을 받아요. 마지막 문제가 끝나면 이번 라운드 점수와 누적 점수가 나와요.','판별 시작하기']
   ]
 };
-function photoTutorialHTML(t) {
-  const read = t.ph === 'read', fmt = curRound(), last = t.i === t.slides.length-1;
-  const [stage,title,body,action] = t.slides[t.i];
-  // 판별 안내에는 현재 문제와 별개의 예시를 써서 정답을 미리 보여 주지 않는다.
-  const story=read && fmt==='story';
-  const photo = read && !story ? 'a399e39719fae68b756077cbc8993c7d.jpg' : 'b436b9b1b6d61db76880aa5b4aa7a110.jpg';
-  const result = !read && t.i === 2;
-  return `<div class="mi-scroll"><div class="tg-split"><section class="mi-poster tg-poster"><img alt="" src="${imgSrc(photo)}"><span class="mi-tag"><b>${roundIdx(fmt)+1}라운드 · ${ROUND_LABEL[fmt]}</b></span><div class="mi-caption"><span>${story ? '스토리 속 한마디' : read ? '쇼츠 속 한마디' : '안내에 쓰인 예시'}</span><h2>${story ? '관람차 꼭대기인데 바다가 안 보여!' : read ? '토요일 오후, 이 줄이 92분이었다고?' : '도로랜드에서 관람차를 탈 수 있대!'}</h2></div></section><section class="tg-copy"><div class="mi-label">${stage}</div><h2 id="photoGuideTitle">${title}</h2>${result ? '<div class="tg-answers"><span>우리 조 선택 · 진짜</span><span>✓ 정답 · 진짜</span></div>' : ''}<p>${body}</p>${read && t.i === 0 && !story ? '<p class="tg-clue"><b>이 영상에서 찾을 단서</b> ‘토요일 오후’와 ‘92분’</p>' : ''}</section></div></div>
-    <div class="mi-foot"><span class="mi-count">${t.i+1} / ${t.slides.length}</span><span class="mi-bars" aria-hidden="true">${t.slides.map((_,i)=>`<i class="${i===t.i?'on':''}"></i>`).join('')}</span><div class="mi-actions">${last ? '' : '<button type="button" class="btn btn-ghost" data-tut="done">건너뛰기</button>'}<button type="button" class="btn btn-primary" data-tut="${last?'done':'next'}">${action}${ic('arrow-right')}</button></div></div>`;
-}
-const TUT = {
-  read: f => f === 'shorts' ? PHOTO_GUIDES.read : f === 'story' ? PHOTO_GUIDES.story : [['a1', 'message-circle-warning', `도로그램에 ${ROUND_LABEL[f]}가 올라왔어요`, '진짜일까요, 가짜일까요? 하나씩 눌러서 열어 보세요.'],
-    ['a2', 'library-big', '자료실에서 찾아보세요', '오른쪽 「자료실 열기」를 누르면 새 탭에 도로랜드 기록부가 열려요. 글에 나온 사건과 숫자가 거기 있는지, 있다면 똑같은지 보세요.'],
-    ['a3', 'circle-check', '진짜인지 가짜인지 고르세요', '진짜나 가짜를 고르고 제출하세요. 맞히면 초록색, 틀리면 빨간색으로 표시돼요. 해설에서 이유를 확인하세요.'],
-    ['a4', 'scale', '자극적이라고 가짜가 아니에요', '멀쩡해 보인다고 진짜도 아니에요. 기록부에 그 일이 있었는지, 숫자가 맞는지가 기준이에요. 예시로 연습해 볼까요?']],
-  make: f => [['a1', 'shuffle', '우리 조에 배정이 왔어요', '진짜 사건을 가짜처럼 쓰거나, 없던 사건을 진짜처럼 써요. 화면 위 카드에 우리 조 배정과 주제가 있어요.'],
-    ['a2', 'pen-line', `${ROUND_LABEL[f]}를 써요`, '오른쪽 미리보기를 보면서 제목, 부제, 본문을 채워요. 숫자와 시간은 기록부와 똑같아야 해요.'],
-    ['a4', 'send', '올리면 끝', '모든 조가 올리면 관리자가 판별을 시작해요.']],
-judge: () => PHOTO_GUIDES.judge,
-  reveal: f => [['a4', 'trophy', `${ROUND_LABEL[f]} 라운드가 끝났어요`, '우리 조가 맞힌 문제와 이번 라운드 점수를 확인해 보세요.']]
+const JUDGE_GUIDE = [
+    ['우리 조가 먼저 할 일','다른 조가 만든 게시물을 함께 봐요.','모든 조에 같은 문제가 떠요. 우리 조가 쓴 게시물 차례에는 다른 조가 답을 고르는 동안 기다려요.','단서 찾는 법 보기'],
+    ['답 고르기','기록을 찾고 우리 조의 답을 골라요.','제목에서 가장 중요한 주장을 찾아요. 그 사건이 일어났는지, 숫자와 결과도 맞는지 기록부와 비교해요.','정답 공개 안내'],
+    ['마감 뒤에 보이는 화면 예시','우리 조가 고른 답, 기록과 같았을까요?','관리자가 마감하면 정답이 열려요. 글을 쓴 조의 설명을 읽고 어떤 단서가 맞았는지 확인해요.','점수 계산 보기'],
+    ['점수 확인','한 문제를 맞힐 때마다 1점!','우리 조가 쓴 글에 다른 조가 속아도 조마다 1점을 받아요. 마지막 문제가 끝나면 이번 라운드 점수와 누적 점수가 나와요.','판별 시작하기']
+  ];
+const GUIDE_SCENES = {
+  news:  ['c4302883e86e11ea1d3b35c37b2a8d90', '예시 기사 제목', '사파리 사자 2마리 탈출?'],
+  shorts:['a399e39719fae68b756077cbc8993c7d', '쇼츠 속 한마디', '토요일 오후, 이 줄이 92분이었다고?'],
+  story: ['128d5c6d1dd7b6903531dfb1942ca4a4', '스토리 속 한마디', '관람차 꼭대기인데 바다가 안 보여!'],
+  judge: ['b436b9b1b6d61db76880aa5b4aa7a110', '판별 방법 연습', '도로랜드에서 관람차를 탈 수 있대!'],
+  make:  ['5ddf71d4f708ee40ed7a376d80b3d368', '만들기', '우리 조의 다음 미션'],
+  reveal:['5ddf71d4f708ee40ed7a376d80b3d368', '라운드 종료', '우리 조의 점수']
 };
+const TUT = {
+  read: fmt => READ_GUIDES[fmt],
+  make: () => [['주제 배정','우리 조 주제를 기다려 주세요.','주제가 도착하면 우리 조 미션과 기록부에서 확인할 사실이 열려요.','확인']],
+  judge: () => JUDGE_GUIDE,
+  reveal: fmt => [['점수 확인', fmt === 'story' ? '세 라운드의 점수를 확인해요.' : '이번 라운드에 몇 점을 얻었나요?',
+    '문제를 맞히면 1점, 우리 게시물에 속은 조마다 1점이에요. 점수표에서 이번 라운드 점수와 누적 점수를 확인하세요.','점수표 보기']]
+};
+function photoTutorialHTML(t) {
+  const fmt = curRound(), last = t.i === t.slides.length - 1;
+  const [image, caption, headline] = GUIDE_SCENES[t.ph === 'read' ? fmt : t.ph];
+  const [stage, title, body, action] = t.slides[t.i];
+  const result = t.ph === 'judge' && t.i === 2;
+  return `<div class="mi-scroll"><div class="tg-split">
+    <section class="mi-poster tg-poster"><img alt="" src="${imgSrc(image + '.jpg')}"><span class="mi-tag"><b>${roundIdx(fmt)+1}라운드 · ${ROUND_LABEL[fmt]}</b></span><div class="mi-caption"><span>${caption}</span><h2>${headline}</h2></div></section>
+    <section class="tg-copy"><div class="mi-label">${stage}</div><h2 id="photoGuideTitle">${title}</h2>${result ? '<div class="tg-answers"><span>우리 조 선택 · 진짜</span><span>✓ 정답 · 진짜</span></div>' : ''}<p>${body}</p></section></div></div>
+    <div class="mi-foot">${t.slides.length > 1 ? `<span class="mi-count">${t.i+1} / ${t.slides.length}</span><span class="mi-bars" aria-hidden="true">${t.slides.map((_,i)=>`<i class="${i===t.i?'on':''}"></i>`).join('')}</span>` : ''}<div class="mi-actions">${last ? '' : '<button type="button" class="btn btn-ghost" data-tut="done">건너뛰기</button>'}<button type="button" class="btn btn-primary" data-tut="${last?'done':'next'}">${action}${ic('arrow-right')}</button></div></div>`;
+}
 const tutKey = ph => ['dorogram-guide', S.data.classId, S.team, curRound(), ph].join(':');
 const guideVisit = () => [S.data.timer?.stageId || curRound(), S.data.assignment?.assignmentId || S.data.assignment?.topicId || ''].join(':');
 function tutShow(ph, force) {
@@ -1876,24 +1873,29 @@ function tutShow(ph, force) {
 }
 function tutRender() {
   const t = S.tut, box = $('#tut'); if (!t) { box.hidden = true; return; }
-  const photo = t.slides === PHOTO_GUIDES[t.ph] || t.slides === PHOTO_GUIDES.story;
-  box.classList.toggle('photo-tut', photo);
-  if (photo) {
-    const panel = $('#tutBox');
-    panel.innerHTML = photoTutorialHTML(t);
-    panel.querySelector('img').onerror = e => { e.target.hidden = true; };
-    box.setAttribute('aria-labelledby','photoGuideTitle');
-    box.hidden = false; icons(); panel.tabIndex = -1; panel.focus({preventScroll:true});
-    return;
-  }
-  box.removeAttribute('aria-labelledby');
-  const [art, icon, h, p] = t.slides[t.i], last = t.i === t.slides.length - 1;
-  $('#tutBox').innerHTML = `<div class="tut-art ${art}">${ic(icon)}</div><div class="tut-body"><h2>${esc(h)}</h2><p>${esc(p)}</p></div>
-    <div class="tut-foot"><div class="tut-dots">${t.slides.map((_, k) => `<i class="${k === t.i ? 'on' : ''}"></i>`).join('')}</div>${last ? '' : `<button type="button" class="tut-skip" data-tut="done">건너뛰기</button>`}<button type="button" class="btn btn-primary" data-tut="${last ? 'done' : 'next'}">${last ? '시작하기' : '다음'}</button></div>`;
-  box.hidden = false; icons();
+  const panel = $('#tutBox');
+  panel.innerHTML = photoTutorialHTML(t);
+  panel.querySelector('img').onerror = e => { e.target.hidden = true; };
+  box.hidden = false; icons(); panel.focus({preventScroll:true});
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-tut]'); if (!b) return;
-  if (b.dataset.tut === 'next') { S.tut.i++; tutRender(); } else { store(tutKey(S.tut.ph), guideVisit()); S.tut = null; tutRender(); } });
+function closeGuide() {
+  const phase = S.tut.ph;
+  store(tutKey(phase), guideVisit());
+  S.tut = null; tutRender();
+  $$('[data-act="tut-again"]').find(button => button.getClientRects().length)?.focus({preventScroll:true});
+}
+$('#tut').addEventListener('click', e => {
+  const button = e.target.closest('[data-tut]');
+  if (!button || !S.tut) return;
+  if (button.dataset.tut === 'next') { S.tut.i++; tutRender(); } else closeGuide();
+});
+$('#tut').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.stopPropagation(); closeGuide(); return; }
+  if (e.key !== 'Tab') return;
+  const buttons = $$('#tut button'), first = buttons[0], last = buttons[buttons.length-1];
+  if (e.shiftKey && (document.activeElement === first || document.activeElement === $('#tutBox'))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 document.addEventListener('click', e => { if (e.target.closest('[data-act="tut-again"]')) tutShow(S.data.phase, true); });
 
 // ---------- 상세 카드 (실제 서비스 화면) ----------
@@ -2053,7 +2055,9 @@ if (archiveChannel) archiveChannel.onmessage = ({data}) => {
   const accepted = !!(post && post.id === data.post && S.data.classId === data.classId && String(S.team) === data.team && doc);
   if (accepted) {
     (S.draft[post.id] ||= {}).doc = doc.title;
-    for (const select of $$('[data-act="basisdoc"]')) if (select.dataset.id === post.id) select.value = doc.title;
+    for (const label of $$('[data-evidence-for]')) {
+      if (label.dataset.evidenceFor === post.id) { label.textContent = doc.title; label.hidden = false; }
+    }
     toast('근거 문서를 선택했어요.');
   }
   archiveChannel.postMessage({type: 'document-received', request: data.request, accepted});
@@ -2071,11 +2075,11 @@ function judgeHTML(p) {
   if (mine) return '';
   const dft = S.draft[p.id] || (mine ? { ...mine } : {}); S.draft[p.id] = dft;
   const vbtn = (v, l, i) => `<button type="button" class="vd" data-act="verdict" data-id="${p.id}" data-v="${v}" aria-pressed="${dft.verdict === v}">${ic(i)}${l}</button>`;
-  const docs = `<select class="input" data-act="basisdoc" data-id="${p.id}" aria-label="대조한 자료실 문서"><option value="">선택 안 함</option>${docOptions(dft.doc)}</select>`;
-  return `<div class="judge">${mine ? `<div class="done-judge"><span class="muted">우리 조 판정</span>${verdictBadge(mine.verdict)}</div>` : `<p class="judge-q">이 글, 진짜일까요?</p>`}
+  return `<div class="judge">${mine ? `<div class="done-judge"><span class="muted">우리 조 판정</span>${verdictBadge(mine.verdict)}</div>` : `<p class="judge-q">게시물 속 사건은 실제로 일어났나요?</p>`}
     <div class="judge-row seg">${vbtn('real', '진짜', 'circle-check')}${vbtn('fake', '가짜', 'circle-x')}</div>
-    <div class="flabel">판단 근거가 된 문서 (선택)</div>${docs}
-    <input class="input" data-act="reason" data-id="${p.id}" maxlength="80" placeholder="한 줄 메모 (예: 키링은 하루 400개인데 3,000개라고 씀)" value="${esc(dft.reason || '')}" aria-label="판단 메모">
+    <div class="flabel">자료실에서 고른 문서 또는 단서 한 줄 (선택)</div>
+    <p class="small muted" role="status" data-evidence-for="${esc(p.id)}"${dft.doc ? '' : ' hidden'}>${esc(dft.doc || '')}</p>
+    <input class="input" data-act="reason" data-id="${p.id}" maxlength="80" placeholder="찾은 단서 한 줄" value="${esc(dft.reason || '')}" aria-label="찾은 단서 한 줄">
     <p class="err" data-err="${p.id}"></p><div><button type="button" class="btn btn-primary" data-act="submit-judge" data-id="${p.id}">${dft.verdict === 'real' ? '진짜로 제출' : dft.verdict === 'fake' ? '가짜로 제출' : '판정 제출'}</button></div></div>`;
 }
 /* 해설: 긴 글을 문장 단위로 쪼개 목록으로. 첫 문장("가짜입니다." 같은 판정)은 머리띠가 대신하므로 뺀다 */
@@ -2088,13 +2092,14 @@ function answerHTML(p) {
     return `<div class="ans-head" tabindex="-1"><span class="mark">${ic(icon)}</span><div><b>${hit || (truth === 'fake' ? '가짜' : '진짜')}</b><span>${hit ? `정답은 <strong>${truth === 'fake' ? '가짜' : '진짜'}</strong> · ` : ''}${who}</span></div></div>`; };
   const card = (icon, label, title, desc) => `<div class="ans-card"><span class="ic">${ic(icon)}</span><div><small>${label}</small><b>${esc(title)}</b>${desc ? `<p>${esc(desc)}</p>` : ''}</div></div>`;
   if (p.seed && p.answer) { const a = p.answer, cr = C.CRITERIA[a.criterion], tc = C.TACTICS.find(x => x.id === a.tactic);
+    const source = ARC.docs.find(doc => doc.title === a.doc);
     let ss = sentences(a.explain); if (ss.length > 1 && /^(가짜|진짜|믿기 어렵)/.test(ss[0]) && ss[0].length < 16) ss = ss.slice(1);
     return `<div class="answer ${outcome || a.truth}">${head(a.truth, '예시 해설')}<div class="ans-body">
       <ul class="ans-list">${ss.map(s => `<li>${ic('file-text')}<span>${esc(s)}</span></li>`).join('')}</ul>
-      ${a.doc || a.part || tc ? `<div class="ans-cards">${a.doc ? card('file-text', a.truth === 'fake' ? '어긋난 자료실 문서' : '근거가 된 자료실 문서', a.doc, '') : ''}${a.part ? card('search-x', '거짓으로 쓴 곳', a.part, '') : ''}${tc ? card('drama', '쓴 수법', tc.id, tc.desc) : ''}</div>` : ''}
+      ${a.doc || a.part || tc ? `<div class="ans-cards">${source ? `<a href="${esc(docUrl(source.id))}" target="_blank" rel="noopener">${card('file-text', '근거 문서 열기', source.title, '')}</a>` : a.doc ? card('file-text', '근거 문서', a.doc, '') : ''}${a.part ? card('search-x', '거짓으로 쓴 곳', a.part, '') : ''}${tc ? card('drama', '쓴 수법', tc.id, tc.desc) : ''}</div>` : ''}
       ${p.counts ? countsHTML(p.counts) : ''}</div></div>`; }
   if (revealed(p) && p.secret) { const s = p.secret, real = s.truth === 'real';
-    return `<div class="answer ${outcome || s.truth}">${head(s.truth, `${p.team}조가 쓴 ${real ? '진짜 (가짜처럼 썼음)' : '가짜 (진짜처럼 썼음)'}`)}<div class="ans-body">
+    return `<div class="answer ${outcome || s.truth}">${head(s.truth, `${p.team}조 게시물 · ${real ? '기록부에 있는 사건' : '지어낸 사건'}`)}<div class="ans-body">
       <div class="ans-cards">${!real && s.event ? card('drama', '지어낸 사건', s.event, '') : ''}${s.fact ? card('file-text', real ? '근거가 된 기록부 문서' : '이 사건이 없었다는 기록부 문서', s.fact, '') : ''}${s.clue ? card(real ? 'badge-check' : 'search-x', real ? `${p.team}조의 설명 · 왜 진짜인가` : `${p.team}조의 설명 · 기록부에는`, s.clue, '') : ''}${s.tactic ? card('wand-sparkles', '포장 방식', s.tactic, (C.TACTICS.find(x => x.id === s.tactic) || {}).desc) : ''}</div>
       ${p.counts ? countsHTML(p.counts, s.truth) : ''}</div></div>`; }
   return '';
@@ -2106,7 +2111,7 @@ function statusHTML(p) {
   if (!p.mine || revealed(p)) return '';
   const s = p.secret || {};
   if (p.status === 'returned') return `<div class="status-line st-pending">${ic('undo-2')}관리자가 돌려보냄${p.note ? ' · ' + esc(p.note) : ''}</div>`;
-  return s.truth === 'real' ? `<div class="status-line st-approved">${ic('badge-check')}우리 조가 쓴 진짜(가짜처럼) · 근거: ${esc(s.fact || '-')}</div>` : `<div class="status-line st-pending">${ic('drama')}우리 조가 쓴 가짜(진짜처럼) · 지어낸 사건: ${esc(s.event || '-')}</div>`;
+  return s.truth === 'real' ? `<div class="status-line st-approved">${ic('badge-check')}진짜 팀 · 근거: ${esc(s.fact || '-')}</div>` : `<div class="status-line st-pending">${ic('drama')}가짜 팀 · 지어낸 사건: ${esc(s.event || '-')}</div>`;
 }
 function sideHTML(p) {
   const own = !!p.mine, a = p.author || {}, f = C.FORMATS[p.format] || {};
@@ -2214,7 +2219,6 @@ document.addEventListener('click', async e => {
   if (act === 'del') deleteOwn(id);
 });
 document.addEventListener('input', e => { if (e.target.dataset.act === 'reason') (S.draft[e.target.dataset.id] ||= {}).reason = e.target.value; });
-document.addEventListener('change', e => { if (e.target.dataset.act === 'basisdoc') (S.draft[e.target.dataset.id] ||= {}).doc = e.target.value; });
 document.addEventListener('submit', e => { const f = e.target.closest('[data-arcform]'); if (f) { e.preventDefault(); window.open(judgingArchiveUrl(f.q.value.trim(), f.dataset.arcform), '_blank', 'noopener'); } });
 $('#pmX').onclick = closePost; $('#pmPrev').onclick = () => stepPost(-1); $('#pmNext').onclick = () => stepPost(1);
 document.addEventListener('keydown', e => {
@@ -2716,8 +2720,8 @@ async function adLogin() {
 /* 관리자 검토용: 이 글이 어디서 들통나는지 한눈에 */
 function clueBox(p) {
   const s = p.secret || {}; if (p.seed) return '';
-  if (s.truth === 'real') return `<div class="clue"><b>진짜(가짜처럼)</b> · 배정: ${esc(s.topicTitle || '-')}<br>근거 문서: ${esc(s.fact || '-')}<br>설명: ${esc(s.clue || '-')}<br><b>숫자·시간이 기록부와 다르면 돌려보내세요.</b></div>`;
-  return `<div class="clue"><b>가짜(진짜처럼)</b> · 배정: ${esc(s.topicTitle || '-')}<br>지어낸 사건: ${esc(s.event || '-')}<br>근거 문서: ${esc(s.fact || '-')}<br>설명: ${esc(s.clue || '-')}${s.tactic ? ` · 포장: ${esc(s.tactic)}` : ''}<br><b>기록부와 비교해도 사실을 가릴 수 없다면 수정을 요청하세요.</b></div>`;
+  if (s.truth === 'real') return `<div class="clue"><b>진짜 팀</b> · 배정: ${esc(s.topicTitle || '-')}<br>근거 문서: ${esc(s.fact || '-')}<br>설명: ${esc(s.clue || '-')}<br><b>제목·자막·본문에서 사건, 수치, 결과가 달라졌다면 돌려보내세요.</b></div>`;
+  return `<div class="clue"><b>가짜 팀</b> · 배정: ${esc(s.topicTitle || '-')}<br>지어낸 사건: ${esc(s.event || '-')}<br>근거 문서: ${esc(s.fact || '-')}<br>설명: ${esc(s.clue || '-')}${s.tactic ? ` · 포장: ${esc(s.tactic)}` : ''}<br><b>기록부와 비교해도 사실을 가릴 수 없다면 수정을 요청하세요.</b></div>`;
 }
 async function adRefresh() {
   try { AD.data = await adApi('/admin/state'); if (!S.data) S.data = AD.data; adRender(); }
@@ -2726,7 +2730,7 @@ async function adRefresh() {
 $('#adLoginBtn').onclick = adLogin; $('#adPw').addEventListener('keyup', e => { if (e.key === 'Enter') adLogin(); });
 document.addEventListener('click', async e => {
   const rb = e.target.closest('[data-adreturn]');
-  if (rb) { const note = prompt('그 조에 보일 한 줄 (예: 바꾼 시간이 자료실에 없어요. 막배 시간처럼 자료실에 있는 걸로 바꿔 주세요)', ''); if (note === null) return;
+  if (rb) { const note = prompt('그 조에 보일 한 줄 (예: 기사에 쓴 시각과 기록부의 막배 시각을 다시 비교해 주세요.)', ''); if (note === null) return;
     try { await adApi('/admin/moderate', { postId: rb.dataset.adreturn, action: 'return', note }); toast('돌려보냈습니다.'); await adRefresh(); } catch (x) { toast(x.message); } return; }
   const ra = e.target.closest('[data-adreassign]'); if (ra) { try { await adApi('/admin/reassign', { team: +ra.dataset.adreassign }); toast('주제를 다시 뽑았습니다.'); await adRefresh(); } catch (x) { toast(x.message); } return; }
   const ph = e.target.closest('[data-adphase]'), tg = e.target.closest('[data-adtoggle]'), tc = e.target.closest('[data-adteams]'), dl = e.target.closest('[data-addel]');
@@ -2765,10 +2769,10 @@ function helpList() {
 const HELP = [
   { id: 'play', icon: 'route', title: '도로그램 활동', desc: '라운드 · 단계 · 점수', qs: [
     ['활동은 어떻게 진행되나요?', '뉴스, 쇼츠, 스토리 순서로 3라운드입니다. 라운드마다 예시 보기, 만들기, 판별, 점수 순서입니다. 만들기에서는 조마다 진짜·가짜와 주제를 배정받습니다.'],
-    ['진짜를 배정받으면요?', '기록부에 있는 진짜 사건을 가짜처럼, 자극적으로 씁니다. 숫자·시간·이름은 기록부와 똑같아야 합니다.'],
-    ['가짜를 배정받으면요?', '없던 사건을 진짜처럼 씁니다. 배정 카드에 적힌 기록이 정답 공개 때 근거로 나옵니다.'],
+    ['진짜를 배정받으면요?', C.MISSION.real.rule],
+    ['가짜를 배정받으면요?', C.MISSION.fake.rule],
     ['판별은 어떻게 하나요?', '모든 조가 같은 글을 동시에 봅니다. 자료실에서 찾아보고 진짜인지 가짜인지 제출하면, 관리자가 마감한 뒤 정답과 작성 조의 설명이 나옵니다.'],
-    ['점수는 어떻게 받나요?', '맞히면 1점입니다. 우리 글에 속은 조가 있으면 조마다 1점을 더 받습니다. 진짜를 가짜처럼 써서 속여도 점수입니다.'],
+    ['점수는 어떻게 받나요?', '맞히면 1점입니다. 우리 글에 속은 조가 있으면 조마다 1점을 더 받습니다. 진짜 팀도 다른 조가 가짜라고 답하면 1점을 얻습니다.'],
     ['화면이 저절로 바뀌었어요', '관리자가 다음 단계로 넘기면 모든 노트북이 그 단계 화면으로 함께 이동합니다.'],
     ['조를 잘못 골랐어요', '왼쪽 아래 조 버튼을 누르면 조 선택 화면으로 돌아갑니다.'] ] },
   { id: 'archive', icon: 'library-big', title: '자료실', desc: '검색 · 대조 · 새 탭', qs: [
@@ -2778,7 +2782,7 @@ const HELP = [
     ['검색해도 안 나와요', '사건 이름, 장소 또는 날짜로 바꿔 검색하세요. 예를 들어 ‘탈출’로 찾기 어려우면 ‘사자’를 찾아보세요.'],
     ['계정도 자료실에 있나요?', '등록 계정부 문서에 공식 계정, 등록 언론사, 사칭 신고 계정이 있습니다. 공식 계정은 @doroland 하나뿐입니다.'] ] },
   { id: 'judge', icon: 'search-check', title: '판별하기', desc: '자료실 대조 · 판정', qs: [
-    ['어떻게 판별하나요?', '상세 창 오른쪽에서 자료실을 열어 글의 숫자와 시간, 계정을 문서와 맞춰 봅니다. 진짜 또는 가짜를 고른 뒤 제출합니다.'],
+    ['어떻게 판별하나요?', '게시물이 전하는 사건과 그 결과를 기록부에서 확인하세요. 제목이 과장돼 보여도 핵심 주장이 기록과 맞으면 진짜입니다.'],
     ['판정만 하면 되나요?', '우리 조에서 한 번 제출하면 됩니다. 정답을 맞히면 1점이고, 근거 문서와 한 줄 메모는 선택입니다.'],
     ['파란 체크가 있으면 진짜인가요?', '아닙니다. 인증 언론사도 틀린 기사를 낼 수 있습니다. 내용이 자료실과 맞는지가 기준입니다.'],
     ['조회수가 많으면 진짜인가요?', '아닙니다. 조회수와 좋아요는 판별 기준이 아닙니다.'],
@@ -2787,7 +2791,7 @@ const HELP = [
     ['순서가 어떻게 되나요?', '뉴스는 제목과 본문 두 문단을 쓰고 바로 게시합니다. 언론사와 기자 이름은 자동으로 붙습니다. 쇼츠와 스토리는 직접 찍거나 올린 영상을 편집해 게시할 수 있어요. 영상이 없으면 글과 사진으로 만드세요. 게시 계정은 자동으로 붙어요.'],
     ['몇 개를 만드나요?', '라운드마다 조당 1개입니다. 한 대는 쓰고 한 대는 자료실을 찾는 식으로 나누면 좋습니다.'],
     ['가짜는 어떻게 만드나요?', '없던 사건을 지어내고 진짜 세부(기구 이름, 날짜, 숫자)로 포장합니다. 배정 카드에서 실제 기록과 어떤 점이 다른지 확인하세요.'],
-    ['진짜는 어떻게 만드나요?', '기록부에 있는 진짜 사건을 속보처럼, 충격적으로 씁니다. 숫자·시간은 바꾸면 안 됩니다. 바꾸면 가짜가 됩니다.'],
+    ['진짜는 어떻게 만드나요?', '기록에 ‘최대 대기 92분’이라고 쓰였다면 ‘한 번 타려고 줄에서만 1시간 반 넘게!’라고 표현할 수 있어요. ‘모두 두 시간씩 기다렸다’고 쓰면 시간도 대상도 달라져요.'],
     ['게시물이 돌아왔어요', '관리자가 돌려보낸 게시물입니다. 만들기 화면의 안내를 보고 고친 뒤 다시 올립니다.'] ] },
   { id: 'view', icon: 'play', title: '게시물 보기', desc: '스토리 · 쇼츠 · 기사', qs: [
     ['스토리는 어떻게 넘기나요?', '화면 오른쪽을 누르면 다음, 왼쪽을 누르면 이전 슬라이드입니다. 길게 누르면 멈춥니다.'],

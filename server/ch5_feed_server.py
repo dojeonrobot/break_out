@@ -15,6 +15,8 @@
     CH5_AI_QUOTA=8 (조당 AI 이미지 횟수)  CH5_STATIC=1 (저장소 파일도 서빙, 로컬 확인용)
 """
 import base64
+import copy
+import hashlib
 import ch5_media
 import json
 import os
@@ -94,7 +96,7 @@ def load_seed_posts(seeds=None):
         seeds = seed_templates()
     out = []
     for i, s in enumerate(seeds):
-        p = {k: v for k, v in s.items() if k not in ('id', 'image', 'images', 'imagePrompt', 'imagePromptEn')}
+        p = {k: copy.deepcopy(v) for k, v in s.items() if k not in ('id', 'image', 'images', 'imagePrompt', 'imagePromptEn')}
         p['format'] = FORMAT_ALIAS.get(p.get('format'), p.get('format'))
         p.update(id='p' + uuid.uuid4().hex[:10], seedKey=s.get('id'), team=0, status='approved', seed=True,
                  createdAt=now_ms() - (len(seeds) - i) * 1000, imageId=None)
@@ -103,7 +105,13 @@ def load_seed_posts(seeds=None):
             fp = os.path.join(SEED_IMG_DIR, f"{s['id']}-{key}.jpg")
             if os.path.exists(fp):
                 with open(fp, 'rb') as f:
-                    ids[key] = store_image(f.read())
+                    raw = f.read()
+                name = hashlib.md5(raw).hexdigest() + '.jpg'
+                path = os.path.join(UPLOAD_DIR, name)
+                if not os.path.exists(path):
+                    with open(path, 'wb') as f:
+                        f.write(raw)
+                ids[key] = name
         p['imageId'] = ids.get('main') or (next(iter(ids.values())) if ids else None)
         p['extraImages'] = [v for k, v in ids.items() if v != p['imageId']]
         for part in ('slides', 'scenes'):
@@ -154,7 +162,6 @@ ALBUM_IDS = set()
 
 
 def load_album():
-    import hashlib
     from itertools import zip_longest
     with open(os.path.join(HERE, 'ch5_album.json'), encoding='utf-8') as f:
         catalog = json.load(f)
@@ -304,26 +311,30 @@ def read_db():
 
 
 def sync_examples(db):
-    """기존 수업에도 현재 뉴스·쇼츠 목록을 반영하되 게시물 ID와 조별 답은 보관한다."""
-    formats = {'news', 'shorts', 'story'}
-    missing = {s['id']: s for s in seed_templates() if s['format'] in formats}
-    by_title = {(s['format'], s.get('title') or s.get('body')): key for key, s in missing.items()}
+    """예시 내용만 원본과 맞춘다. 수업 게시물 ID와 그 ID에 연결된 판정은 유지한다."""
+    examples = {p['seedKey']: p for p in load_seed_posts()}
+    by_title = {(p['format'], p.get('title') or p['body']): key for key, p in examples.items()}
+    seen = set()
     changed = False
-    for p in db['posts']:
-        if not p.get('seed') or p.get('format') not in formats:
-            continue
-        key = p.get('seedKey') or by_title.get((p['format'], p.get('title') or p.get('body')))
-        if key in missing:
-            del missing[key]
-            if p['status'] == 'retired':
-                p['status'] = 'approved'
+    # 같은 예시가 여러 번 저장된 옛 수업에서는 현재 사용 중인 게시물을 우선한다.
+    for post in sorted((p for p in db['posts'] if p.get('seed')), key=lambda p: p['status'] == 'retired'):
+        key = post.get('seedKey') or by_title.get((post['format'], post.get('title') or post.get('body')))
+        if key not in examples or key in seen:
+            if post['status'] != 'retired':
+                post['status'] = 'retired'
                 changed = True
-        elif p['status'] != 'retired':
-            p['status'] = 'retired'
+            continue
+        seen.add(key)
+        current = dict(examples[key], id=post['id'], createdAt=post['createdAt'])
+        if post != current:
+            post.clear()
+            post.update(current)
             changed = True
-    if missing:
-        db['posts'].extend(load_seed_posts(list(missing.values())))
-    return changed or bool(missing)
+    for key, post in examples.items():
+        if key not in seen:
+            db['posts'].append(post)
+            changed = True
+    return changed
 
 
 os.makedirs(UPLOAD_DIR, exist_ok=True)

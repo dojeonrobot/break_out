@@ -223,6 +223,9 @@
   .mi-foot { padding:9px 12px; gap:7px; } .mi-stage { display:none; } .mi-bars i { width:10px; } .mi-actions .btn { padding:0 10px; }
 }
 @media(max-width:360px) { .mi-bars { display:none; } }
+.qz-head .tut-again,.board-hero .tut-again { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; border:1px solid currentColor; background:transparent; color:inherit; }
+.board-hero { position:relative; padding-right:70px; }
+.board-hero .tut-again { position:absolute; right:14px; top:50%; transform:translateY(-50%); }
 .photo-tut { background:#040a11ba; }
 .photo-tut .tut-box { width:min(820px,100%); max-height:calc(100dvh - 32px); display:flex; flex-direction:column; outline:none; border:1px solid #444c51; border-radius:17px; background:#15191c; color:#f8fafb; word-break:keep-all; overflow-wrap:anywhere; }
 .tg-split { display:grid; grid-template-columns:40% 60%; min-height:335px; }

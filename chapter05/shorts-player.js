@@ -4,7 +4,8 @@ function shortMusicSrc(edit) {
   if (!edit?.bgm) return '';
   return Object.hasOwn(SHORT_TRACKS,edit.bgm) ? 'audio/shorts/'+edit.bgm+'.mp3' : API+'/shorts/media/'+edit.bgm+'.m4a';
 }
-const SHORT_EXAMPLES={wait:16.303,choco:17.063,meerkat:17.543};
+const SHORT_EXAMPLES={wait:17.383,choco:17.063,meerkat:17.223};
+const exampleVideoQuery = new URL(document.currentScript.src).search;
 function shortSceneLength(s) { return s.videoId || s.demo ? (s.end-s.start)*1000 : durOf('shorts',s.text); }
 function shortTime(seconds) {
   const n=Math.max(0,Math.floor(seconds||0));
@@ -56,7 +57,7 @@ class ShortPlayer {
     if(s.videoId||s.demo) {
       const video=document.createElement('video');this.video=video;video.className='sc-img short-film';video.playsInline=true;video.preload='auto';
       if(poster)video.poster=poster;
-      video.src=s.demo?'video/shorts/'+s.demo+'.mp4':API+'/shorts/media/'+s.videoId+'.mp4';
+      video.src=s.demo?'video/shorts/'+s.demo+'.mp4'+exampleVideoQuery:API+'/shorts/media/'+s.videoId+'.mp4';
       video.onerror=()=>{if(this.video!==video)return;this.pause();this.caption.textContent='영상을 불러오지 못했어요. 다시 재생해 주세요.';};
       video.onloadedmetadata=()=>{if(this.video!==video)return;video.currentTime=s.start+Math.max(0,this.time-this.offset);if(this.playing)this.startMedia();};
       scene.append(video);

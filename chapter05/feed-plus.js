@@ -12,7 +12,7 @@ function asgWhy(a) { return (a.truth === 'real' ? a.keep : a.catch) || a.brief |
 
 // ---------- 관리자 진행판 ----------
 const AB_SHORT = { read: '예시', make: '만들기', judge: '판별', reveal: '공개' };
-const truthChip = t => `<span class="ab-chip ${t === 'real' ? 'real' : 'fake'}">${t === 'real' ? '진짜를 가짜처럼' : '가짜를 진짜처럼'}</span>`;
+const truthChip = t => `<span class="ab-chip ${t === 'real' ? 'real' : 'fake'}">${C.MISSION[t]?.team || '배정 전'}</span>`;
 const agoText = ms => { const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? '방금 올림' : `${m}분 전 올림`; };
 const teamsText = ts => ts.map(t => t + '조').join('·');
 
@@ -274,6 +274,7 @@ function missionFacts(a, fact) {
 }
 function miRender() {
   const a = S.data.assignment, fmt = curRound(), real = a.truth === 'real';
+  const mission = C.MISSION[a.truth];
   const [order, ...steps] = MISSION_STEPS[fmt];
   const fact = (real ? a.keep : a.catch) || a.brief || '';
   const round = `${roundIdx(fmt) + 1}라운드 · ${ROUND_LABEL[fmt]}`;
@@ -285,15 +286,12 @@ function miRender() {
   const tag = `<span class="mi-tag"><b>${S.team}조 미션</b>${esc(round)}</span>`;
   let content;
   if (!MI.i) {
-    const how = a.topicId === 'r-coaster-stop' && real
-      ? '숫자와 결과는 그대로 쓰세요. 열차가 멈춘 순간을 첫 문장에 담아, 다른 조가 “정말이야?” 하고 되묻게 해 보세요.'
-      : `${real ? '기록부의 사실은 그대로 써요.' : '우리 조 주제가 실제로 일어난 것처럼 꾸며 써요.'} ${a.tip || steps[0][1]}`;
     content = `<div class="mi-split"><section class="mi-poster">${photo ? `<img src="${esc(imgSrc(photo.img))}" alt="">` : ''}${tag}<div class="mi-caption"><span>우리 조 주제</span><h2 id="miTitle">${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div></section>
-      <section class="mi-brief"><div class="mi-label">${ic('pen-line')}우리 조가 할 일</div><h3 class="mi-task">${real ? '진짜 사건인데,<br><strong>가짜처럼</strong>' : '지어낸 사건을<br><strong>진짜처럼</strong>'} 보이게!</h3><p>${esc(how)}</p>${fact ? `<section class="mi-facts">${missionFacts(a, fact)}</section>` : ''}</section></div>`;
+      <section class="mi-brief"><div class="mi-label">${ic('pen-line')}${mission.team}</div><h3 class="mi-task">${mission.aim}</h3><p>${mission.rule}</p>${fact ? `<section class="mi-facts">${missionFacts(a, fact)}</section>` : ''}</section></div>`;
   } else if (MI.i === 1) {
     content = `<section class="mi-detail">${tag}<h2 id="miTitle">${order}</h2><ol>${steps.map(([label,how]) => `<li><b>${label}</b><span>${how}</span></li>`).join('')}</ol>${a.tip ? `<p class="mi-tip">${esc(a.tip)}</p>` : ''}</section>`;
   } else {
-    content = `<section class="mi-detail">${tag}<h2 id="miTitle">게시하기 전에 확인해요</h2><div class="mi-review">${fact ? `<section class="mi-facts">${missionFacts(a,fact)}</section>` : ''}${a.doc ? `<a class="btn btn-ghost" href="${esc(docUrl(a.doc))}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a>` : ''}</div><p>다른 조가 <strong>‘${real ? '가짜' : '진짜'}’</strong>를 고르면, 그 조마다 우리 조가 1점을 받아요.</p></section>`;
+    content = `<section class="mi-detail">${tag}<h2 id="miTitle">${mission.check}</h2><div class="mi-review">${fact ? `<section class="mi-facts">${missionFacts(a,fact)}</section>` : ''}${a.doc ? `<a class="btn btn-ghost" href="${esc(docUrl(a.doc))}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a>` : ''}</div><p>다른 조가 <strong>‘${real ? '가짜' : '진짜'}’</strong>를 고르면, 그 조마다 우리 조가 1점을 받아요.</p></section>`;
   }
   const labels = ['우리 조 미션',order,'마지막 확인'];
   const last = MI.i === 2, next = MI.i === 0 ? order + ' 보기' : '마지막 확인';
