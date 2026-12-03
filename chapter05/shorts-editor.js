@@ -7,13 +7,14 @@ const usedSeconds=edit=>edit.clips.reduce((n,c)=>n+clipSeconds(c),0);
 function shortStatus(message){$('#shortStatus').textContent=message;}
 function changeShort(rebuild=false) {
   S.changedWriting=true;saveWriting();
-  if(rebuild)drawShortEditor();
+  if(rebuild){fillForm();renderWiz();return;}
   renderPreview();renderWiz();
 }
 function drawShortEditor() {
   const host=$('#shortEditor'), f=S.form;host.hidden=f.format==='news';
   if(host.hidden)return;
   const edit=editOf(f),list=$('#shortScenes');
+  host.querySelector('h3').textContent=f.format==='story'?'영상으로 만들기':'영상 편집';
   const key=JSON.stringify(edit.clips);
   if(list.dataset.key!==key) {
     list.dataset.key=key;
@@ -106,7 +107,71 @@ async function recordShort(){
     };
   }catch{if(shortRecorder===r){recordClose();shortStatus('카메라·마이크 권한을 확인하거나 찍어 둔 영상을 올려 주세요.');}}
 }
+function storyBody(pages){return pages.map(s=>s.text).filter(t=>t.trim()).join('\n\n');}
+function drawStoryWriter(show){
+  const host=$('#storyWriter');host.hidden=!show;
+  if(!show)return;
+  const f=S.form;
+  if(!f.storyPages?.length || storyBody(f.storyPages)!==f.body){
+    const texts=paras(f.body),old=f.storyPages||[],images=[f.imageId,...(f.extraImages||[])];
+    const count=Math.max(1,texts.length,old.length?0:images.length);
+    f.storyPages=Array.from({length:count},(_,i)=>({text:texts[i]||'',imageId:old[i]?.imageId??images[Math.min(i,images.length-1)]??null}));
+    f.body=storyBody(f.storyPages);
+  }
+  const pages=f.storyPages;
+  pages[0].imageId=f.imageId||null;
+  const i=f.storyIndex=Math.max(0,Math.min(f.storyIndex||0,pages.length-1));
+  const strip=$('#storyPages'),key=JSON.stringify([i,pages.map(s=>s.imageId)]);
+  if(strip.dataset.key!==key){
+    strip.dataset.key=key;
+    strip.innerHTML=pages.map((s,j)=>`<button type="button" class="opt" data-story-page="${j}" aria-pressed="${i===j}">${s.imageId?'<img src="'+imgSrc(s.imageId)+'" alt="">':''}${j+1}장</button>`).join('');
+  }
+  $('#storyLineLabel').textContent=(i+1)+'장의 이야기';
+  const line=$('#storyLine');
+  if(line.value!==pages[i].text)line.value=pages[i].text;
+  const otherLength=storyBody(pages.filter((_,j)=>j!==i)).length;
+  line.maxLength=Math.max(pages[i].text.length,1200-otherLength-(otherLength?2:0));
+  for(const [act,disabled] of Object.entries({add:pages.length>=24 || f.body.length>1198,left:i===0,right:i===pages.length-1,remove:pages.length===1,clear:!pages[i].imageId})){
+    host.querySelector('[data-page-action="'+act+'"]').disabled=disabled;
+  }
+}
+function seekStoryPage(){
+  const reel=PL.reel;
+  if(reel?.post.id==='preview' && S.form.storyIndex)reel.seek(reel.lengths.slice(0,S.form.storyIndex).reduce((n,v)=>n+v,0));
+}
+function updateStoryPage(){
+  const f=S.form;
+  f.body=storyBody(f.storyPages);f.imageId=f.storyPages[0].imageId;
+  f.extraImages=f.storyPages.slice(1).map(s=>s.imageId).filter(Boolean);
+  S.changedWriting=true;S.mstep='detail';fillForm();
+}
 function initShortEditor(){
+  $('#storyPhotoFile').onchange=e=>{
+    const file=e.target.files[0],page=S.form.storyPages?.[S.form.storyIndex];e.target.value='';
+    if(file && page)uploadFile(file,'page',page);
+  };
+  $('#storyLine').oninput=e=>{
+    const f=S.form;f.storyPages[f.storyIndex].text=e.target.value;f.body=storyBody(f.storyPages);
+    S.changedWriting=true;S.mstep='detail';$('#formErr').textContent='';
+    drawStoryWriter(true);renderPreview();
+  };
+  $('#storyWriter').onclick=e=>{
+    const btn=e.target.closest('button');if(!btn)return;
+    const f=S.form,pages=f.storyPages,i=f.storyIndex,act=btn.dataset.pageAction;
+    if(btn.dataset.storyPage!==undefined){f.storyIndex=Number(btn.dataset.storyPage);S.mstep='detail';drawStoryWriter(true);renderPreview();seekStoryPage();return;}
+    if(act==='upload'){$('#storyPhotoFile').click();return;}
+    if(act==='photo'){const selected=pages[i];albumOpen(id=>{if(S.form!==f||!pages.includes(selected))return;selected.imageId=id;updateStoryPage();});return;}
+    if(act==='clear')pages[i].imageId=null;
+    if(act==='add'){pages.splice(i+1,0,{text:'',imageId:null});f.storyIndex=i+1;}
+    if(act==='remove' && pages.length>1){pages.splice(i,1);f.storyIndex=Math.min(i,pages.length-1);}
+    if(act==='left'||act==='right'){
+      const j=i+(act==='left'?-1:1);
+      if(j<0 || j>=pages.length)return;
+      [pages[i],pages[j]]=[pages[j],pages[i]];f.storyIndex=j;
+    }
+    updateStoryPage();seekStoryPage();
+    if(act==='add')$('#storyLine').focus();
+  };
   $('#shortEditor').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.addMedia==='file')return $('#shortFile').click();

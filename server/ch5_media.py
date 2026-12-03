@@ -221,6 +221,10 @@ def serve(handler, base, key, ext):
     path=base/(key+ext)
     if not path.is_file() or not (base/(key+'.json')).is_file() or not meta(base,key)['ready']:
         return handler.fail('파일을 찾을 수 없어요.',404)
+    return serve_file(handler, path, 'video/mp4' if ext=='.mp4' else 'audio/mp4', 'private, max-age=86400')
+
+
+def serve_file(handler, path, content_type, cache_control):
     size=path.stat().st_size
     start,end=0,size-1
     header=handler.headers.get('Range')
@@ -235,11 +239,11 @@ def serve(handler, base, key, ext):
         if start>end or start>=size:
             handler.send_response(416);handler.send_header('Content-Range',f'bytes */{size}');handler.end_headers();return
     handler.send_response(206 if header else 200)
-    handler.send_header('Content-Type','video/mp4' if ext=='.mp4' else 'audio/mp4')
+    handler.send_header('Content-Type',content_type)
     handler.send_header('Accept-Ranges','bytes')
     handler.send_header('Content-Length',str(end-start+1))
     if header:handler.send_header('Content-Range',f'bytes {start}-{end}/{size}')
-    handler.send_header('Cache-Control','private, max-age=86400')
+    handler.send_header('Cache-Control',cache_control)
     handler.end_headers()
     with path.open('rb') as f:
         f.seek(start);remaining=end-start+1

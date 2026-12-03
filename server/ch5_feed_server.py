@@ -18,6 +18,7 @@ import base64
 import copy
 import hashlib
 import ch5_media
+from pathlib import Path
 import json
 import os
 import queue
@@ -515,7 +516,7 @@ def public_post(p, team, admin=False):
         out['aiGenerated'] = p.get('aiGenerated')
     if p.get('seed'):
         out['seed'] = True
-        if p.get('seedKey') in ('s-meerkat','s-wait','s-choco'):
+        if p.get('seedKey') in ('s-meerkat','s-wait','s-choco','t-ticket','t-popup','t-fog','t-ferry-late'):
             out['exampleVideo'] = p['seedKey'][2:]
         if admin or reveal or (team and judgment_key(p['id'], team) in DB['judgments']):
             sec = p.get('secret') or {}   # 연습: 판정하자마자 해설 + 어디서 들통나는지(기준)·쓴 수법까지 열림
@@ -790,6 +791,8 @@ class Handler(BaseHTTPRequestHandler):
                  'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'webp': 'image/webp',
                  'svg': 'image/svg+xml', 'txt': 'text/plain; charset=utf-8', 'json': 'application/json',
                  'mp3': 'audio/mpeg', 'mp4': 'video/mp4', 'pdf': 'application/pdf'}.get(ext, 'application/octet-stream')
+        if ext == 'mp4':
+            return ch5_media.serve_file(self, Path(fp), ctype, 'no-store')
         with open(fp, 'rb') as f:
             data = f.read()
         self.send_response(200)
@@ -946,6 +949,22 @@ class Handler(BaseHTTPRequestHandler):
                        'clueKind': clean_text(secret.get('clueKind'), 40), 'fact': clean_text(secret.get('fact'), 300),
                        'event': clean_text(secret.get('event'), 120), 'topicId': '', 'topicTitle': ''},   # 2026-11-10: 지어낸 사건(가짜) 또는 진짜 사건, 근거·어긋난 기록부 문서, 이유
         }
+        if fmt == 'story' and isinstance(b.get('slides'), list) and b['slides']:
+            slides = []
+            for slide in b['slides']:
+                if not isinstance(slide, dict):
+                    raise ValueError('스토리 장을 다시 확인해 주세요.')
+                text = clean_text(slide.get('text'), 1200)
+                image = clean_image_id(slide.get('imageId'))
+                if text or image:
+                    slides.append({'text': text, 'imageId': image})
+            body = '\n\n'.join(s['text'] for s in slides if s['text'])
+            if len(body) > 1200 or len(slides) > 400:
+                raise ValueError('스토리 글은 모두 합쳐 1,200자까지 쓸 수 있어요.')
+            post.update(slides=slides, body=body)
+            if slides:
+                post['imageId'] = slides[0]['imageId']
+                post['extraImages'] = list(dict.fromkeys(s['imageId'] for s in slides[1:] if s['imageId']))
         if not post['body'] and not post['title'] and not (fmt in ('shorts','story') and isinstance(b.get('shortEdit'),dict) and b['shortEdit'].get('clips')):
             raise ValueError('제목이나 본문을 써 주세요.')
         if not post['secret']['fact']:

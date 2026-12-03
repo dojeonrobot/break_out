@@ -1,10 +1,16 @@
 # 챕터 5 「코덱스의 선택」 운영·배포 메모
 
+## 2026-12-03 도로그램 스토리와 쇼츠 영상
+
+- 스토리 네 편은 각 두 장으로 재생된다. 무료입장권 DM을 받은 방문객, 항구 팝업 대기 줄, 안개 속 관람차, 밤 막배가 소재다. DM 편의 발신 계정과 행사 날짜는 자료실의 등록 계정부와 사실 확인 공지로 대조한다.
+- 스토리 만들기에서 장마다 사진과 글을 붙이고 순서를 옮길 수 있다. 촬영·파일 업로드·영상 편집도 쓸 수 있다. 마지막 장에서는 같은 이야기를 다시 보거나 판별한다.
+- 영상 일곱 편은 한국어 1인칭 대사와 자막을 사용한다. 출연 장면은 공개 실사 영상으로 편집했고 음성은 로컬 모델로 합성했다. [휴대폰 알림에 반응하는 장면](https://www.pexels.com/video/a-woman-is-laughing-while-holding-a-phone-15909403/) · [휴대폰 손 클로즈업](https://www.pexels.com/video/a-person-using-a-smartphone-13929579/) · [줄 서는 장면](https://www.pexels.com/video/people-waiting-in-line-6229548/) · [관람차](https://www.pexels.com/video/walking-underneath-a-ferris-wheel-18681432/) · [밤 선착장](https://www.pexels.com/video/passengers-disembarking-from-a-ferry-boat-at-night-10727877/) · [Supertonic](https://github.com/supertone-inc/supertonic)
+
 ## 2026-12-03 도로그램 판별 기준과 예시 해설
 
 - 진짜 팀은 사건과 수치, 결과가 기록과 일치하는 범위에서 말과 비유를 바꿔 상대가 가짜라고 판단하게 만든다. 가짜 팀은 배정받은 가상의 사건을 실제 소식처럼 소개한다.
 - 뉴스·쇼츠·스토리의 예시, 만들기, 조별 판별, 라운드 종료에 장면 안내를 사용한다. 예시 해설에서 해당 기록부 문서를 바로 열 수 있다. 판별 화면의 문서 전체 목록은 없앴다. 자료실에서 찾은 문서를 바로 붙이거나 단서를 한 줄 적을 수 있다.
-- 사파리 사자 4마리와 올해 탈출 0건, 미어캣의 안쪽 통로 이탈, 기구별 주말 최대 대기 시각, 팝업 첫날과 토요일 매진 기록을 예시와 대조했다. 서버가 시작될 때 현재 예시 9건의 본문·장면·댓글·해설을 원본에서 갱신하며 기존 게시물 ID와 조별 판정을 유지한다.
+- 사파리 사자 4마리와 올해 탈출 0건, 미어캣의 안쪽 통로 이탈, 기구별 주말 최대 대기 시각, 팝업 첫날과 토요일 매진 기록을 예시와 대조했다. 서버가 시작될 때 현재 예시의 본문·장면·댓글·해설을 원본에서 갱신하며 기존 게시물 ID와 조별 판정을 유지한다.
 
 ## 2026-12-01 도로그램 수업 진행
 
@@ -1102,7 +1108,7 @@ sudo cp dorogram.service /etc/systemd/system/ && sudo systemctl daemon-reload &&
 - **활동 규칙**: 가짜뉴스는 세부 하나를 비트는 글이 아니라 **없던 사건을 통째로 지어낸 글**이다. 진짜는 기록부에 있는 사건을 **가짜처럼(자극적으로)** 쓰고, 가짜는 없던 사건을 **진짜처럼** 쓴다. 정량 수치(시간·인원·가격·이름)는 둘 다 자료실과 맞아야 한다. 조는 진짜/가짜를 고르지 않는다. **서버가 라운드마다 반반 섞어 배정**하고 주제도 무작위로 준다(`server/ch5_topics.json`, 형식별 real/fake 주제 풀, doc는 archive-data.js 문서 id).
 - **판별은 모든 조가 같은 문제를 동시에**: 관리자 「게임 시작」 → 조 게시물이 무작위 순서로 한 문제씩 전 노트북에 뜸 → 조마다 진짜/가짜 제출(작성 조는 대기) → 관리자 「마감하고 정답 공개」 → 정답 + 작성 조가 적은 이유(지어낸 사건, 기록부 문서, 설명) + 맞힌 조·속은 조 → 「다음 문제」 → 마지막 뒤 「라운드 점수 공개」(phase reveal, 이번 라운드·누적 점수판). 점수 = 맞힘 1점 + 작성 조는 틀린 조마다 1점.
 - 서버 상태: `DB.assign[round][team] = {truth, topicId, title, doc, brief}`, `DB.quiz = {round, order, idx, open, revealed}`. API: `/admin/quiz {action: start|close|next|prev|reopen}`, `/admin/reassign {team}`. `state`에 `assignment`(내 조), `quiz`(total·idx·open·revealed·postId·voted·done), `roundScores`, 관리자는 `assignments`. 판별은 `quiz.open`이고 현재 문제일 때만 받는다. `POSTS_PER_ROUND = 1`.
-- 자료실 v2(`archive-data.js`, 42건): 사건 기록부가 중심이다. `complete: true` 문서는 전수(여기 없으면 세계에 없음). 예시와 주제 풀의 숫자는 전부 여기서 나온다. 세계의 사실(야간개장은 할로윈 금·토만, 관람차 야간 운행 없음, 사자 없음, 올해 정지 6건·부상 0 등)을 바꾸려면 기록부·주제·예시를 같이 고친다.
+- 자료실 v2(`archive-data.js`, 42건): 사건 기록부가 중심이다. `complete: true` 문서는 전수(여기 없으면 세계에 없음). 예시와 주제 풀의 숫자는 전부 여기서 나온다. 세계의 사실(야간개장은 할로윈 금·토만, 관람차 야간 운행 없음, 사자 4마리·올해 탈출 0건, 올해 정지 6건·부상 0 등)을 바꾸려면 기록부·주제·예시를 같이 고친다.
 - 예시 24개 `scripts/pending/feed_rebuild_v4.py`. 검증 `scratchpad e2e_v4.py`(배정·강제 truth·퀴즈 진행·투표 제한·공개·점수·관리자 표, 전부 통과).
 
 

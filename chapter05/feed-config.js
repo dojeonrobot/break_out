@@ -34,8 +34,8 @@ window.DOROGRAM = {
 
   // 게시물 형식 3가지 (라운드마다 하나)
   FORMATS: {
-    story:  { label: '스토리', icon: 'circle-dashed', authorLabel: '계정 이름', titleLabel: null, bodyLabel: '슬라이드 글 (빈 줄로 나누면 슬라이드가 나뉩니다)', where: '상단 스토리 줄',
-              nature: '24시간 뒤 사라지는 짧은 일상. 사진 한 장 + 한 줄, 위치·투표·음악 스티커. 지인에게 보여 주는 느낌이라 가볍고 즉흥적입니다.' },
+    story:  { label: '스토리', icon: 'circle-dashed', authorLabel: '계정 이름', titleLabel: null, bodyLabel: '친구에게 보내듯 이 장의 이야기를 써 보세요', where: '상단 스토리 줄',
+              nature: '친구에게 방금 생긴 일을 들려줘요. 촬영한 영상이나 사진과 글을 한 장씩 넘겨 볼 수 있어요.' },
     shorts: { label: '쇼츠',   icon: 'play',          authorLabel: '채널 이름', titleLabel: '영상 제목', bodyLabel: '자막 (빈 줄로 나누면 장면이 바뀝니다)', where: '왼쪽 쇼츠 칸',
               nature: '세로 영상 60초. 썸네일과 첫 자막으로 눈길을 끌고, 조회수·구독자가 보입니다. 재미·충격·꿀팁 위주라 과장이 섞이기 쉽습니다.' },
     news:   { label: '기사',   icon: 'newspaper',     authorLabel: '언론사 이름', titleLabel: '기사 제목', bodyLabel: '두 문단 사이에 빈 줄을 넣으세요', where: '오른쪽 뉴스 칸',

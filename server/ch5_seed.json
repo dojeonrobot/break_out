@@ -379,6 +379,57 @@
   }
  },
  {
+  "id": "t-ticket",
+  "format": "story",
+  "author": {
+   "name": "모아의 주말",
+   "handle": "@moa.weekend",
+   "kind": "person",
+   "verified": false,
+   "joined": "2025.09",
+   "followers": "218",
+   "posts": "37",
+   "bio": "주말에 뭐 했는지 여기에 남겨요",
+   "color": "#7548AA"
+  },
+  "title": "",
+  "body": "저 됐어요! 도로랜드 무료입장권 당첨됐어요!\n\n아니, 디엠 온 거 좀 봐요. @doroland_official_kr에서 10월 18일 무료입장권을 준대요. 선착순 5,000명에 제가 들어갔대요!",
+  "slides": [
+   {
+    "img": "main",
+    "text": "저 됐어요! 도로랜드 무료입장권 당첨됐어요!",
+    "time": "오후 4:12"
+   },
+   {
+    "text": "아니, 디엠 온 거 좀 봐요. @doroland_official_kr에서 10월 18일 무료입장권을 준대요. 선착순 5,000명에 제가 들어갔대요!",
+    "time": "오후 4:13"
+   }
+  ],
+  "tags": "",
+  "place": "",
+  "postedAt": "오늘",
+  "photoTakenAt": "오늘",
+  "likes": "",
+  "views": "246",
+  "images": {
+   "main": "Creator checking a message on her phone"
+  },
+  "secret": {
+   "truth": "fake",
+   "tactic": "사칭",
+   "clueCriterion": "cross",
+   "clueKind": "",
+   "clue": "메시지를 보낸 @doroland_official_kr은 사칭 신고 계정이다. 운영실에 선착순 무료입장 계획은 없다.",
+   "fact": "[운영실 공지] 사실 확인: 최근 떠도는 이야기에 대한 운영실의 입장 (10월 10일)",
+   "event": "10월 18일 선착순 무료입장권 당첨 DM"
+  },
+  "answer": {
+   "truth": "fake",
+   "doc": "[운영실 공지] 사실 확인: 최근 떠도는 이야기에 대한 운영실의 입장 (10월 10일)",
+   "explain": "가짜입니다. 모아가 받은 DM에는 10월 18일에 쓸 무료입장권이라고 적혀 있어요. 운영실의 사실 확인 공지에는 선착순 무료입장 계획이 없어요. 보낸 계정 @doroland_official_kr도 등록 계정부에서 사칭 신고 계정으로 확인돼요."
+  }
+ },
+ {
   "id": "t-popup",
   "format": "story",
   "author": {

@@ -1069,6 +1069,13 @@
               <div class="opt-row" id="optFormat" hidden></div>
               <p class="fmt-nature" id="fmtNature"></p>
               <div id="newsSteps" hidden></div>
+              <section id="storyWriter" class="story-writer" aria-label="사진과 글로 스토리 만들기" hidden>
+                <div class="film-head"><h3>사진과 글</h3><button type="button" class="opt" data-page-action="add">＋ 장 추가</button></div>
+                <div id="storyPages" class="story-pages" role="group" aria-label="편집할 장"></div>
+                <label for="storyLine" id="storyLineLabel" class="write-label">첫 장의 이야기</label>
+                <textarea id="storyLine" rows="2" maxlength="1200" placeholder="친구에게 지금 무슨 일이 생겼는지 들려주세요"></textarea>
+                <div class="story-actions"><button type="button" class="opt" data-page-action="photo">사진첩</button><button type="button" class="opt" data-page-action="upload">사진 올리기</button><input id="storyPhotoFile" type="file" hidden accept="image/*"><button type="button" class="opt" data-page-action="clear">사진 빼기</button><button type="button" class="opt" data-page-action="left" aria-label="이 장 앞으로">앞으로</button><button type="button" class="opt" data-page-action="right" aria-label="이 장 뒤로">뒤로</button><button type="button" class="opt" data-page-action="remove">장 삭제</button></div>
+              </section>
               <section id="shortEditor" hidden aria-label="영상 편집">
                 <div class="film-head"><h3>영상 편집</h3><output id="shortLength">0 / 60초</output></div>
                 <div class="film-tools"><button type="button" class="btn btn-primary" data-add-media="file">영상 올리기</button><button type="button" class="btn btn-ghost" data-add-media="camera">카메라로 촬영</button></div>
@@ -1515,7 +1522,9 @@ function stateBadge(p, cls) {
 // ---------- 슬라이드(스토리)·장면(쇼츠) 만들기: 예제는 저장된 것, 조 게시물은 본문의 빈 줄로 나눔 ----------
 const paras = t => (t || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
 function slidesOf(p) {
-  if (p.slides && p.slides.length) return p.slides;
+  if (p.slides?.length && p.seed) return p.slides;
+  if (p.slides?.length) return p.slides.map((s,i)=>({...s, time:p.postedAt,
+    sticker:i===p.slides.length-1 && p.poll ? {type:'poll',...p.poll} : i===0 && p.place ? {type:'place',text:p.place} : null}));
   const ps = paras(p.body), imgs = [p.imageId, ...(p.extraImages || [])].filter(Boolean);
   if (!ps.length) ps.push('');
   return ps.map((text, i) => {
@@ -1528,7 +1537,11 @@ function slidesOf(p) {
   });
 }
 function scenesOf(p) {
-  if (p.seed && Object.hasOwn(SHORT_EXAMPLES,p.exampleVideo)) return [{demo:p.exampleVideo,start:0,end:SHORT_EXAMPLES[p.exampleVideo],imageId:p.imageId,text:''}];
+  if (p.format==='story' && p.seed && Object.hasOwn(STORY_EXAMPLES,p.exampleVideo)) {
+    const [split,end]=STORY_EXAMPLES[p.exampleVideo];
+    return slidesOf(p).map((slide,i)=>({...slide,demo:p.exampleVideo,start:i?split:0,end:i?end:split,text:''}));
+  }
+  if (p.format==='shorts' && p.seed && Object.hasOwn(SHORT_EXAMPLES,p.exampleVideo)) return [{demo:p.exampleVideo,start:0,end:SHORT_EXAMPLES[p.exampleVideo],imageId:p.imageId,text:''}];
   if (p.shortEdit?.clips?.length) {
     const lines=paras(p.body);
     const clips = p.shortEdit.clips;
@@ -1590,7 +1603,7 @@ function tileHTML(p) {
    인스타 스토리 첫 장 미리보기 — 진행 막대·링 아바타·첫 장 글. 누르면 기존 스토리 뷰어 */
 function storyCardHTML(p) {
   const a = p.author || {}, handle = handleOf(a) || a.name || '', sl = slidesOf(p), first = sl[0] || {};
-  const img = p.shortEdit?.clips?.[0]?.poster || first.imageId || p.thumbImageId || p.imageId, color = esc(a.color || '#4b5563');
+  const img = p.thumbImageId || p.shortEdit?.clips?.[0]?.poster || first.imageId || p.imageId, color = esc(a.color || '#4b5563');
   const seen = !!S.data.myJudgments[p.id] || p.mine, txt = (mediaLabel(p) || first.text || p.body || '').replace(/\s+/g, ' ');
   const count = p.shortEdit?.clips?.length || sl.length;
   const bars = Array.from({length: Math.min(count, 8)}).map((_, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('');
@@ -1624,7 +1637,7 @@ function renderRounds() {
     const art = f === 'news' ? `<span class="rt-paper-bg"></span><span class="rt-paper"><span class="mast"><b>${esc(cvo[0]?.name || '도로일보')}</b><span>${new Date().getFullYear()}.${String(new Date().getMonth() + 1).padStart(2, '0')}</span></span><span class="tabs"><span>정치</span><span>경제</span><b>사회</b><span>문화</span><span>지역</span></span><span class="hl">${esc(cvo[0]?.title || '')}</span>${im(cvo[0])}<span class="cols"><span><i></i><i></i><i></i></span><span><i></i><i></i><i></i></span></span></span>`
       : f === 'shorts' ? `<span class="rt-shorts-bg"></span><span class="rt-phone back">${im(cvo[1])}<span class="ov"></span></span><span class="rt-phone main">${im(cvo[0])}<span class="ov"></span><span class="logo"><i>${ic('play')}</i>Shorts</span><span class="acts">${ic('heart')}<span>12만</span>${ic('message-circle')}<span>1.2천</span>${ic('send')}<span>공유</span></span><span class="cap"><span class="ch"><i></i>${esc(cvo[0]?.name || '')}</span><span class="tx">${esc(cvo[0]?.title || '')}</span></span><span class="bar"></span></span>`
       : `<span class="rt-photo story">${im(cvo[0])}</span><span class="rt-rings">${cvo.slice(1, 4).map(x => `<span>${im(x)}</span>`).join('')}</span>`;
-    const sub = { news: '언론사가 기자 이름을 걸고 쓰는 기사', shorts: '60초 세로 영상, 썸네일과 자막', story: '24시간 뒤 사라지는 한 장과 한 줄' }[f];
+    const sub = { news: '언론사가 기자 이름을 걸고 쓰는 기사', shorts: '60초 세로 영상, 썸네일과 자막', story: '친구의 소식을 한 장씩 넘겨 보는 세로 영상과 사진' }[f];
     const cta = now ? { read: '예시 보기', make: adm ? '조 게시물 보기' : '우리 조 만들기', judge: adm ? '게시물 보기' : '판별 문제 보기', reveal: adm ? '게시물 보기' : '점수 보기' }[S.data.phase] : past ? '다시 보기' : peek ? '관리자 미리 보기' : '';
     const state = past ? `${ic('check')}끝남 · 게시물 ${n}개` : '';
     return `<button type="button" class="round-tile${now ? ' now' : past ? ' past' : peek ? ' adm-peek' : ''}" data-round="${f}" ${open || peek ? '' : 'disabled'} aria-label="${i + 1}라운드 ${ROUND_LABEL[f]}${open ? '' : ' (잠김)'}">
@@ -1906,17 +1919,6 @@ function cardHTML(p, opts = {}) {
   const color = esc(a.color || '#4b5563'), av = `<div class="avatar" style="background:${color}">${initials(a.name)}</div>`;
   const src = p.imageId ? imgSrc(p.imageId) : '';
   const ps = t => esc(t || '').split(/\n+/).filter(Boolean).map(x => `<p>${x}</p>`).join('');
-  if (p.format === 'story' && !p.shortEdit?.clips?.length && !p.shortEdit?.bgm) {
-    const slides = slidesOf(p), first = slides[0] || {};
-    return `<div class="post-card story${first.imageId ? '' : ' noimg'}" data-player="story">
-      <div class="story-stage"></div><div class="story-shade"></div>
-      <div class="story-bars">${slides.map(() => '<i><b></b></i>').join('')}</div>
-      <div class="story-head">${whoBtn(p, `${av}<b>${esc(id)}${vbadge(a)}</b>`)}<span class="t story-time">${esc(first.time || p.postedAt || '')}</span><span class="r">${ic('volume-2')}${ic('more-horizontal')}</span></div>
-      <div class="tapzone l" data-tap="prev" aria-label="이전 슬라이드"></div><div class="tapzone r" data-tap="next" aria-label="다음 슬라이드"></div>
-      <div class="pause-ico">${ic('play')}</div>
-      ${p.views ? `<span class="story-seen">${ic('eye')}${esc(p.views)}</span>` : ''}
-      <div class="story-foot"><span class="msg">메시지 보내기</span>${ic('heart')}${ic('send')}</div></div>`;
-  }
   if (p.format === 'news') {
     const related = (S.data?.posts || []).filter(x => x.format === 'news' && x.id !== p.id && x.status === 'approved').slice(0, 3);
     const kind = kindOf(a);
@@ -1940,10 +1942,10 @@ function cardHTML(p, opts = {}) {
     return `<div class="post-card story shorts-card film-story" data-player="shorts">
       <div class="sc-stage"></div><div class="story-shade"></div>
       <div class="story-bars">${scenes.map(() => '<i><b></b></i>').join('')}</div>
-      <div class="story-head">${whoBtn(p, `${av}<b>${esc(id)}${vbadge(a)}</b>`)}<span class="t">${esc(p.postedAt || '')}</span><button type="button" class="short-sound" data-short-sound>소리 끄기</button></div>
+      <div class="story-head">${whoBtn(p, `${av}<b>${esc(id)}${vbadge(a)}</b>`)}<span class="t story-time"></span><button type="button" class="short-sound" data-short-sound>소리 끄기</button></div>
       <button type="button" class="sc-tap" data-tap="toggle" aria-label="재생"></button>
       <div class="short-pages"><button type="button" data-tap="prev" aria-label="이전 장">‹</button><button type="button" data-tap="next" aria-label="다음 장">›</button></div>
-      <div class="pause-ico">${ic('play')}</div><div class="story-foot"><span>${ic('music-2')}${esc(track)}</span></div></div>`;
+      <div class="pause-ico">${ic('play')}</div><button type="button" class="story-replay" data-tap="replay" hidden>다시 보기</button><div class="story-foot"><span>${p.views ? ic('eye')+' '+esc(p.views) : ''}</span><span class="story-page-count"></span></div></div>`;
   }
   const scenes = scenesOf(p), cmN = fmtNum(p.commentCount || (p.comments || []).length || 0);
   return `<div class="post-card shorts-card" data-player="shorts"><div class="sc-stage"></div><div class="sc-shade"></div>
@@ -1956,17 +1958,11 @@ function cardHTML(p, opts = {}) {
 }
 
 // ---------- 플레이어 (스토리 슬라이드·쇼츠 장면 자동 재생) ----------
-const PL = { id: null, kind: null, items: [], idx: 0, playing: false, raf: 0, start: 0, elapsed: 0, dur: 0, root: null, p: null, ended: false };
-function playerMount(root, p, kind, autoplay = true) {
-  playerStop();
-  if(root.dataset.player==='shorts') {
-    PL.root=root;PL.p=p;PL.id=p.id;PL.kind=kind;PL.reel=new ShortPlayer(root,p,autoplay);return;
-  }
-  PL.root = root; PL.p = p; PL.id = p.id; PL.kind = kind; PL.items = kind === 'story' ? slidesOf(p) : scenesOf(p); PL.idx = 0; PL.ended = false;
-  playerShow();
-  if (autoplay) playerPlay(); else root.classList.add('paused');
+const PL = { id:null, kind:null, root:null, reel:null };
+function playerMount(root,p,kind,autoplay=true) {
+  playerStop();PL.root=root;PL.id=p.id;PL.kind=kind;PL.reel=new ShortPlayer(root,p,autoplay);
 }
-function playerStop() { if(PL.reel){PL.reel.stop();PL.reel=null;} PL.playing = false; cancelAnimationFrame(PL.raf); PL.id = null; PL.root = null; }
+function playerStop() { PL.reel?.stop();PL.reel=null;PL.root=null;PL.id=null; }
 function storyStickerHTML(stk) {
   let sticker = '';
   if (stk) {
@@ -1979,51 +1975,11 @@ function storyStickerHTML(stk) {
   }
   return sticker;
 }
-function playerShow() {
-  const root = PL.root, it = PL.items[PL.idx] || {}, src = it.imageId ? imgSrc(it.imageId) : (it.img ? imgSrc(it.img) : '');
-  PL.elapsed = 0; PL.dur = durOf(PL.kind, it.text); PL.start = performance.now();
-  root.querySelector('.story-end')?.remove();
-  if (PL.kind === 'story') {
-    const stage = root.querySelector('.story-stage'), p = PL.p, stk = it.sticker || null;
-    root.classList.toggle('noimg', !src);
-    const sticker = storyStickerHTML(stk);
-    stage.innerHTML = `<div class="story-slide">${src ? `<img class="story-img" src="${src}" alt="" crossorigin="anonymous">` : ''}${it.text ? `<div class="story-text"><span>${esc(it.text)}</span></div>` : ''}${sticker}${PL.idx === 0 && p.tags && !stk ? `<div class="story-tags">${esc(p.tags)}</div>` : ''}</div>`;
-    const t = root.querySelector('.story-time'); if (t) t.textContent = it.time || p.postedAt || '';
-    root.querySelectorAll('.story-bars i b').forEach((b, i) => b.style.width = i < PL.idx ? '100%' : '0');
-  } else {
-    const stage = root.querySelector('.sc-stage'), color = esc((PL.p.author || {}).color || '#4b5563'), kb = ['kb1', 'kb2', 'kb3'][PL.idx % 3];
-    stage.innerHTML = `<div class="sc-scene">${src ? `<img class="sc-img kb" src="${src}" alt="" crossorigin="anonymous" style="animation-name:${kb};animation-duration:${PL.dur + 600}ms">` : `<div class="sc-plain" style="background:linear-gradient(160deg, ${color}, #111)"><span>${esc(it.text || '')}</span></div>`}</div>${src && it.text ? `<div class="sc-cap"><span>${esc(it.text)}</span></div>` : ''}`;
-    root.querySelectorAll('.sc-dots i').forEach((d, i) => d.classList.toggle('on', i === PL.idx));
-    const b = root.querySelector('.sc-prog b'); if (b) b.style.width = '0';
-  }
-  icons();
-}
-function playerTick(ts) {
-  if (!PL.playing || !PL.root) return;
-  const e = PL.elapsed + (ts - PL.start), pct = Math.min(100, e / PL.dur * 100);
-  const bar = PL.kind === 'story' ? PL.root.querySelectorAll('.story-bars i b')[PL.idx] : PL.root.querySelector('.sc-prog b');
-  if (bar) bar.style.width = pct + '%';
-  if (e >= PL.dur) playerNext(true); else PL.raf = requestAnimationFrame(playerTick);
-}
-function playerPlay() { if(PL.reel)return PL.reel.play(); if (PL.playing || !PL.root) return; PL.playing = true; PL.start = performance.now(); PL.root.classList.remove('paused'); PL.raf = requestAnimationFrame(playerTick); }
-function playerPause() { if(PL.reel)return PL.reel.pause(); if (!PL.playing) return; PL.elapsed += performance.now() - PL.start; PL.playing = false; cancelAnimationFrame(PL.raf); PL.root?.classList.add('paused'); }
-function playerToggle() { if(PL.reel)return PL.reel.toggle(); PL.playing ? playerPause() : playerPlay(); }
-function playerNext(auto) {
-  if(PL.reel)return PL.reel.step(1);
-  if (PL.idx < PL.items.length - 1) { PL.idx++; playerShow(); return; }
-  if (PL.kind === 'shorts') { PL.idx = 0; playerShow(); return; }           // 쇼츠는 끝나면 다시 반복
-  const n = neighborPost(1, 'story');                                       // 스토리는 끝나면 다음 계정 스토리로
-  if (n && auto !== 'stay') { openPost(n.id); return; }
-  playerPause(); PL.ended = true;
-  PL.root.querySelectorAll('.story-bars i b').forEach(b => b.style.width = '100%');
-  PL.root.insertAdjacentHTML('beforeend', `<div class="story-end"><b>스토리를 다 봤습니다</b><span class="small" style="opacity:.8">${n ? '' : '마지막 스토리입니다'}</span><button type="button" class="btn" data-tap="replay">${ic('rotate-ccw')}다시 보기</button></div>`); icons();
-}
-function playerPrev() {
-  if(PL.reel)return PL.reel.step(-1);
-  if (PL.idx > 0) { PL.idx--; playerShow(); return; }
-  if (PL.kind === 'story') { const n = neighborPost(-1, 'story'); if (n) { openPost(n.id); return; } }
-  playerShow();
-}
+function playerPlay() { PL.reel?.play(); }
+function playerPause() { PL.reel?.pause(); }
+function playerToggle() { PL.reel?.toggle(); }
+function playerPrev() { PL.reel?.step(-1); }
+function playerNext() { PL.reel?.step(1); }
 function neighborPost(dir, format) {
   const list = feedPosts().filter(p => !format || p.format === format), i = list.findIndex(x => x.id === S.modal);
   return list[i + dir] || null;
@@ -2198,7 +2154,7 @@ document.addEventListener('click', async e => {
   const vote = e.target.closest('[data-vote]'); if (vote) { const poll = vote.closest('.stk-poll'); if (poll && !poll.classList.contains('voted')) { const pa = +poll.dataset.pa; poll.classList.add('voted'); const [ba, bb] = poll.querySelectorAll('button'); ba.querySelector('i').style.width = pa + '%'; bb.querySelector('i').style.width = (100 - pa) + '%'; ba.querySelector('span').textContent += ` ${pa}%`; bb.querySelector('span').textContent += ` ${100 - pa}%`; } return; }
   const rail = e.target.closest('[data-rail]'); if (rail) { if (rail.dataset.rail === 'comments') { const cm = $('#pmBox .sc-cm'); if (cm) { cm.classList.toggle('open'); cm.classList.contains('open') ? playerPause() : playerPlay(); } } if (rail.dataset.rail === 'like') rail.classList.toggle('liked'); return; }
   const tap = e.target.closest('[data-tap]');
-  if (tap) { const t = tap.dataset.tap; if (t === 'next') playerNext('stay'); else if (t === 'prev') playerPrev(); else if (t === 'replay') { PL.idx = 0; PL.ended = false; playerShow(); playerPlay(); } else playerToggle(); return; }
+  if (tap) { const t = tap.dataset.tap; if (t === 'next') playerNext('stay'); else if (t === 'prev') playerPrev(); else if (t === 'replay') { PL.reel?.seek(0); playerPlay(); } else playerToggle(); return; }
   const o = e.target.closest('[data-open]'); if (o) { openPost(o.dataset.open); return; }
   if (e.target === $('#pm')) { closePost(); return; }
   const t = e.target.closest('[data-act]'); if (!t) return;
@@ -2227,16 +2183,17 @@ document.addEventListener('keydown', e => {
   if ($('#pm').hidden || e.target.matches('input, textarea')) return;
   const p = S.data?.posts.find(x => x.id === S.modal), vert = p && p.format !== 'news';
   if (e.key === 'Escape') closePost();
-  else if (e.key === ' ' && vert) { e.preventDefault(); playerToggle(); }
+  else if (e.key === ' ' && vert && !e.target.closest('button,a,select')) { e.preventDefault(); playerToggle(); }
   else if (e.key === 'ArrowRight') vert ? playerNext('stay') : stepPost(1);
   else if (e.key === 'ArrowLeft') vert ? playerPrev() : stepPost(-1);
   else if (e.key === 'ArrowDown' && vert) { e.preventDefault(); stepPost(1, p.format); }
   else if (e.key === 'ArrowUp' && vert) { e.preventDefault(); stepPost(-1, p.format); }
 });
 // 길게 누르면 멈춤(스토리·쇼츠)
-let holdT = 0, held = false;
-document.addEventListener('pointerdown', e => { if (!e.target.closest('.tapzone, .sc-tap')) return; held = false; holdT = setTimeout(() => { held = true; playerPause(); }, 220); });
-document.addEventListener('pointerup', e => { clearTimeout(holdT); if (held) { held = false; playerPlay(); e.target.closest('.tapzone, .sc-tap') && e.target.addEventListener('click', ev => ev.stopPropagation(), { once: true, capture: true }); } });
+let holdT = 0, held = false, resumeHeld = false;
+document.addEventListener('pointercancel', () => { clearTimeout(holdT); if(held && resumeHeld)playerPlay(); held=false; });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.tapzone, .sc-tap')) return; held = false; holdT = setTimeout(() => { resumeHeld=!!PL.reel?.playing; held = true; playerPause(); }, 220); });
+document.addEventListener('pointerup', e => { clearTimeout(holdT); if (held) { held = false; if(resumeHeld)playerPlay(); e.target.closest('.tapzone, .sc-tap') && e.target.addEventListener('click', ev => ev.stopPropagation(), { once: true, capture: true }); } });
 // 마우스 휠로 다음 쇼츠·스토리
 let wheelT = 0;
 document.addEventListener('wheel', e => { const m = e.target.closest('.post-media.vert'); if (!m || Math.abs(e.deltaY) < 30) return; const now = Date.now(); if (now - wheelT < 700) return; wheelT = now; const p = S.data?.posts.find(x => x.id === S.modal); if (p) stepPost(e.deltaY > 0 ? 1 : -1, p.format); }, { passive: true });
@@ -2453,7 +2410,7 @@ function renderWiz() {
   wizInit();
   $('#wizSteps').hidden = true;
   $$('.mk-body .mk-col').forEach(c => c.dataset.on = c.dataset.wstep === 'write' ? '1' : '0');
-  $('#btnSubmit').disabled = S.sending || !!activeUpload() || S.data.phase !== 'make';
+  $('#btnSubmit').disabled = S.sending || S.busy || !!activeUpload() || S.data.phase !== 'make';
   $('#btnSubmit span').textContent = S.editing ? '수정한 글 게시하기' : '게시하기';
   const needW = false, needA = false;
   const mw = $('#moreWrite'), ma = $('#moreAccount');
@@ -2492,7 +2449,9 @@ function fillForm() {
   const isNews = f.format === 'news', isShorts = f.format === 'shorts', isStory = f.format === 'story';
   mountNewsEditor(isNews);
   drawShortEditor();
-  $('#fBodyLabel').hidden = $('#fBody').hidden = isNews;
+  const pageWriting=isStory && !f.shortEdit?.clips?.length;
+  drawStoryWriter(pageWriting);
+  $('#fBodyLabel').hidden = $('#fBody').hidden = isNews || pageWriting;
   $('.preview-head h3').textContent = isNews ? '기사 미리보기' : isStory ? '스토리 미리보기' : '쇼츠 미리보기';
   $('#optFormat').innerHTML = Object.entries(C.FORMATS).map(([k, v]) => `<button type="button" class="opt" data-format="${k}" aria-pressed="${f.format === k}" ${done.has(k) ? 'disabled title="이번 라운드 형식이 아닙니다"' : ''}>${ic(v.icon)}${v.label}</button>`).join('');
   $('#fmtNature').textContent = `${fmt.label}는 ${fmt.where}에 올라갑니다. ${fmt.nature}`;
@@ -2522,15 +2481,15 @@ function fillForm() {
   $('#subheadField').hidden = !isNews; $('#newsExtra').hidden = !isNews; $('#reporterField').hidden = !isNews; $('#commentField').hidden = isStory;
   $('#tagsField').hidden = isNews; $('#likesField').hidden = isNews || isStory; $('#pollField').hidden = !isStory; $('#musicField').hidden = true;
   /* 「더 채우기」 이름은 그 형식에 실제로 있는 칸만 (2026-11-30: 쇼츠·스토리에서도 "인용·숫자 상자"로 나왔음) */
-  if ($('#moreWriteT')) $('#moreWriteT').textContent = isNews ? '추가 항목 (선택)' : '추가 항목 (선택): ' + (isShorts ? '태그·위치·게시 시각·촬영 날짜·장면 사진' : '태그·위치·투표·게시 시각·촬영 날짜·슬라이드 사진');
-  $('#extraRow').hidden = isNews; $('#extraHint').textContent = isStory ? '슬라이드마다 다른 사진을 쓰려면' : '장면마다 다른 사진을 쓰려면';
+  if ($('#moreWriteT')) $('#moreWriteT').textContent = isNews ? '추가 항목 (선택)' : '추가 항목 (선택): ' + (isShorts ? '태그·위치·게시 시각·촬영 날짜·장면 사진' : '태그·위치·투표·게시 시각·촬영 날짜');
+  $('#extraRow').hidden = isNews || pageWriting; $('#extraHint').textContent = isStory ? '슬라이드마다 다른 사진을 쓰려면' : '장면마다 다른 사진을 쓰려면';
   Object.entries(FIELD_MAP).forEach(([id, k]) => { const el = $('#' + id); if (el && document.activeElement !== el) el.value = f[k] || ''; });
   $('#thumb').hidden = !f.imageId; $('#dropCta').hidden = !!f.imageId; if (f.imageId) $('#thumbImg').src = imgSrc(f.imageId);
   $('#extraThumbs').innerHTML = (f.extraImages || []).map((id, i) => `<span class="ex-img"><img src="${imgSrc(id)}" alt=""><button type="button" data-rmextra="${i}" aria-label="사진 빼기">×</button></span>`).join('');
   $('#igcTitle').textContent = S.editing ? '게시물 수정' : `새 ${fmt.label} 만들기`;
   $('#btnCancelEdit').hidden = !S.editing;
   const hasImg = !!(f.thumbImageId || f.imageId);
-  $('#thumbWhere').textContent = isShorts ? '쇼츠 목록에서 보이는 모양' : isNews ? '뉴스 칸에서 보이는 사진·제목' : '스토리 줄의 프로필 동그라미에 사진이 보입니다';
+  $('#thumbWhere').textContent = isShorts ? '쇼츠 목록에서 보이는 모양' : isNews ? '뉴스 칸에서 보이는 사진·제목' : '스토리 목록에 보이는 첫 장입니다';
   $('#optTpl').hidden = !isShorts;
   $('#optTpl').innerHTML = TPL_OPTS.map(([k, l, i]) => `<button type="button" class="tpl-opt" data-tpl="${k}" aria-pressed="${(f.thumbTpl || 'auto') === k}" ${(k !== 'auto' && (k === 'text' ? hasImg : !hasImg)) ? 'disabled' : ''}>${ic(i)}${l}</button>`).join('');
   $('#thumbTitleRow').hidden = isStory;
@@ -2542,6 +2501,7 @@ function previewPost() {
   const f = S.form, stats = [[f.stat1L, f.stat1V], [f.stat2L, f.stat2V]].filter(x => x[0] && x[1]).map(([label, value]) => ({ label, value }));
   return { id: 'preview', order: (S.team || 1) * 7, format: f.format, likes: f.likes, views: f.views, commentCount: f.commentCount, thumbTpl: f.thumbTpl, thumbTitle: f.thumbTitle, thumbImageId: f.thumbImageId,
     author: { name: f.name, handle: f.handle ? '@' + handleOf(f) : '', kind: f.kind, verified: false, joined: f.joined, followers: f.followers, posts: f.posts, bio: f.bio, color: f.color, reporter: f.format === 'news' ? f.reporter : '' },
+    slides:f.format==='story' && !f.shortEdit?.clips?.length ? f.storyPages : undefined,
     shortEdit: f.format === 'news' ? null : f.shortEdit, title: f.title, subhead: f.format === 'news' ? f.subhead : '', body: f.body, tags: f.tags, place: f.place, poll: parsePoll(f.poll), music: f.music, postedAt: f.postedAt, imageId: f.imageId, extraImages: f.extraImages || [], photoTakenAt: f.photoTakenAt,
     quote: f.quoteText ? { text: f.quoteText, who: f.quoteWho } : null, stats, mine: true };
 }
@@ -2579,10 +2539,9 @@ function renderPreview() {
     const html = f.format === 'news' ? newsItemHTML(p) : f.format === 'story' ? storyCardHTML(p) : tileHTML(p);
     $('#thumbPrev').innerHTML = `<div class="cap">${where}에 이렇게 보입니다</div>${html}`;
   } else {
-    const n = isNews ? 0 : scenesOf(p).length;
-    const reel = !isNews && (f.format==='shorts'||p.shortEdit?.clips?.length||p.shortEdit?.bgm);
-    $('#preview').innerHTML = `<div class="post">${cardHTML(p, { static: true, paragraphEditor: isNews })}${reel ? '<div class="short-transport"><button type="button">재생</button><input type="range" min="0" step=".05" value="0" aria-label="재생 위치"><output></output></div>' : ''}</div>${n && !reel ? `<div class="cap">스토리 ${n}장</div>` : ''}`;
-    const card = $('#preview .post-card'); if (card && f.format !== 'news') { playerMount(card, p, f.format, false); }
+    const reel = !isNews;
+    $('#preview').innerHTML = `<div class="post">${cardHTML(p, { static: true, paragraphEditor: isNews })}${reel ? '<div class="short-transport"><button type="button">재생</button><input type="range" min="0" step=".05" value="0" aria-label="재생 위치"><output></output></div>' : ''}</div>`;
+    const card = $('#preview .post-card'); if (card && f.format !== 'news') { playerMount(card, p, f.format, false); if(f.format==='story' && !p.shortEdit?.clips?.length) seekStoryPage(); }
   }
   lucide.createIcons({ attrs: { class: 'icon' } });
 }
@@ -2642,12 +2601,14 @@ function shrink(file) {
     img.src = url;
   });
 }
-async function uploadFile(file, key = 'imageId') {
+async function uploadFile(file, key = 'imageId', page = null) {
   const targetForm = S.form;
   try { S.busy = true; fillForm(); toast('사진을 올리는 중입니다.'); const r = await api('/upload', { team: S.team, dataUrl: await shrink(file) });
     if (S.form !== targetForm) { S.busy = false; return; }
     S.changedWriting = true;
-    if (key === 'extra') { if (!S.form.imageId) S.form.imageId = r.imageId; else if ((S.form.extraImages || []).length < 3) S.form.extraImages.push(r.imageId); else toast('사진은 대표 1장 + 3장까지입니다.'); } else S.form[key] = r.imageId;
+    if (key === 'page') {
+      if (S.form.storyPages?.includes(page)) { page.imageId = r.imageId; updateStoryPage(); }
+    } else if (key === 'extra') { if (!S.form.imageId) S.form.imageId = r.imageId; else if ((S.form.extraImages || []).length < 3) S.form.extraImages.push(r.imageId); else toast('사진은 대표 1장 + 3장까지입니다.'); } else S.form[key] = r.imageId;
     toast('사진을 넣었습니다.'); }
   catch (err) { toast(err.message || '사진을 올리지 못했습니다.'); }
   S.busy = false; fillForm();
@@ -2663,7 +2624,7 @@ $('#btnRmImg').onclick = () => { S.changedWriting = true; S.form.imageId = null;
 function startEdit(id) {
   const p = myPosts().find(x => x.id === id); if (!p) return;
   const s = p.secret || {}, a = p.author || {}, st = p.stats || [];
-  S.form = { format: p.format, shortEdit: p.shortEdit ? structuredClone(p.shortEdit) : undefined, tactic: s.tactic || '', clueCriterion: s.clueCriterion, clueKind: s.clueKind || '', fact: s.fact || '', clue: s.truth === 'real' ? '' : (s.clue || ''), basisNote: s.truth === 'real' ? (s.clue || '') : '', event: s.event || '', truth: s.truth || 'fake', basis: s.truth === 'real' ? (s.fact || s.clue || '') : '',
+  S.form = { format: p.format, storyPages:p.slides?.map(s=>({text:s.text,imageId:s.imageId})), shortEdit: p.shortEdit ? structuredClone(p.shortEdit) : undefined, tactic: s.tactic || '', clueCriterion: s.clueCriterion, clueKind: s.clueKind || '', fact: s.fact || '', clue: s.truth === 'real' ? '' : (s.clue || ''), basisNote: s.truth === 'real' ? (s.clue || '') : '', event: s.event || '', truth: s.truth || 'fake', basis: s.truth === 'real' ? (s.fact || s.clue || '') : '',
     kind: kindOf(a), name: a.name, handle: (a.handle || '').replace(/^@/, ''), joined: a.joined, followers: a.followers, posts: a.posts || '', bio: a.bio || '', color: a.color || SWATCHES[0], reporter: a.reporter || '', likes: p.likes || '', views: p.views || '', commentCount: p.commentCount || '',
     thumbTpl: p.thumbTpl || 'auto', thumbTitle: p.thumbTitle || '', thumbImageId: p.thumbImageId || null, title: p.title || '', subhead: p.subhead || '', body: p.body, tags: p.tags, place: p.place, poll: p.poll ? `${p.poll.q} | ${p.poll.a} | ${p.poll.b}` : '', music: p.music || '', postedAt: p.postedAt, photoTakenAt: p.photoTakenAt, imageId: p.imageId, extraImages: [...(p.extraImages || [])],
     quoteText: p.quote?.text || '', quoteWho: p.quote?.who || '', stat1L: st[0]?.label || '', stat1V: st[0]?.value || '', stat2L: st[1]?.label || '', stat2V: st[1]?.value || '' };
@@ -2673,7 +2634,7 @@ $('#btnCancelEdit').onclick = () => { if (S.writingKey) store(S.writingKey); res
 $('#postForm').addEventListener('submit', async e => {
   e.preventDefault();
   const f = S.form, err = $('#formErr'); err.textContent = '';
-  if (activeUpload()) { err.textContent='업로드가 끝나면 게시할 수 있어요.'; return; }
+  if (S.busy || activeUpload()) { err.textContent='업로드가 끝나면 게시할 수 있어요.'; return; }
   if (!wizCheck('write')) { const message = err.textContent; wizGo('write'); err.textContent = message; return; }
   // 이유·기록부 문서는 배정에서 자동으로 (아이들이 따로 적지 않음, 2026-11-27)
   const asg = S.data.assignment || {}, autoDoc = docTitle(asg.doc) || asg.doc || '기록부', autoWhy = asgWhy(asg);
@@ -2688,7 +2649,7 @@ $('#postForm').addEventListener('submit', async e => {
     await api('/posts', { classId: S.data.classId, assignment: asg.assignmentId || asg.topicId, id: S.editing, team: S.team, format: f.format, author: pv.author,
       likes: f.format === 'news' ? '' : f.likes, views: f.views || '', commentCount: f.format === 'story' ? '' : f.commentCount, thumbTpl: f.thumbTpl || 'auto', thumbTitle: f.thumbTitle || '', thumbImageId: f.thumbImageId || null,
       title: f.format === 'story' ? '' : f.title, subhead: pv.subhead, body: f.body, tags: f.format === 'news' ? '' : f.tags, place: f.place, poll: f.format === 'story' ? pv.poll : null, music: f.format === 'news' ? '' : f.music,
-      shortEdit: f.format === 'news' ? undefined : f.shortEdit,
+      slides:pv.slides, shortEdit: f.format === 'news' ? undefined : f.shortEdit,
       postedAt: f.postedAt, photoTakenAt: f.photoTakenAt, imageId: f.imageId, extraImages: f.format === 'news' ? [] : f.extraImages, quote: f.format === 'news' ? pv.quote : null, stats: f.format === 'news' ? pv.stats : [],
       secret: f.truth === 'real' ? { truth: 'real', tactic: '', clue: f.basisNote.trim(), fact: f.basis, event: '' } : { truth: 'fake', tactic: f.tactic, clue: f.clue.trim(), fact: f.fact, event: (f.event || '').trim() } });
     toast(S.editing ? '고친 내용을 올렸습니다. 관리자가 다시 봅니다.' : '올렸습니다. 관리자가 확인한 뒤 판별을 시작합니다.');
@@ -2794,7 +2755,7 @@ const HELP = [
     ['진짜는 어떻게 만드나요?', '기록에 ‘최대 대기 92분’이라고 쓰였다면 ‘한 번 타려고 줄에서만 1시간 반 넘게!’라고 표현할 수 있어요. ‘모두 두 시간씩 기다렸다’고 쓰면 시간도 대상도 달라져요.'],
     ['게시물이 돌아왔어요', '관리자가 돌려보낸 게시물입니다. 만들기 화면의 안내를 보고 고친 뒤 다시 올립니다.'] ] },
   { id: 'view', icon: 'play', title: '게시물 보기', desc: '스토리 · 쇼츠 · 기사', qs: [
-    ['스토리는 어떻게 넘기나요?', '화면 오른쪽을 누르면 다음, 왼쪽을 누르면 이전 슬라이드입니다. 길게 누르면 멈춥니다.'],
+    ['스토리는 어떻게 넘기나요?', '양옆 화살표로 장을 넘기고 가운데를 눌러 멈춰요. 마지막 장에서 다시 보거나 판별할 수 있어요.'],
     ['쇼츠가 멈췄어요', '화면을 누르면 멈추고 다시 누르면 재생됩니다. 마우스 휠이나 오른쪽 화살표 버튼으로 다음 쇼츠를 봅니다.'],
     ['기사 댓글은 어디 있나요?', '기사를 아래로 내리면 본문, 숫자, 인용, 댓글, 관련 기사가 차례로 나옵니다.'],
     ['게시물을 사진으로 저장할 수 있나요?', '정답 공개 뒤 상세 창에서 이미지로 저장 버튼을 누르면 PNG로 저장됩니다.'] ] },
