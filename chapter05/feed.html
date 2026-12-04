@@ -801,6 +801,23 @@
     .tp-foot { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
     .tp-foot button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
     .tp-foot button:hover { color: var(--ink); }
+    /* 조 계정 만들기 (2026-12-04) */
+    .ac-box { width: min(620px, 100%); gap: 22px; }
+    .ac-sub { margin: 0; color: var(--muted); font-size: 16px; word-break: keep-all; }
+    .ac-ex { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .ac-card { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+    .ac-card .avatar { flex: none; width: 38px; height: 38px; font-size: 15px; }
+    .ac-card div { min-width: 0; display: grid; }
+    .ac-card b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-card small { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-fields { display: grid; gap: 14px; padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
+    .ac-fields label { font-weight: 800; font-size: 15px; }
+    .ac-fields .input { min-height: 48px; font-size: 17px; }
+    .ac-at { display: flex; align-items: center; gap: 8px; } .ac-at span { font-weight: 800; font-size: 18px; color: var(--muted); } .ac-at .input { flex: 1; min-width: 0; }
+    .ac-err { margin: 0; min-height: 20px; text-align: center; color: #b91c1c; font-weight: 700; font-size: 15px; }
+    .tp-foot .ac-go { background: var(--ink); color: var(--surface); border-color: var(--ink); padding: 0 24px; font-size: 16px; }
+    .tp-foot .ac-go:hover { color: var(--surface); opacity: .9; }
+    @media (max-width: 560px) { .ac-ex { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: no-preference) {
       .tp:not([hidden]) .tp-team { animation: tpIn .45s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 28ms); }
       @keyframes tpIn { from { opacity: 0; transform: translateY(10px); } }
@@ -1243,6 +1260,22 @@
       </div>
     </div>
   </div>
+  <div class="tp" id="acctModal" hidden role="dialog" aria-modal="true" aria-labelledby="acTitle">
+    <form class="tp-box ac-box" id="acctForm" autocomplete="off">
+      <div class="tp-head"><div class="tp-logo">Dorogram</div><h2 id="acTitle">우리 조 계정을 만들어 주세요</h2><p class="ac-sub">우리 조가 만든 글은 이 계정 이름으로 올라갑니다.</p></div>
+      <div class="ac-ex" aria-label="계정 예시">
+        <div class="ac-card"><span class="avatar" style="background:#ea580c">롤</span><div><b>롤코타는남자</b><small>@coaster_guy</small></div></div>
+        <div class="ac-card"><span class="avatar" style="background:#7c3aed">도</span><div><b>도로랜드 덕후</b><small>@doro_lover</small></div></div>
+        <div class="ac-card"><span class="avatar" style="background:#0f766e">섬</span><div><b>섬여행 브이로그</b><small>@island_vlog</small></div></div>
+      </div>
+      <div class="ac-fields">
+        <div class="field"><label for="acName">계정 이름</label><input class="input" id="acName" maxlength="12" placeholder="예: 관람차 탐험대"></div>
+        <div class="field"><label for="acHandle">아이디 (영어 소문자, 숫자, _)</label><div class="ac-at"><span>@</span><input class="input" id="acHandle" maxlength="20" placeholder="예: wheel_team" inputmode="latin" autocapitalize="off" spellcheck="false"></div></div>
+      </div>
+      <p class="ac-err" id="acErr" role="alert"></p>
+      <div class="tp-foot"><button class="ac-go" type="submit">계정 만들고 시작하기</button><button type="button" id="acBack">조 다시 고르기</button></div>
+    </form>
+  </div>
   <div class="modal" id="friendDlg" hidden role="dialog" aria-modal="true" aria-labelledby="friendTitle"><div class="modal-box friend-box"><div class="fr-head"><h2 id="friendTitle">친구 추가</h2><button type="button" class="pm-x fr-x" data-act="friend-close" aria-label="닫기"><i data-lucide="x" class="icon"></i></button></div><div class="fr-list" id="friendList"></div></div></div>
   <div class="modal" id="albumDlg" hidden role="dialog" aria-modal="true" aria-labelledby="albumTitle"><div class="modal-box alb-box">
     <div class="dlg-head"><h2 id="albumTitle">도로랜드 사진첩</h2><button type="button" class="dlg-x" data-plus="album-close" aria-label="닫기"><i data-lucide="x" class="icon"></i></button></div>
@@ -1377,6 +1410,7 @@ function leaveAdmin() {
   document.body.classList.remove('admin'); S.fmt = null; $('#sbAdminTxt').textContent = '관리자'; $('#sbAdset').hidden = true; $('#navAdset').hidden = true; showTab('feed'); $('#teamModal').hidden = false;
 }
 async function initTeam() {
+  initAcct();
   $('#btnTeacher').onclick = () => { $('#teamModal').hidden = true; showTab('admin'); };
   try { AD.key = sessionStorage.getItem('dorogram-admin'); } catch (e) {}
   $('#teamChip').onclick = $('#sbTeam').onclick = () => $('#teamModal').hidden = false;
@@ -1391,6 +1425,18 @@ async function initTeam() {
   renderTeamGrid(n);
   if (fixed !== null && fixed !== '' && +fixed >= 0 && +fixed <= n) setTeam(+fixed, true);
   else { $('#teamModal').hidden = false; refresh(); }
+}
+function initAcct() {
+  $('#acBack').onclick = () => { $('#acctModal').hidden = true; $('#teamModal').hidden = false; };
+  $('#acHandle').addEventListener('input', e => { const v = e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, ''); if (v !== e.target.value) e.target.value = v; });
+  $('#acctForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('#acName').value.trim(), handle = $('#acHandle').value.trim(), err = $('#acErr');
+    if (name.length < 2) { err.textContent = '계정 이름을 두 글자 이상 써 주세요.'; $('#acName').focus(); return; }
+    if (!/^[a-z0-9_.]{3,20}$/.test(handle)) { err.textContent = '아이디는 영어 소문자, 숫자, _ 로 3~20자를 써 주세요.'; $('#acHandle').focus(); return; }
+    try { await api('/account', { team: S.team, name, handle }); err.textContent = ''; $('#acName').value = $('#acHandle').value = ''; refresh(); }
+    catch (x) { err.textContent = x.message; }
+  });
 }
 function setTeam(t, silent) {
   S.enteringTeam = true;
@@ -1434,6 +1480,12 @@ async function refresh() {
     S.data = d; S.version = d.version;
     if (teamsChanged) renderTeamGrid(d.teamCount);
     if (S.team && S.team > d.teamCount) { S.team = null; $('#teamModal').hidden = false; }
+    /* 조를 고른 뒤 계정이 없으면 계정부터 만든다 (2026-12-04 사용자) */
+    const needAcct = !!S.team && !isAdmin() && !d.account;
+    if (needAcct && $('#acctModal').hidden) { $('#acErr').textContent = ''; $('#acctModal').hidden = false; setTimeout(() => $('#acName').focus(), 50); }
+    if (!needAcct) $('#acctModal').hidden = true;
+    if (needAcct) S.acctPending = true;
+    else if (S.acctPending) { S.acctPending = false; S.enteringTeam = true; return refresh(); }
     if (stageChanged || teamEntered || changedAssignment) {
       $('#shortAudition')?.pause();recordClose();playerStop();
       S.tut = null; $('#tut').hidden = true; $('#miDlg').hidden = true;
@@ -1442,7 +1494,7 @@ async function refresh() {
     }
     if (changedAssignment && $('#cameraDialog').open) $('#cameraDialog').close();
     if (!S.form || roundChanged || changedAssignment) { resetForm(); restoreWriting(key); }
-    const followStage = (stageChanged || teamEntered || (changedAssignment && key)) && !isAdmin() && (S.team || S.screen) && $('#teamModal').hidden;
+    const followStage = (stageChanged || teamEntered || (changedAssignment && key)) && !isAdmin() && (S.team || S.screen) && $('#teamModal').hidden && !needAcct;
     if (followStage) {
       /* 관리자가 단계를 넘기면 아이들 노트북·진행 화면이 지금 할 화면으로 따라감 */
       const say = { read: `${ROUND_LABEL[d.round]} 예시가 열렸어요`, make: `우리 조 ${ROUND_LABEL[d.round]}를 만들 시간이에요`, judge: `다른 조 ${ROUND_LABEL[d.round]}를 판별할 시간이에요`, reveal: '정답 공개!' }[d.phase];
@@ -2463,6 +2515,9 @@ function fillForm() {
   $('#optFormat').innerHTML = Object.entries(C.FORMATS).map(([k, v]) => `<button type="button" class="opt" data-format="${k}" aria-pressed="${f.format === k}" ${done.has(k) ? 'disabled title="이번 라운드 형식이 아닙니다"' : ''}>${ic(v.icon)}${v.label}</button>`).join('');
   $('#fmtNature').textContent = `${fmt.label}는 ${fmt.where}에 올라갑니다. ${fmt.nature}`;
   $('#optKind').innerHTML = Object.entries(C.AUTHOR_KINDS).map(([k, v]) => `<button type="button" class="opt" data-kind="${k}" aria-pressed="${f.kind === k}">${ic(v.icon)}${v.label}</button>`).join('');
+  if (!f.name && d.account) {   /* 우리 조가 만든 계정으로 올린다 (2026-12-04 사용자) */
+    Object.assign(f, { name: d.account.name, handle: d.account.handle, kind: 'person', reporter: '', joined: '2026.10', followers: ['312', '1,204', '87', '2,140', '560', '45', '933', '1,780'][((S.team || 1) - 1) % 8] });
+  }
   if (!f.name) {
     const assignment = d.assignment?.assignmentId || '';
     const number = assignment ? parseInt(assignment.slice(-2), 16) : (S.team || 1) - 1;
@@ -2756,7 +2811,7 @@ const HELP = [
     ['조회수가 많으면 진짜인가요?', '아닙니다. 조회수와 좋아요는 판별 기준이 아닙니다.'],
     ['자료실에 없는 내용이면요?', '사건 이름이나 날짜로 다시 찾아보세요. 글 속 사건·숫자·시간이 실제 기록과 맞는지 확인하세요.'] ] },
   { id: 'make', icon: 'square-plus', title: '만들기', desc: '주제 확인 · 글쓰기 · 게시', qs: [
-    ['순서가 어떻게 되나요?', '뉴스는 제목과 본문 두 문단을 쓰고 바로 게시합니다. 언론사와 기자 이름은 자동으로 붙습니다. 쇼츠와 스토리는 직접 찍거나 올린 영상을 편집해 게시할 수 있어요. 영상이 없으면 글과 사진으로 만드세요. 게시 계정은 자동으로 붙어요.'],
+    ['순서가 어떻게 되나요?', '뉴스는 제목과 본문 두 문단을 쓰고 바로 게시합니다. 쇼츠와 스토리는 직접 찍거나 올린 영상을 편집해 게시할 수 있어요. 영상이 없으면 글과 사진으로 만드세요. 글은 우리 조가 만든 계정 이름으로 올라가요.'],
     ['몇 개를 만드나요?', '라운드마다 조당 1개입니다. 한 대는 쓰고 한 대는 자료실을 찾는 식으로 나누면 좋습니다.'],
     ['가짜는 어떻게 만드나요?', '없던 사건을 지어내고 진짜 세부(기구 이름, 날짜, 숫자)로 포장합니다. 배정 카드에서 실제 기록과 어떤 점이 다른지 확인하세요.'],
     ['진짜는 어떻게 만드나요?', '기록에 ‘최대 대기 92분’이라고 쓰였다면 ‘한 번 타려고 줄에서만 1시간 반 넘게!’라고 표현할 수 있어요. ‘모두 두 시간씩 기다렸다’고 쓰면 시간도 대상도 달라져요.'],

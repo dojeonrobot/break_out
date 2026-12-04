@@ -65,6 +65,7 @@ VERDICTS = {'real', 'fake', 'unsure'}
 THUMB_TPLS = {'auto', 'frame', 'full', 'cam', 'pola', 'collage', 'black', 'text'}
 CRITERIA = {'who', 'when', 'witness', 'cross'}
 AUTHOR_KINDS = {'official', 'press', 'creator', 'person'}   # 공식 계정·언론사·크리에이터·일반 계정
+RESERVED_HANDLES = {'doroland', 'doroilbo', 'seohaenews', 'coaster_guy', 'dorogram_admin'}   # 자료실 등록 계정과 관리자 계정
 MAX_EXTRA_IMAGES = 3
 # 아이들이 입력하는 AI 프롬프트에서 막을 말 (모델 자체 안전 필터와 별도로 한 번 더 거른다)
 BLOCKED_WORDS = ['피가', '피투성', '시체', '죽이', '살인', '총으로', '칼로', '야한', '벗은', '나체', '대통령', '연예인',
@@ -561,6 +562,10 @@ def state_for(team, admin=False):
     res.update(classId=DB['classId'], timer=stage_timer().copy(), serverTime=now_ms())
     res['progress'] = round_progress()
     res['covers'] = round_covers()
+    if team:
+        res['account'] = (DB.get('accounts') or {}).get(str(team))
+    if admin:
+        res['accounts'] = DB.get('accounts') or {}
     asg = (DB.get('assign') or {}).get(DB.get('round')) or {}
     if team and DB['phase'] in ('make', 'judge', 'reveal'):
         res['assignment'] = asg_view(asg.get(str(team)), DB['round'])
@@ -828,7 +833,7 @@ class Handler(BaseHTTPRequestHandler):
         routes = {
             '/api/ch5/shorts/start': self.short_upload, '/api/ch5/shorts/chunk': self.short_upload,
             '/api/ch5/shorts/finish': self.short_upload, '/api/ch5/shorts/status': self.short_upload,
-            '/api/ch5/writing': self.writing, '/api/ch5/admin/timer': self.admin_timer,
+            '/api/ch5/writing': self.writing, '/api/ch5/admin/timer': self.admin_timer, '/api/ch5/account': self.account,
             '/api/ch5/upload': self.upload, '/api/ch5/posts': self.save_post, '/api/ch5/judge': self.judge,
             '/api/ch5/ai/image': self.ai_image, '/api/ch5/ai/polish': self.ai_polish,
             '/api/ch5/admin/phase': self.admin_phase, '/api/ch5/admin/moderate': self.admin_moderate,
@@ -912,6 +917,28 @@ class Handler(BaseHTTPRequestHandler):
         state = ch5_media.job(base,key,team,assignment,UPLOAD_DIR,start=action=='finish')
         self.send_json(state)
 
+    def account(self, b):
+        """조가 처음 들어올 때 만드는 게시 계정. 그 조의 글은 모두 이 이름으로 올라간다."""
+        team = clean_team(b.get('team'))
+        if not team:
+            raise ValueError('조를 먼저 골라 주세요.')
+        name = re.sub(r'\s+', ' ', clean_text(b.get('name'), 12))
+        handle = clean_text(b.get('handle'), 20).lstrip('@').lower()
+        if len(name) < 2:
+            raise ValueError('계정 이름을 두 글자 이상 써 주세요.')
+        if not re.fullmatch(r'[a-z0-9_.]{3,20}', handle):
+            raise ValueError('아이디는 영어 소문자, 숫자, _ 로 3~20자를 써 주세요.')
+        if handle in RESERVED_HANDLES:
+            raise ValueError('이미 있는 계정의 아이디예요. 다른 아이디를 써 주세요.')
+        with lock:
+            accounts = DB.setdefault('accounts', {})
+            for t, a in accounts.items():
+                if t != str(team) and (a.get('handle') == handle or a.get('name') == name):
+                    raise ValueError('다른 조가 먼저 쓴 이름이에요. 다른 이름을 써 주세요.')
+            accounts[str(team)] = {'name': name, 'handle': handle}
+            save_and_broadcast()
+            self.send_json({'account': accounts[str(team)]})
+
     def save_post(self, b):
         team = clean_team(b.get('team'))
         if not team:
@@ -952,6 +979,9 @@ class Handler(BaseHTTPRequestHandler):
                        'clueKind': clean_text(secret.get('clueKind'), 40), 'fact': clean_text(secret.get('fact'), 300),
                        'event': clean_text(secret.get('event'), 120), 'topicId': '', 'topicTitle': ''},   # 2026-11-10: 지어낸 사건(가짜) 또는 진짜 사건, 근거·어긋난 기록부 문서, 이유
         }
+        acct = (DB.get('accounts') or {}).get(str(team))
+        if acct:   # 조가 만든 계정으로 올린다 (2026-12-04 사용자)
+            post['author'].update(name=acct['name'], handle='@' + acct['handle'], kind='person', reporter='')
         if fmt == 'story' and isinstance(b.get('slides'), list) and b['slides']:
             slides = []
             for slide in b['slides']:
