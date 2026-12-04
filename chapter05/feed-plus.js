@@ -105,7 +105,7 @@ function abHTML(d) {
     const truth = truthOf(cur), s = cur.secret || {};
     const dots = teams.map(t => { const j = (d.judgments || {})[`${cur.id}:${t}`];
       const cls = t === cur.team ? 'au' : !j ? '' : !q.revealed ? 'on' : j.verdict === truth ? 'on' : 'no';
-      const txt = t === cur.team ? '작성 조' : !j ? '기다림' : !q.revealed ? '제출' : j.verdict === truth ? '맞힘' : '속음';
+      const txt = t === cur.team ? '작성 조' : !j ? '미제출' : !q.revealed ? '제출 완료' : j.verdict === truth ? '맞힘' : '속음';
       return `<i class="${cls}"><b>${t}</b>${txt}</i>`; }).join('');
     left = `<div class="ab-quiz"><div class="ab-card ab-q"><div class="ab-qhd"><span class="no">문제 ${q.idx + 1} / ${q.total}</span><b>${cur.team}조 글</b>${truthChip(truth)}<button type="button" class="btn btn-ghost" data-open="${cur.id}">${ic('maximize-2')}크게 보기</button></div>
         <div class="ab-post">${cur.imageId ? `<img src="${imgSrc(cur.imageId)}" alt="">` : '<span class="ph"></span>'}<div><b>${esc(cur.title || (cur.body || '').split('\n')[0] || '')}</b><small>${esc((cur.author || {}).name || '')} · ${esc(s.topicTitle || '')}</small></div></div>

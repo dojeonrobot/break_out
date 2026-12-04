@@ -957,7 +957,9 @@ class Handler(BaseHTTPRequestHandler):
                        'kind': a.get('kind') if a.get('kind') in AUTHOR_KINDS else 'person', 'verified': False,
                        'joined': clean_text(a.get('joined'), 20), 'followers': clean_text(a.get('followers'), 12),
                        'posts': clean_text(a.get('posts'), 10), 'bio': clean_text(a.get('bio'), 80),
-                       'color': clean_text(a.get('color'), 12), 'reporter': clean_text(a.get('reporter'), 20)},
+                       'color': clean_text(a.get('color'), 12), 'reporter': clean_text(a.get('reporter'), 20),
+                       # 기사 지면에 찍히는 신문 이름. 조가 고르거나 직접 쓴다 (2026-12-04 사용자)
+                       'press': re.sub(r'\s+', ' ', clean_text(a.get('press'), 12)) if fmt == 'news' else ''},
             'subhead': clean_text(b.get('subhead'), 120),
             'quote': clean_quote(b.get('quote')),
             'stats': clean_stats(b.get('stats')),

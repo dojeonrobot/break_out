@@ -87,7 +87,7 @@
     {"file": "seed_images/s-police-main.jpg", "title": "난간에서 바다를 바라보는 승객"}
   ],
   "날씨·자연": [
-    {"file": "seed_images/t-fog-main.jpg", "title": "안개로 뿌옇게 변한 창밖"},
+    {"file": "seed_images/t-fog-window.jpg", "title": "안개로 뿌옇게 변한 창밖"},
     {"file": "album_photos/weather.jpg", "title": "먹구름 아래 바닷가 등대", "source": "http://www.flickr.com/photos/132271845@N05/48665646507", "creator": "WISEBUYS21", "license": "CC0-1.0"},
     {"file": "album_photos/umbrella.jpg", "title": "투명 우산에 맺힌 빗방울", "source": "https://stocksnap.io/photo/rain-umbrella-KU7VC6HZWJ", "creator": "Freddie Marriage", "license": "CC0-1.0"},
     {"file": "album_photos/tracks.jpg", "title": "모래사장에 남은 발자국", "source": "https://stocksnap.io/photo/footprints-sand-GBUFTJIRSS", "creator": "Sergei Gussev", "license": "CC0-1.0"},
