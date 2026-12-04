@@ -92,7 +92,7 @@ function abHTML(d) {
   const cols = n <= 6 ? 3 : 4, dense = n > 8;
   let left;
   if (d.phase === 'read') {
-    const seeds = d.posts.filter(p => p.seed && p.format === f);
+    const seeds = d.posts.filter(p => p.seed && p.format === f).sort((a, b) => a.order - b.order);
     left = `<div class="ab-tgrid ab-minis" style="--cols:${n <= 8 ? 4 : 6}" aria-label="조별 예시 ${L} 진행">${teams.map(t => { const marks = seeds.map(p => { const j = (d.judgments || {})[`${p.id}:${t}`]; return !j ? '' : j.verdict === truthOf(p) ? 'on' : 'no'; }), k = marks.filter(Boolean).length, all = seeds.length > 0 && marks.every(m => m === 'on'); return `<article class="ab-card ab-mini${all ? ' all' : ''}"><header><b>${t}조</b><span>${k}<small> / ${seeds.length}개</small></span></header><div class="ab-seg" role="img" aria-label="맞힘 ${marks.filter(m => m === 'on').length}개, 틀림 ${marks.filter(m => m === 'no').length}개">${marks.map(m => `<i class="${m}"></i>`).join('')}</div></article>`; }).join('')}</div>`;
   } else if (d.phase === 'make') {
     left = `<div class="ab-tgrid${dense ? ' dense' : ''}" style="--cols:${cols}">${teams.map(t => { const a = asg[String(t)], p = postOf(t), ret = p && p.status === 'returned', ok = p && !ret && p.reviewed;
