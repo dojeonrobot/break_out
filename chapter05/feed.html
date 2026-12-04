@@ -1832,6 +1832,8 @@ function boardHTML() {
 
 
 // ---------- 튜토리얼: 예시 보기는 한 장에 네 가지 (2026-12-04), 판별은 네 장 ----------
+const WHY_LABEL = { real: '진짜라고 생각한 이유', fake: '가짜라고 생각한 이유', '': '그렇게 생각한 이유' };
+const WHY_HINT = { real: '기록과 같은 점을 한 줄로 써요', fake: '기록과 다른 점을 한 줄로 써요', '': '진짜인지 가짜인지 먼저 골라요' };
 const READ_GUIDES = {
   news: [['예시 뉴스','기사를 읽고 기록과 비교해요.','','뉴스 보러 가기',[
     ['기사 읽기','무슨 일이 발생했는지 확인해요.'],
@@ -2038,9 +2040,9 @@ function judgeHTML(p) {
   const vbtn = (v, l, i) => `<button type="button" class="vd" data-act="verdict" data-id="${p.id}" data-v="${v}" aria-pressed="${dft.verdict === v}">${ic(i)}${l}</button>`;
   return `<div class="judge">${mine ? `<div class="done-judge"><span class="muted">우리 조 판정</span>${verdictBadge(mine.verdict)}</div>` : `<p class="judge-q">게시물 속 사건은 실제로 일어났나요?</p>`}
     <div class="judge-row seg">${vbtn('real', '진짜', 'circle-check')}${vbtn('fake', '가짜', 'circle-x')}</div>
-    <div class="flabel">자료실에서 고른 문서 또는 단서 한 줄 (선택)</div>
+    <label class="flabel" for="why-${p.id}" data-why>${WHY_LABEL[dft.verdict || '']}</label>
     <p class="small muted" role="status" data-evidence-for="${esc(p.id)}"${dft.doc ? '' : ' hidden'}>${esc(dft.doc || '')}</p>
-    <input class="input" data-act="reason" data-id="${p.id}" maxlength="80" placeholder="찾은 단서 한 줄" value="${esc(dft.reason || '')}" aria-label="찾은 단서 한 줄">
+    <input class="input" id="why-${p.id}" data-act="reason" data-id="${p.id}" maxlength="80" placeholder="${WHY_HINT[dft.verdict || '']}" value="${esc(dft.reason || '')}">
     <p class="err" data-err="${p.id}"></p><div><button type="button" class="btn btn-primary" data-act="submit-judge" data-id="${p.id}">${dft.verdict === 'real' ? '진짜로 제출' : dft.verdict === 'fake' ? '가짜로 제출' : '판정 제출'}</button></div></div>`;
 }
 /* 해설: 긴 글을 문장 단위로 쪼개 목록으로. 첫 문장("가짜입니다." 같은 판정)은 머리띠가 대신하므로 뺀다 */
@@ -2172,6 +2174,7 @@ document.addEventListener('click', async e => {
     for (const button of $$('[data-act="verdict"]', group)) button.setAttribute('aria-pressed', String(button === t));
     $('[data-act="submit-judge"]', group).textContent = t.dataset.v === 'real' ? '진짜로 제출' : '가짜로 제출';
     $('[data-err]', group).textContent = '';
+    $('[data-why]', group).textContent = WHY_LABEL[t.dataset.v]; $('[data-act="reason"]', group).placeholder = WHY_HINT[t.dataset.v];
   }
   if (act === 'crit') { (S.draft[id] ||= {}).criterion = t.dataset.c; renderModal(); }
   if (act === 'submit-judge') submitJudge(id, t);
@@ -2206,6 +2209,7 @@ document.addEventListener('wheel', e => { const m = e.target.closest('.post-medi
 async function submitJudge(id, btn) {
   const dft = S.draft[id] || {}, errEl = $(`[data-err="${id}"]`);
   if (!dft.verdict) { errEl.textContent = '진짜인지 가짜인지 골라 주세요.'; return; }
+  if ((dft.reason || '').trim().length < 2) { errEl.textContent = '이유를 한 줄로 써 주세요.'; $(`[data-act="reason"][data-id="${id}"]`)?.focus(); return; }
   btn.disabled = true;
   try { const result = await api('/judge', { team: S.team, postId: id, verdict: dft.verdict, criterion: 'cross', reason: dft.reason || '', doc: dft.doc || '' }); delete S.draft[id]; if (result.alreadySubmitted) toast('우리 조가 이미 제출한 답을 확인하세요.'); else if (!S.data.posts.find(x => x.id === id)?.seed) toast('제출했습니다. 다른 조를 기다리는 중입니다.'); await refresh(); }
   catch (err) { errEl.textContent = err.message; btn.disabled = false; }
