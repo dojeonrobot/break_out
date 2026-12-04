@@ -2517,7 +2517,8 @@ function fillForm() {
   $('#optFormat').innerHTML = Object.entries(C.FORMATS).map(([k, v]) => `<button type="button" class="opt" data-format="${k}" aria-pressed="${f.format === k}" ${done.has(k) ? 'disabled title="이번 라운드 형식이 아닙니다"' : ''}>${ic(v.icon)}${v.label}</button>`).join('');
   $('#fmtNature').textContent = `${fmt.label}는 ${fmt.where}에 올라갑니다. ${fmt.nature}`;
   $('#optKind').innerHTML = Object.entries(C.AUTHOR_KINDS).map(([k, v]) => `<button type="button" class="opt" data-kind="${k}" aria-pressed="${f.kind === k}">${ic(v.icon)}${v.label}</button>`).join('');
-  if (!f.name && d.account) {   /* 우리 조가 만든 계정으로 올린다 (2026-12-04 사용자) */
+  /* 우리 조가 만든 계정으로 올린다 (2026-12-04 사용자). 복구한 옛 초안에 정해 둔 계정(항구뉴스24 등)이 남아 있어도 조 계정으로 바꾼다. 게시한 글을 고칠 때만 저장된 계정을 둔다. */
+  if (d.account && !S.editing && (f.name !== d.account.name || f.handle !== d.account.handle)) {
     Object.assign(f, { name: d.account.name, handle: d.account.handle, kind: 'person', reporter: '', joined: '2026.10', followers: ['312', '1,204', '87', '2,140', '560', '45', '933', '1,780'][((S.team || 1) - 1) % 8] });
   }
   if (!f.name) {
