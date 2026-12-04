@@ -103,7 +103,7 @@
   <a class="skip" href="#main">본문으로 건너뛰기</a>
   <header class="top">
     <div class="top-in">
-      <a class="brand" href="archive.html" id="brand"><b>도로랜드 자료실</b><small>운영실 공개 문서</small></a>
+      <a class="brand" href="archive.html" id="brand"><b>도로랜드 자료실</b><small>운영실 문서와 외부 글</small></a>
       <form class="search" id="searchForm" role="search">
         <i data-lucide="search" class="icon"></i>
         <label class="sr" for="q">자료실 검색</label>
@@ -178,9 +178,9 @@
   function listHTML(list, toks) {
     const chips = [['all', '전체']].concat(Object.entries(TYPES).map(([k, v]) => [k, v.label]));
     const counts = Object.fromEntries(chips.map(([k]) => [k, search(S.q, k).length]));
-    const ex = ['키링 400', '막배', '사자', '블루웨이브', '입장권', '분실물', '100만', '야간개장', '@doroilbo'];
+    const ex = ['키링 400', '막배', '귀신', '사자','블루웨이브', '입장권', '분실물', '100만', '야간개장', '@doroilbo'];
     const head = S.q ? `<h1>「${esc(S.q)}」 검색 결과</h1><p class="lead">${list.length}건. 글에 나온 숫자나 시간이 문서 안에서 노랗게 표시됩니다.</p>`
-      : `<h1>도로랜드 자료실</h1><p class="lead">도로랜드 운영실이 공개한 기록부, 보도자료, 통계, 시설 목록입니다. 게시물에 나온 사건과 숫자가 여기 있는지, 있다면 똑같은지 확인합니다.</p><div class="ex">예시 ${ex.map(x => `<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+      : `<h1>도로랜드 자료실</h1><p class="lead">도로랜드 운영실이 공개한 기록부, 보도자료, 통계, 시설 목록과 도로랜드를 다룬 외부 글을 모았습니다. 누가 쓴 글인지 보고, 게시물의 사건과 숫자를 운영실 기록과 비교합니다.</p><div class="ex">예시 ${ex.map(x => `<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
     return `${head}
       <div class="types" role="group" aria-label="문서 종류">${chips.map(([k, l]) => `<button type="button" data-type="${k}" aria-pressed="${S.type === k}">${l}<span>${counts[k]}</span></button>`).join('')}</div>
       <div class="list-h">${S.q ? '' : `<b>${S.type === 'all' ? '전체 문서' : TYPES[S.type].label}</b> 최근 등록 순`}</div>
@@ -205,14 +205,14 @@
       <button type="button" class="back" id="backBtn">${ic('arrow-left')}${S.q ? `「${esc(S.q)}」 검색 결과로` : '문서 목록으로'}</button>
       <div class="doc-top"><b>${TYPES[d.type].label}</b><span>문서 번호 ${esc(d.id.toUpperCase())}</span>${d.complete ? '<span class="complete">해당 기간의 전체 기록</span>' : ''}</div>
       <h1>${hl(d.title, toks)}</h1>
-      <p class="by"><span>등록 ${fmtDate(d.date)}</span><span>${esc(D.org)} ${esc(d.dept)}</span></p>
+      <p class="by">${d.type === 'outside' ? `<span>올린 날 ${fmtDate(d.date)}</span><span>쓴 사람 ${esc(d.by || '')} · ${esc(d.dept)}</span>` : `<span>등록 ${fmtDate(d.date)}</span><span>${esc(D.org)} ${esc(d.dept)}</span>`}</p>
       <p class="summary">${hl(d.summary, toks)}</p>
       ${(d.body || []).map(p => `<p>${hl(p, toks)}</p>`).join('')}
       ${tables}
       ${(d.tags || []).length ? `<div class="tags">${d.tags.map(t => `<button type="button" data-q="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : ''}
       ${rel.length ? `<div class="related"><h2>관련 문서</h2><ul>${rel.map(x => `<li><button type="button" data-doc="${x.id}">${esc(x.title)}</button></li>`).join('')}</ul></div>` : ''}
       ${channel ? '<div><button type="button" class="go" id="useEvidence">이 문서를 근거로 선택</button> <span id="evidenceStatus" role="status"></span></div>' : ''}
-      <div class="doc-foot"><span>ⓒ ${esc(D.org)} · 이 문서의 숫자는 ${fmtDate(d.date)} 기준입니다.</span><code>archive.html#doc=${esc(d.id)}</code></div>
+      <div class="doc-foot"><span>${d.type === 'outside' ? '자료실이 모아 둔 외부 글입니다. 운영실이 쓰거나 확인한 글이 아닙니다.' : `ⓒ ${esc(D.org)} · 이 문서의 숫자는 ${fmtDate(d.date)} 기준입니다.`}</span><code>archive.html#doc=${esc(d.id)}</code></div>
     </article>`;
   }
 

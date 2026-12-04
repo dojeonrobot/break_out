@@ -279,7 +279,7 @@ function miRender() {
   const title = parts ? parts[1] : fullTitle, sub = parts?.[2];
   const tag = `<span class="mi-tag"><b>${S.team}조 미션</b>${esc(round)}</span>`;
   const content = `<div class="mi-split mi-one"><section class="mi-poster">${photo ? `<img src="${esc(imgSrc(photo.img))}" alt="">` : ''}${tag}<div class="mi-caption"><span>우리 조 주제</span><h2 id="miTitle">${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div></section>
-    <section class="mi-brief"><div class="mi-label">${ic('pen-line')}${mission.team}</div><h3 class="mi-task">${mission.aim}</h3>
+    <section class="mi-brief"><div class="mi-label">${ic('pen-line')}${mission.team}</div><h3 class="mi-task">${mission.aim}</h3>${a.desc ? `<p class="mi-desc">${esc(a.desc)}</p>` : ''}
       ${fact ? `<section class="mi-facts">${missionFacts(a, fact)}${a.doc ? `<a class="mi-doc" href="${esc(docUrl(a.doc))}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a>` : ''}</section>` : ''}
       <ol class="tg-steps mi-steps" aria-label="${order}">${steps.map(([label,how]) => `<li><b>${label}</b><span>${how}</span></li>`).join('')}</ol>
       <p class="mi-score">다른 조가 <strong>‘${real ? '가짜' : '진짜'}’</strong>를 고르면 그 조마다 1점을 받아요.</p></section></div>`;

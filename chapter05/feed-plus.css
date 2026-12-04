@@ -254,6 +254,8 @@
 .mi-one .mi-task { font-size:30px; } .mi-one .mi-facts { margin-top:16px; padding-top:14px; }
 .mi-doc { display:inline-flex; align-items:center; gap:6px; margin-top:10px; color:#91d5ff; font-size:14px; font-weight:700; } .mi-doc .icon { width:16px; height:16px; }
 .mi-steps { margin-top:18px; } .mi-steps li { padding:10px 0; font-size:16px; grid-template-columns:26px 132px 1fr; }
+.mi-brief > p.mi-desc { margin:12px 0 0; font-size:17px; line-height:1.7; color:#e6edf0; word-break:keep-all; }
+@media (max-width:700px) { .mi-brief > p.mi-desc { font-size:15px; } }
 .mi-brief > p.mi-score { margin-top:12px; padding-top:12px; border-top:1px solid #343d42; font-size:15px; color:#d0dadf; } .mi-score strong { color:#91d5ff; }
 @media (max-width:700px) { .mi-one { min-height:0; } .mi-one .mi-brief { padding:17px 18px; } .mi-one .mi-task { font-size:23px; } .mi-steps li { grid-template-columns:22px 1fr; font-size:15px; } }
 .tg-one { min-height:470px; grid-template-columns:38% 62%; } .tg-one .tg-copy { padding:36px 44px; }

@@ -131,7 +131,7 @@ def load_topics():
         for fmt in out.values():
             for kind in ('real', 'fake'):
                 for tp in fmt.get(kind, []):
-                    tp.setdefault('keep', ''); tp.setdefault('catch', ''); tp.setdefault('tip', '')
+                    tp.setdefault('keep', ''); tp.setdefault('catch', ''); tp.setdefault('tip', ''); tp.setdefault('desc', '')
                     # brief: 옛 화면·옛 배정과 맞추려고 한 줄로도 둔다 (요령은 넣지 않음)
                     tp.setdefault('brief', ('그대로 쓸 것: ' + tp['keep']) if tp['keep'] else ('실제 기록: ' + tp['catch']) if tp['catch'] else '')
         return out
@@ -145,7 +145,7 @@ TOPICS = load_topics()
 def topic_fields(topic):
     """배정에 실어 보내는 주제 칸. keep=그대로 쓸 것, catch=들통나는 곳, tip=쓰는 요령(해설에는 안 나옴)."""
     return {'topicId': topic.get('id', ''), 'title': topic.get('title', ''), 'doc': topic.get('doc', ''), 'brief': topic.get('brief', ''),
-            'keep': topic.get('keep', ''), 'catch': topic.get('catch', ''), 'tip': topic.get('tip', '')}
+            'keep': topic.get('keep', ''), 'catch': topic.get('catch', ''), 'tip': topic.get('tip', ''), 'desc': topic.get('desc', '')}
 
 
 def asg_view(a, fmt):
