@@ -27,7 +27,7 @@
 .ab-go { min-height: 52px; padding: 0 22px; font-size: 17px; font-weight: 800; border-radius: 12px; }
 .ab-next small { font-size: 12.5px; color: var(--muted); text-align: right; }
 .ab-sub { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
-.ab-sub .btn { min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+.ab-sub .btn { min-height: 32px; padding: 0 10px; font-size: 12.5px; } .ab-sub .ab-reset { color: var(--fake); }
 .ab-end { font-weight: 800; font-size: 15px; text-align: right; }
 .ab-body { display: grid; gap: 14px; min-height: 0; }
 .ab-side { display: grid; gap: 12px; align-content: start; min-height: 0; }
@@ -238,9 +238,17 @@
 .tg-answers { display:flex; flex-wrap:wrap; gap:8px; margin:15px 0; }
 .tg-answers span { padding:5px 10px; border-radius:6px; background:#222a2e; border:1px solid #48545b; font-size:14px; }
 .tg-answers span:last-child { color:#8ae5b6; border-color:#436c56; }
+.photo-tut .tut-box.tut-wide { width:min(1040px,100%); }
+.tg-one { min-height:470px; grid-template-columns:38% 62%; } .tg-one .tg-copy { padding:36px 44px; }
+.tg-one .tg-copy h2 { font-size:34px; margin:8px 0 22px; }
+.tg-steps { list-style:none; counter-reset:tg; margin:0; padding:0; display:grid; }
+.tg-steps li { counter-increment:tg; display:grid; grid-template-columns:26px 108px 1fr; align-items:baseline; padding:14px 0; border-top:1px solid #343d42; font-size:17px; line-height:1.55; }
+.tg-steps li::before { content:counter(tg); color:#65c0fc; font-weight:800; font-variant-numeric:tabular-nums; }
+.tg-steps b { color:#fff; font-weight:750; } .tg-steps span { color:#d0dadf; }
 @media(max-width:650px) {
   .photo-tut { padding:8px; } .photo-tut .tut-box { max-height:calc(100dvh - 16px); }
   .tg-split { display:block; min-height:0; } .tg-poster { padding:14px 18px; min-height:142px; gap:19px; }
   .tg-poster .mi-caption h2 { font-size:21px; } .tg-copy { padding:18px; } .tg-copy h2 { font-size:25px; } .tg-copy p { font-size:15px; }
+  .tg-one .tg-copy { padding:18px; } .tg-one .tg-copy h2 { font-size:25px; margin-bottom:10px; } .tg-steps li { grid-template-columns:22px 1fr; padding:10px 0; font-size:15px; } .tg-steps span { grid-column:2; }
 }
 .make-head .tut-again { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); display: grid; place-items: center; cursor: pointer; }

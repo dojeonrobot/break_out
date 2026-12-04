@@ -11,7 +11,7 @@ function asgLinesHTML(a) {
 function asgWhy(a) { return (a.truth === 'real' ? a.keep : a.catch) || a.brief || a.title || ''; }
 
 // ---------- 관리자 진행판 ----------
-const AB_SHORT = { read: '예시', make: '만들기', judge: '판별', reveal: '공개' };
+const AB_SHORT = { read: '예제', make: '실습', judge: '판별', reveal: '결과' };
 const truthChip = t => `<span class="ab-chip ${t === 'real' ? 'real' : 'fake'}">${C.MISSION[t]?.team || '배정 전'}</span>`;
 const agoText = ms => { const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? '방금 올림' : `${m}분 전 올림`; };
 const teamsText = ts => ts.map(t => t + '조').join('·');
@@ -81,6 +81,7 @@ function abHTML(d) {
     if (q && q.idx > 0 && !q.done) sub = `<button type="button" class="btn btn-ghost" data-quiz="prev">${ic('chevron-left')}이전 문제</button>` + sub;
   }
   else nb = next ? big(`data-step="${next.join(':')}"`, `다음: ${esc(stepName(...next))}`) : '<div class="ab-end">모든 라운드가 끝났습니다</div>';
+  sub += `<button type="button" class="btn btn-ghost ab-reset" data-abreset>${ic('rotate-ccw')}전부 초기화</button>`;
   const top = `<div class="ab-card ab-top"><div><div class="ab-now"><h2>${esc(stepName(d.phase, f))}</h2><span>${sum}</span></div><div class="ab-steps">${steps}</div></div>
     <div class="ab-next">${nb}${note ? `<small>${note}</small>` : ''}${sub ? `<div class="ab-sub">${sub}</div>` : ''}</div></div>`;
 
@@ -128,6 +129,8 @@ function abHTML(d) {
     ${d.phase === 'reveal' ? '' : `<div class="ab-card"><h3>${ic('trophy')}누적 점수</h3>${rank.length ? `<div class="ab-rank">${rank.map((r, i) => `<div><span>${i + 1}위 ${r.team}조</span><b>${r.total}점</b></div>`).join('')}</div>` : '<p class="small muted" style="margin:8px 0 0">첫 문제를 마감하면 나옵니다.</p>'}</div>`}</div>`;
   return top + `<div class="ab-body">${left}${side}</div>`;
 }
+
+document.addEventListener('click', e => { if (e.target.closest('[data-abreset]')) $('#adResetBtn').click(); });
 
 /* 설정 탭: 조 수 · 단계 바로 가기 · 올라온 게시물 지우기 */
 function adSetRender(d) {
