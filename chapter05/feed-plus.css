@@ -58,6 +58,12 @@
 .ab-tc footer .ab-endr { margin-left: auto; } .ab-tc footer .ab-pass { background: var(--real-bg); color: var(--real); }
 .ab-tc.ok { border-color: var(--real); box-shadow: 0 0 0 1px var(--real); } .ab-tc.ret { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
 .ab-num { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; } .ab-num small { font-size: 15px; color: var(--muted); font-weight: 700; }
+.ab-tgrid.ab-minis, body.admin .ab-tgrid.ab-minis { height: auto; grid-auto-rows: auto; gap: 10px; align-self: start; align-content: start; }
+.ab-mini { padding: 12px 14px; display: grid; gap: 9px; min-width: 0; }
+.ab-mini header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ab-mini b { font-size: 17px; font-weight: 900; } .ab-mini span { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; } .ab-mini small { color: var(--muted); font-weight: 700; }
+.ab-seg { display: flex; gap: 4px; } .ab-seg i { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-2); } .ab-seg i.on { background: var(--real); }
+.ab-mini.all { border-color: var(--real); }
 .ab-tgrid.dense .ab-tc footer { flex-wrap: nowrap; gap: 4px; } .ab-tgrid.dense .ab-tc footer .btn { padding: 0 9px; font-size: 12px; min-height: 32px; } .ab-tgrid.dense .ab-tc footer .btn .icon { width: 15px; height: 15px; } .ab-tgrid.dense .ab-tc footer .ab-chip { padding: 2px 6px; }
 .ab-tgrid.dense .ab-tc { padding: 9px 12px; gap: 5px; } .ab-tgrid.dense .ab-topic { -webkit-line-clamp: 1; } .ab-tgrid.dense .ab-pv img, .ab-tgrid.dense .ab-pv .ph { height: 36px; }
 

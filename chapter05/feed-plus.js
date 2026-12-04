@@ -89,7 +89,7 @@ function abHTML(d) {
   const cols = n <= 6 ? 3 : 4, dense = n > 8;
   let left;
   if (d.phase === 'read') {
-    left = `<div class="ab-tgrid${dense ? ' dense' : ''}" style="--cols:${cols}">${teams.map(t => `<article class="ab-card ab-tc"><header><b>${t}조</b></header><p class="ab-topic">예시 ${L} 풀어 보기</p><div class="ab-num">${seedDone[t] || 0}<small> / ${seedIds.size}개</small></div><footer></footer></article>`).join('')}</div>`;
+    left = `<div class="ab-tgrid ab-minis" style="--cols:${n <= 8 ? 4 : 6}" aria-label="조별 예시 ${L} 진행">${teams.map(t => { const k = seedDone[t] || 0, all = seedIds.size > 0 && k >= seedIds.size; return `<article class="ab-card ab-mini${all ? ' all' : ''}"><header><b>${t}조</b><span>${k}<small> / ${seedIds.size}개</small></span></header><div class="ab-seg" aria-hidden="true">${[...seedIds].map((_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</div></article>`; }).join('')}</div>`;
   } else if (d.phase === 'make') {
     left = `<div class="ab-tgrid${dense ? ' dense' : ''}" style="--cols:${cols}">${teams.map(t => { const a = asg[String(t)], p = postOf(t), ret = p && p.status === 'returned', ok = p && !ret && p.reviewed;
       const pv = !p ? `<div class="ab-pv none"><span class="ph"></span><div>${(d.writingTeams || []).includes(t) ? '작성 시작' : '작성 전'}</div></div>`
