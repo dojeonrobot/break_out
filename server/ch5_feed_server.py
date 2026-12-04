@@ -935,7 +935,10 @@ class Handler(BaseHTTPRequestHandler):
             for t, a in accounts.items():
                 if t != str(team) and (a.get('handle') == handle or a.get('name') == name):
                     raise ValueError('다른 조가 먼저 쓴 이름이에요. 다른 이름을 써 주세요.')
-            accounts[str(team)] = {'name': name, 'handle': handle}
+            # 가입 날짜는 계정을 처음 만든 달(한국 시각). 이름을 다시 정해도 처음 날짜를 둔다 (2026-12-04 사용자)
+            import datetime
+            joined = (accounts.get(str(team)) or {}).get('joined') or (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).strftime('%Y.%m')
+            accounts[str(team)] = {'name': name, 'handle': handle, 'joined': joined}
             save_and_broadcast()
             self.send_json({'account': accounts[str(team)]})
 
@@ -1177,9 +1180,11 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('없는 조입니다.')
             if any(p for p in quiz_posts() if p['team'] == team):
                 raise ValueError('이미 글을 올린 조는 바꿀 수 없습니다.')
-            pool = [t for t in TOPICS.get(DB['round'], {}).get(cur['truth'], []) if t['id'] != cur['topicId']]
+            # 다른 조가 이번 라운드에 맡은 주제는 뽑지 않는다 (2026-12-04 사용자: 조끼리 주제가 겹치면 안 됨)
+            taken = {a.get('topicId') for k, a in asg.items() if k != str(team) and isinstance(a, dict)}
+            pool = [t for t in TOPICS.get(DB['round'], {}).get(cur['truth'], []) if t['id'] != cur['topicId'] and t['id'] not in taken]
             if not pool:
-                raise ValueError('바꿀 주제가 없습니다.')
+                raise ValueError('남은 주제가 없습니다. 다른 조가 모두 쓰고 있습니다.')
             t = random.choice(pool)
             cur.pop('started', None)
             cur.update(topic_fields(t), assignmentId=uuid.uuid4().hex)
