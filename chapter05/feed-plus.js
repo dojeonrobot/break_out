@@ -278,18 +278,12 @@ function miRender() {
   const parts = fullTitle.match(/^(.+?[.!?])\s+(.+)$/u);
   const title = parts ? parts[1] : fullTitle, sub = parts?.[2];
   const tag = `<span class="mi-tag"><b>${S.team}조 미션</b>${esc(round)}</span>`;
-  let content;
-  if (!MI.i) {
-    content = `<div class="mi-split"><section class="mi-poster">${photo ? `<img src="${esc(imgSrc(photo.img))}" alt="">` : ''}${tag}<div class="mi-caption"><span>우리 조 주제</span><h2 id="miTitle">${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div></section>
-      <section class="mi-brief"><div class="mi-label">${ic('pen-line')}${mission.team}</div><h3 class="mi-task">${mission.aim}</h3><p>${mission.rule}</p>${fact ? `<section class="mi-facts">${missionFacts(a, fact)}</section>` : ''}</section></div>`;
-  } else if (MI.i === 1) {
-    content = `<section class="mi-detail">${tag}<h2 id="miTitle">${order}</h2><ol>${steps.map(([label,how]) => `<li><b>${label}</b><span>${how}</span></li>`).join('')}</ol>${a.tip ? `<p class="mi-tip">${esc(a.tip)}</p>` : ''}</section>`;
-  } else {
-    content = `<section class="mi-detail">${tag}<h2 id="miTitle">${mission.check}</h2><div class="mi-review">${fact ? `<section class="mi-facts">${missionFacts(a,fact)}</section>` : ''}${a.doc ? `<a class="btn btn-ghost" href="${esc(docUrl(a.doc))}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a>` : ''}</div><p>다른 조가 <strong>‘${real ? '가짜' : '진짜'}’</strong>를 고르면, 그 조마다 우리 조가 1점을 받아요.</p></section>`;
-  }
-  const labels = ['우리 조 미션',order,'마지막 확인'];
-  const last = MI.i === 2, next = MI.i === 0 ? order + ' 보기' : '마지막 확인';
-  $('#miBox').innerHTML = `<div class="mi-scroll">${content}</div><div class="mi-foot"><span class="mi-count" aria-label="3단계 중 ${MI.i+1}단계">${MI.i+1} / 3</span><span class="mi-bars" aria-hidden="true">${labels.map((_,i) => `<i class="${i===MI.i?'on':''}"></i>`).join('')}</span><span class="mi-stage">${labels[MI.i]}</span><div class="mi-actions">${MI.i ? '<button type="button" class="btn btn-ghost" data-plus="mi-prev">이전</button>' : ''}<button type="button" class="btn btn-primary" data-plus="${last?'mi-close':'mi-next'}">${last ? (fmt==='news' ? '글 쓰러 가기' : ROUND_LABEL[fmt]+' 만들기') : next}${ic('arrow-right')}</button></div></div>`;
+  const content = `<div class="mi-split mi-one"><section class="mi-poster">${photo ? `<img src="${esc(imgSrc(photo.img))}" alt="">` : ''}${tag}<div class="mi-caption"><span>우리 조 주제</span><h2 id="miTitle">${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div></section>
+    <section class="mi-brief"><div class="mi-label">${ic('pen-line')}${mission.team}</div><h3 class="mi-task">${mission.aim}</h3>
+      ${fact ? `<section class="mi-facts">${missionFacts(a, fact)}${a.doc ? `<a class="mi-doc" href="${esc(docUrl(a.doc))}" target="_blank" rel="noopener">${ic('file-text')}기록부 문서 열기</a>` : ''}</section>` : ''}
+      <ol class="tg-steps mi-steps" aria-label="${order}">${steps.map(([label,how]) => `<li><b>${label}</b><span>${how}</span></li>`).join('')}</ol>
+      <p class="mi-score">다른 조가 <strong>‘${real ? '가짜' : '진짜'}’</strong>를 고르면 그 조마다 1점을 받아요.</p></section></div>`;
+  $('#miBox').innerHTML = `<div class="mi-scroll">${content}</div><div class="mi-foot"><div class="mi-actions"><button type="button" class="btn btn-primary" data-plus="mi-close">${fmt==='news' ? '글 쓰러 가기' : ROUND_LABEL[fmt]+' 만들기'}${ic('arrow-right')}</button></div></div>`;
   const img = $('#miBox .mi-poster img');
   if (img) img.onerror = () => { img.hidden = true; };
   icons();
@@ -386,8 +380,6 @@ document.addEventListener('click', e => {
     if (S.data.phase === 'make' && S.team && S.tab !== 'make') { S.fmt = curRound(); showTab('make'); }
     $('#makeHead [data-act="tut-again"]')?.focus({preventScroll:true});
   }
-  else if (a === 'mi-next' && MI.i < 2) { MI.i++; miRender(); }
-  else if (a === 'mi-prev' && MI.i > 0) { MI.i--; miRender(); }
 });
 document.addEventListener('input', e => {
   const fr = e.target.dataset && e.target.dataset.frame; if (fr) { FR.v[fr] = e.target.value; $('#frameErr').textContent = ''; frameRender(); return; }

@@ -249,6 +249,13 @@
 .tg-answers span { padding:5px 10px; border-radius:6px; background:#222a2e; border:1px solid #48545b; font-size:14px; }
 .tg-answers span:last-child { color:#8ae5b6; border-color:#436c56; }
 .photo-tut .tut-box.tut-wide { width:min(1040px,100%); }
+#miBox { width:min(1080px,100%); }
+.mi-one { grid-template-columns:38% 62%; min-height:500px; } .mi-one .mi-brief { padding:30px 40px; }
+.mi-one .mi-task { font-size:30px; } .mi-one .mi-facts { margin-top:16px; padding-top:14px; }
+.mi-doc { display:inline-flex; align-items:center; gap:6px; margin-top:10px; color:#91d5ff; font-size:14px; font-weight:700; } .mi-doc .icon { width:16px; height:16px; }
+.mi-steps { margin-top:18px; } .mi-steps li { padding:10px 0; font-size:16px; grid-template-columns:26px 132px 1fr; }
+.mi-brief > p.mi-score { margin-top:12px; padding-top:12px; border-top:1px solid #343d42; font-size:15px; color:#d0dadf; } .mi-score strong { color:#91d5ff; }
+@media (max-width:700px) { .mi-one { min-height:0; } .mi-one .mi-brief { padding:17px 18px; } .mi-one .mi-task { font-size:23px; } .mi-steps li { grid-template-columns:22px 1fr; font-size:15px; } }
 .tg-one { min-height:470px; grid-template-columns:38% 62%; } .tg-one .tg-copy { padding:36px 44px; }
 .tg-one .tg-copy h2 { font-size:34px; margin:8px 0 22px; }
 .tg-steps { list-style:none; counter-reset:tg; margin:0; padding:0; display:grid; }
