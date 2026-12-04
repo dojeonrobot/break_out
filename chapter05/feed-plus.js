@@ -82,8 +82,11 @@ function abHTML(d) {
   }
   else nb = next ? big(`data-step="${next.join(':')}"`, `다음: ${esc(stepName(...next))}`) : '<div class="ab-end">모든 라운드가 끝났습니다</div>';
   sub += `<button type="button" class="btn btn-ghost ab-reset" data-abreset>${ic('rotate-ccw')}전부 초기화</button>`;
+  const tm = d.timer || {};
+  const tmBox = `<div class="ab-tm"><h3>${ic('timer')}${STEP_LABEL[d.phase]} 남은 시간</h3><div class="ab-timer" id="abTimer">--:--</div>
+    <div class="ab-tbtns"><button type="button" class="btn btn-ghost" data-tm="add">+3분</button><button type="button" class="btn btn-ghost" data-tm="pause">${tm.left != null ? '계속' : '멈춤'}</button><button type="button" class="btn btn-ghost" data-tm="reset">다시</button></div></div>`;
   const top = `<div class="ab-card ab-top"><div><div class="ab-now"><h2>${esc(stepName(d.phase, f))}</h2><span>${sum}</span></div><div class="ab-steps">${steps}</div></div>
-    <div class="ab-next">${nb}${note ? `<small>${note}</small>` : ''}${sub ? `<div class="ab-sub">${sub}</div>` : ''}</div></div>`;
+    ${tmBox}<div class="ab-next">${nb}${note ? `<small>${note}</small>` : ''}${sub ? `<div class="ab-sub">${sub}</div>` : ''}</div></div>`;
 
   // 왼쪽: 단계에 따라 조 카드 / 판별 현황판 / 점수표
   const cols = n <= 6 ? 3 : 4, dense = n > 8;
@@ -114,20 +117,7 @@ function abHTML(d) {
     left = `<div class="ab-scores">${abScoreTbl(`${roundIdx(f) + 1}라운드 ${L}`, d.roundScores || [], false)}${abScoreTbl('누적', d.scores || [], true)}</div>`;
   }
 
-  // 오른쪽: 남은 시간 · 지금 할 일 · 누적 점수
-  const tm = d.timer || {}, li = (ok, t) => `<li class="${ok ? 'ok' : ''}">${ic(ok ? 'circle-check' : 'circle')}<span>${t}</span></li>`;
-  const tried = teams.filter(t => seedDone[t]).length;
-  const todo = d.phase === 'read' ? [li(tried === n, `조마다 예시 풀어 보기 (${tried} / ${n}개 조)`), li(false, '시간이 끝나면 「만들기 시작」')]
-    : d.phase === 'make' ? [li(up.length > 0 && reviewed === up.length, `올라온 글 검토 (${up.length}개 중 ${reviewed}개 끝)`), ...(returned ? [li(false, `돌려보낸 글 ${returned}개 다시 올라오는지 보기`)] : []), li(!missing.length, missing.length ? `${teamsText(missing)} 도와주기` : '모든 조가 올림'), li(false, '시간이 끝나면 「판별 시작」')]
-    : d.phase === 'judge' ? (q && cur && !q.done ? [li(!waiters.length, waiters.length ? `${teamsText(waiters)} 제출 기다리기` : '모든 조 제출'), li(!!q.revealed, '「마감하고 정답 공개」'), li(false, q.idx + 1 >= q.total ? '해설을 읽고 「라운드 점수 공개」' : '해설을 읽고 「다음 문제」')] : [li(false, q ? '「라운드 점수 공개」' : '「판별 시작」')])
-    : [li(true, '라운드 점수 발표'), li(false, next ? `「${esc(stepName(...next))}」 열기` : '마무리')];
-  const rank = (d.scores || []).filter(r => r.total > 0).slice(0, 3);
-  const side = `<div class="ab-side">
-    <div class="ab-card"><h3>${ic('timer')}${STEP_LABEL[d.phase]} 남은 시간</h3><div class="ab-timer" id="abTimer">--:--</div>
-      <div class="ab-tbtns"><button type="button" class="btn btn-ghost" data-tm="add">+3분</button><button type="button" class="btn btn-ghost" data-tm="pause">${tm.left != null ? '계속' : '멈춤'}</button><button type="button" class="btn btn-ghost" data-tm="reset">다시</button></div></div>
-    <div class="ab-card"><h3>${ic('list-checks')}지금 할 일</h3><ul class="ab-todo">${todo.join('')}</ul></div>
-    ${d.phase === 'reveal' ? '' : `<div class="ab-card"><h3>${ic('trophy')}누적 점수</h3>${rank.length ? `<div class="ab-rank">${rank.map((r, i) => `<div><span>${i + 1}위 ${r.team}조</span><b>${r.total}점</b></div>`).join('')}</div>` : '<p class="small muted" style="margin:8px 0 0">첫 문제를 마감하면 나옵니다.</p>'}</div>`}</div>`;
-  return top + `<div class="ab-body">${left}${side}</div>`;
+  return top + `<div class="ab-body">${left}</div>`;
 }
 
 document.addEventListener('click', e => { if (e.target.closest('[data-abreset]')) $('#adResetBtn').click(); });

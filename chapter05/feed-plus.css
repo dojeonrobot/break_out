@@ -35,6 +35,9 @@
 .ab h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 7px; } .ab h3 .icon { width: 18px; height: 18px; }
 .ab-timer { font-size: 40px; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; margin: 4px 0 8px; }
 .ab-timer.over { color: var(--fake); }
+.ab-tm { display: grid; grid-template-columns: auto auto; column-gap: 12px; align-items: center; justify-content: start; }
+.ab-tm h3 { grid-column: 1 / -1; margin: 0; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; } .ab-tm h3 .icon { width: 15px; height: 15px; }
+.ab-tm .ab-timer { margin: 0; font-size: 38px; } .ab-tm .ab-tbtns { display: grid; gap: 4px; } .ab-tm .ab-tbtns .btn { min-height: 26px; padding: 0 10px; font-size: 12px; }
 .ab-tbtns { display: flex; gap: 6px; } .ab-tbtns .btn { min-height: 36px; padding: 0 12px; font-size: 13px; }
 .ab-todo { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; font-size: 13.5px; line-height: 1.45; }
 .ab-todo li { display: flex; gap: 8px; align-items: flex-start; } .ab-todo .icon { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--muted); }
@@ -99,9 +102,10 @@
 
 @media (min-width: 1024px) {
   .ab { margin: 0; }
-  .ab-top { grid-template-columns: minmax(0, 1fr) auto; }
-  .ab-next { justify-items: end; min-width: 250px; }
-  .ab-body { grid-template-columns: minmax(0, 1fr) 280px; }
+  .ab-top { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 22px; }
+  .ab-next { justify-items: end; min-width: 220px; }
+  .ab-tm { align-self: stretch; align-content: center; padding: 0 22px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .ab-body { grid-template-columns: minmax(0, 1fr); }
   .ab-quiz { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .ab-scores { grid-template-columns: 1fr 1fr; }
   /* 노트북 한 화면: 진행판은 스크롤 없이 화면 높이에 맞춘다 */
