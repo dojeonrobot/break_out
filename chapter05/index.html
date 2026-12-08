@@ -583,18 +583,23 @@ body.sim #simFx{display:block}
 #cinemaEnd.go .in{animation:ceShake .34s linear .72s}
 #cinemaEnd.go .flash{animation:ceFlash .4s ease-out .72s}
 #cinemaEnd.go .ring{animation:ceRing .55s ease-out .72s}
-#cinemaEnd.go h1{animation:rise .55s 1.2s both}
+#cinemaEnd.go .line{animation:rise .55s 1.2s both}
+#cinemaEnd.go .cap{animation:rise .55s 1.35s both}
 #cinemaEnd.go button{animation:rise .55s 1.55s both}
 @keyframes ceBg{from{opacity:0}to{opacity:1}}
 @keyframes ceStamp{0%{opacity:0;transform:scale(2.9) rotate(-9deg);filter:blur(7px)}72%{opacity:1;transform:scale(.93);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
 @keyframes ceShake{0%{transform:translate(7px,9px)}25%{transform:translate(-6px,-5px)}50%{transform:translate(4px,3px)}75%{transform:translate(-2px,-2px)}100%{transform:none}}
 @keyframes ceFlash{0%{opacity:.26}100%{opacity:0}}
 @keyframes ceRing{0%{opacity:.8;transform:translate(-50%,-50%) rotate(-7deg) scale(.7)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(1.75)}}
-@media (prefers-reduced-motion:reduce){#cinemaEnd.go .bg,#cinemaEnd.go .stampBox,#cinemaEnd.go .in,#cinemaEnd.go .flash,#cinemaEnd.go .ring,#cinemaEnd.go h1,#cinemaEnd.go button{animation:none}}
+@media (prefers-reduced-motion:reduce){#cinemaEnd.go .bg,#cinemaEnd.go .stampBox,#cinemaEnd.go .in,#cinemaEnd.go .flash,#cinemaEnd.go .ring,#cinemaEnd.go .line,#cinemaEnd.go .cap,#cinemaEnd.go button{animation:none}}
 #cinemaEnd[hidden]{display:none}
 #cinemaEnd .in{position:relative;display:grid;gap:clamp(16px,3.4vh,30px);justify-items:center;width:100%;padding:0 12px;box-sizing:border-box}
-#cinemaEnd h1{margin:clamp(14px,3vh,26px) 0 0;font:700 clamp(26px,4.2vw,50px)/1.2 var(--sans);letter-spacing:-.01em;word-break:keep-all;text-shadow:0 2px 14px rgba(3,8,26,.8)}
-#cinemaEnd button{border:0;border-radius:999px;padding:13px 26px;min-height:44px;background:#fff;color:#0a1524;font:700 16px var(--sans)}
+/* the lines under the stamp (user picked sian A, 2026-12-08): one thin spaced line between two rules, a small mono caption, a text button with an underline */
+#cinemaEnd .line{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6vw,18px);margin-top:clamp(12px,3vh,30px);color:#f3ead9;max-width:100%}
+#cinemaEnd .line::before,#cinemaEnd .line::after{content:'';flex:0 0 clamp(24px,7vw,90px);height:1px;background:rgba(243,234,217,.55)}
+#cinemaEnd h1{margin:0;font:600 clamp(18px,2.4vw,30px)/1.2 var(--sans);letter-spacing:.32em;text-indent:.32em;color:#f3ead9;white-space:nowrap;text-shadow:0 2px 12px rgba(3,8,26,.7)}
+#cinemaEnd .cap{margin-top:calc(clamp(16px,3.4vh,30px)*-.3);font:500 clamp(10px,1vw,13px) var(--mono);letter-spacing:.34em;text-indent:.34em;color:rgba(243,234,217,.7)}
+#cinemaEnd button{border:0;border-bottom:1px solid rgba(243,234,217,.6);border-radius:0;padding:10px 6px;min-height:44px;background:none;color:#f3ead9;font:600 15px var(--sans);letter-spacing:.08em;cursor:pointer}
 /* walk mode: first person as a character */
 #walkHud{position:fixed;left:0;right:0;top:calc(68px + env(safe-area-inset-top,0px));margin-inline:auto;width:fit-content;max-width:calc(100% - 32px);z-index:21;display:flex;align-items:center;gap:14px;padding:8px 10px 8px 16px;border-radius:999px;box-sizing:border-box;background:rgba(8,13,24,.84);border:1px solid rgba(159,246,255,.28);color:#f4f7ff;box-shadow:0 14px 34px -18px #000,inset 0 1px 0 rgba(159,246,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #walkHud b{white-space:nowrap}#walkHud .hint{min-width:0;word-break:keep-all}
@@ -874,7 +879,7 @@ body.island #panel,body.sim #panel{display:none}
 <button id="simBtn" type="button" aria-pressed="false"><i></i>환원 시뮬레이터<em>OFF</em></button>
 </div>
 <div id="restoreDlg" role="dialog" aria-modal="true"><div class="in"><small>ALL RECORDS BACK</small><div id="restoreGlyph"></div><h1>기록이 모두 돌아왔습니다</h1><p id="restoreP">일루아를 환원할 준비가 끝났습니다.</p><div class="row"><button type="button" class="go" id="restoreGo">환원하기</button><button type="button" class="later" id="restoreLater">나중에</button></div></div></div>
-<div id="cineBars" aria-hidden="true"></div><div id="cinema" hidden><video id="cinemaV" playsinline preload="auto"></video><button type="button" class="skip" id="cinemaSkip">건너뛰기</button><div id="cinemaEnd" hidden><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="stampRough" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".02 .05" numOctaves="3" seed="11" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 7.4" result="a"/><feComposite in="d" in2="a" operator="in"/></filter></svg><div class="bg"></div><div class="flash"></div><div class="in"><div class="stampBox"><span class="ring"></span><div class="stamp" role="img" aria-label="SCAN BREAK COMPLETE"><small>SCAN BREAK</small>COMPLETE</div></div><h1>일루아 환원 작전 성공</h1><button type="button" id="cinemaX">처음 화면으로</button></div></div></div>
+<div id="cineBars" aria-hidden="true"></div><div id="cinema" hidden><video id="cinemaV" playsinline preload="auto"></video><button type="button" class="skip" id="cinemaSkip">건너뛰기</button><div id="cinemaEnd" hidden><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="stampRough" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".02 .05" numOctaves="3" seed="11" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 7.4" result="a"/><feComposite in="d" in2="a" operator="in"/></filter></svg><div class="bg"></div><div class="flash"></div><div class="in"><div class="stampBox"><span class="ring"></span><div class="stamp" role="img" aria-label="SCAN BREAK COMPLETE"><small>SCAN BREAK</small>COMPLETE</div></div><div class="line"><h1>일루아 환원 작전 성공</h1></div><small class="cap">OPERATION ILUA · RESTORED</small><button type="button" id="cinemaX">처음 화면으로</button></div></div></div>
 <div id="simHud" aria-live="polite"><div><small>VOID · RESTORATION SIMULATOR</small><h2>일루아 환원 시뮬레이터</h2><span id="simStat"></span></div><b id="simN">0 / 3</b><div class="cells" id="simCells"></div></div>
 <div id="simFx" aria-hidden="true"></div>
 <div id="arrFlash" aria-hidden="true"></div>

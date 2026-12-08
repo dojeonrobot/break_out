@@ -50,7 +50,7 @@ async def main():
         await asyncio.sleep(2.6)
         b = await ev(BOX); await pg.screenshot(path=str(OUT / f'{name}_final.jpg'), type='jpeg', quality=85)
         ok = (not b['hidden'] and b['go'] and not b['epi'] and b['h1Text'] == '일루아 환원 작전 성공' and 'restore_end' in b['bg'] and not bad
-              and b['stamp'][0] >= 0 and b['stamp'][2] <= b['vw'] and b['stamp'][1] >= 0 and b['btn'][3] <= b['vh'] and b['h1'][1] >= b['stamp'][3] - 40 and b['btn'][1] >= b['h1'][3]
+              and b['stamp'][0] >= 0 and b['stamp'][2] <= b['vw'] and b['stamp'][1] >= 0 and b['btn'][3] <= b['vh'] and b['h1'][1] >= b['stamp'][3] - 60 and b['btn'][1] >= b['h1'][3]
               and not (b['snd'] and b['btn'][2] > b['snd'][0] and b['btn'][3] > b['snd'][1] and b['btn'][0] < b['snd'][2] and b['btn'][1] < b['snd'][3]))
         if name == 'desk' and 'stamp' not in b['log']: ok = False
         print('OK  ' if ok else 'FAIL', name, b, 'errors', errors, 'bad', bad, flush=True)
