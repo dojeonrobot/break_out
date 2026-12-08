@@ -7312,6 +7312,57 @@ function restoreFxBuild(){ if(RESTORE_FX) return RESTORE_FX; const root = new TH
     end: Math.max(...parts.map(p=> p.t0 + p.dur)) };
   let last = null; islAnim.push(tt=>{ const dt = last == null ? 0 : Math.min(Math.max(tt - last, 0), 0.05); last = tt; if(root.visible && F.phase !== 'idle') F.step(dt); });   /* its own capped clock: the same on a slow tablet */
   return F; }
+/* ---------- the shield over the whole island (user, 2026-12-08: the dome of the closing film, live in the page). Once the light has sunk in, a ring lights on the sea,
+   a dome of Ilua rises from it and closes at the top. A dusk sky that follows the camera goes with it: the page's own sky is a backdrop fixed to the screen, and the dome does not read against a day sky ---------- */
+let SHIELD = null;
+function shieldBuild(){ if(SHIELD) return SHIELD; const R = 700, H = 400, root = new THREE.Group(); root.name = 'shield-fx'; root.userData.dynamic = true; root.position.set(0, G - 2, 0); root.visible = false; sceneI.add(root);
+  const geo = new THREE.SphereGeometry(1, 96, 48, 0, Math.PI*2, 0, Math.PI/2); geo.scale(R, H, R);
+  const uni = {uRise:{value:0}, uFlash:{value:0}, uTime:{value:0}, uAlpha:{value:1}, uH:{value:H}};
+  const dome = new THREE.Mesh(geo, new THREE.ShaderMaterial({transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, fog:false, uniforms:uni,
+    vertexShader:`varying vec3 vP; varying vec3 vN; varying vec3 vV;
+      void main(){ vP = position; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader:`precision highp float; varying vec3 vP; varying vec3 vN; varying vec3 vV;
+      uniform float uRise, uFlash, uTime, uAlpha, uH;
+      float hexLine(vec2 p){ p.x *= 1.1547; p.y += mod(floor(p.x), 2.0) * 0.5; p = abs(mod(p, 1.0) - 0.5); return abs(max(p.x * 1.5 + p.y, p.y * 2.0) - 1.0); }
+      void main(){
+        float h = clamp(vP.y / uH, 0.0, 1.0), front = uRise * 1.08;
+        if(h > front) discard;
+        float ang = atan(vP.z, vP.x), el = asin(h), lat = cos(el);
+        vec2 uv = vec2(ang * 14.0 * max(lat, 0.25), el * 22.0);
+        float line = smoothstep(0.10, 0.0, hexLine(uv)) * smoothstep(0.98, 0.80, h);
+        float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);
+        float edge = smoothstep(0.045, 0.0, front - h) * step(uRise, 0.995);
+        float wave = 0.5 + 0.5 * sin(h * 26.0 - uTime * 2.2), base = smoothstep(0.0, 0.05, h);
+        vec3 cool = vec3(0.42, 0.86, 1.0), white = vec3(0.92, 0.99, 1.0);
+        float a = (0.05 + fres * 0.55 + line * (0.17 + 0.13 * wave)) * uAlpha * (0.35 + 0.65 * base);
+        a += edge * 0.85 + uFlash * (0.22 + 0.5 * fres + 0.25 * line);
+        vec3 col = mix(cool, white, clamp(edge + uFlash * 0.7 + fres * 0.35, 0.0, 1.0));
+        gl_FragColor = vec4(col * a, a);
+      }`})); dome.renderOrder = 20; dome.frustumCulled = false; root.add(dome);
+  const glow = (c, op)=> new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:op, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, fog:false});
+  const ring = new THREE.Mesh(new THREE.RingGeometry(R - 7, R + 7, 160).rotateX(-Math.PI/2), glow(0xbff4ff, 0)); ring.position.y = 3; ring.renderOrder = 19; root.add(ring);
+  const ring2 = new THREE.Mesh(new THREE.RingGeometry(R - 46, R + 46, 160).rotateX(-Math.PI/2), glow(0x3fb8ff, 0)); ring2.position.y = 2.5; ring2.renderOrder = 18; root.add(ring2);
+  const flare = new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex, color:0xe8fbff, transparent:true, opacity:0, depthTest:false, depthWrite:false, blending:THREE.AdditiveBlending, fog:false})); flare.position.set(0, H, 0); flare.scale.setScalar(10); flare.renderOrder = 21; root.add(flare);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(2000, 48, 24), new THREE.ShaderMaterial({side:THREE.BackSide, depthTest:false, depthWrite:false, fog:false,
+    vertexShader:`varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader:`precision highp float; varying vec3 vD;
+      vec3 ramp(float e){ vec3 c0 = vec3(0.800, 0.500, 0.450), c1 = vec3(0.700, 0.400, 0.500), c2 = vec3(0.360, 0.290, 0.560), c3 = vec3(0.150, 0.190, 0.440), c4 = vec3(0.045, 0.060, 0.180);
+        if(e < 0.012) return mix(c0, c1, e / 0.012); if(e < 0.05) return mix(c1, c2, (e - 0.012) / 0.038); if(e < 0.15) return mix(c2, c3, (e - 0.05) / 0.10); return mix(c3, c4, clamp((e - 0.15) / 0.85, 0.0, 1.0)); }
+      void main(){ float e = max(normalize(vD).y, 0.0); gl_FragColor = vec4(ramp(e), 1.0); }`}));
+  sky.name = 'dusk-sky'; sky.userData.dynamic = true; sky.renderOrder = -1000; sky.frustumCulled = false; sky.visible = false; sceneI.add(sky);
+  const cl = x=> Math.min(1, Math.max(0, x)), ez = k=> k*k*(3 - 2*k), T = {ring:1.0, rise:5.4};   /* seconds: the ring on the sea, then the climb; S.close is the moment the top shuts */
+  const S = SHIELD = {root, sky, t:-1, close:T.ring + T.rise,
+    dusk(on){ sky.visible = on; if(!on){ islandTheme(); return; } sceneI.fog.color.set('#cc8073'); stars.visible = true;
+      waterU.uShallow.value.set('#4fa3b8'); waterU.uDeep.value.set('#1c3f78'); waterU.uFog.value.set('#cc8073'); waterU.uSky.value.set('#e9a98c'); waterU.uFoam.value.set('#ffe6cf'); },
+    step(dt){ const t = S.t += dt, tc = S.close, rise = ez(cl((t - T.ring)/T.rise)), calm = ez(cl((t - tc - 0.6)/2.4));
+      const fl = 0.75*(t < tc - 0.25 ? 0 : t < tc ? (t - (tc - 0.25))/0.25 : Math.exp(-(t - tc)*1.3)), rg = cl(t/T.ring)*(1 - 0.6*calm);
+      uni.uRise.value = rise; uni.uFlash.value = fl; uni.uTime.value = t; uni.uAlpha.value = 1 - 0.36*calm + 0.06*(0.5*Math.sin((t - tc - 3)*1.6))*calm;
+      ring.material.opacity = 0.75*rg; ring2.material.opacity = 0.16*rg; flare.material.opacity = Math.min(1, fl*1.2); flare.scale.setScalar(10 + 520*fl); },
+    play(){ S.t = 0; S.step(0); root.visible = true; },
+    hide(){ S.t = -1; root.visible = false; }};
+  let last = null; islAnim.push(tt=>{ const dt = last == null ? 0 : Math.min(Math.max(tt - last, 0), 0.05); last = tt; if(sky.visible) sky.position.copy(camera.position); if(root.visible && S.t >= 0) S.step(dt); });
+  return S; }
+window.__shieldFx = ()=> SHIELD ? {t:+SHIELD.t.toFixed(1), on:SHIELD.root.visible, dusk:SHIELD.sky.visible} : null;
 const NATY_OWN = {flame:0x8ab6ec, face:0xe6f1fb};
 function natyHeal(ms){ const face = NATY.userData.face && NATY.userData.face.material, f0 = face && face.color.clone(), f1 = new THREE.Color(NATY_OWN.face);   /* the flame's colour is set every frame by the character loop: it reads NATY.userData.heal */
   if(!ms){ NATY.userData.heal = 1; if(face) face.color.copy(f1); return Promise.resolve(); }
@@ -7320,13 +7371,13 @@ async function restoreShow(){ actBusy = true; if(walk) stopWalk(); try{ sessionS
   await goWorld('island'); await wait(300); if(simOn) setSim(false);
   const talk = lines=> new Promise(r=> say(lines, r)), cut = f=> new Promise(r=> fadeThrough('#05070c', ()=>{ f(); setTimeout(r, 420); }));
   if(ffOn() || reduce){ await talk(STORY.actual); await talk(STORY.ending); await natyHeal(0); actBusy = false; playRestore(); return; }
-  const F = restoreFxBuild(), cast = [XYLO, ZERO, CODEX, RICO, NATY], keep = cast.map(g=> ({g, p:g.position.clone(), r:g.rotation.y, v:g.visible})), hour0 = +$('hr').value;
+  const F = restoreFxBuild(), SH = shieldBuild(), cast = [XYLO, ZERO, CODEX, RICO, NATY], keep = cast.map(g=> ({g, p:g.position.clone(), r:g.rotation.y, v:g.visible})), hour0 = +$('hr').value;
   const cx = cave.position.x, cz = cave.position.z, fx = Math.sin(cave.rotation.y), fz = Math.cos(cave.rotation.y);   // the cave mouth looks this way, into the island
   const stage = ()=>{ cast.forEach((g, i)=>{ const side = (i - (cast.length - 1)/2)*3.4, x = cx + fx*30 - fz*side, z = cz + fz*30 + fx*side; g.position.set(x, groundY(x, z) + (g === NATY ? 3 : 0), z); g.rotation.y = Math.atan2(fx, fz); g.visible = true; });
     camera.position.set(cx + fx*44 + fz*3, G + 4.6, cz + fz*44 - fx*3); controls.target.set(cx + fx*30, G + 3.4, cz + fz*30); };
   document.body.classList.add('cine', 'cavestory'); STAGED = true; controls.minDistance = 1; fly = null; NATY.userData.heal = null; NATY.userData.hold = {color:0xe05a4e, t:performance.now(), keep:true};   /* still red and unsteady until the Ilua is back */
   /* 1. the cave mouth at dusk: Codex gives the Ilua back */
-  await cut(()=>{ CINE_HOLD = true; flowHour = 19.3; $('hr').value = 19.3; updateSun(); F.reset(); F.root.visible = true; stage(); }); await wait(900);
+  await cut(()=>{ CINE_HOLD = true; flowHour = 19.3; $('hr').value = 19.3; updateSun(); SH.hide(); SH.dusk(true); F.reset(); F.root.visible = true; stage(); }); await wait(900);
   await talk(STORY.actual);
   const arm = CODEX.userData.armR, a0 = arm.rotation.x, eye0 = caveEye.material.color.clone();
   await simLaunch(STORY.restoreLaunch, '환원 시작', false);   /* 2026-11-25 (user): the children press the button in the underground lab */
@@ -7338,10 +7389,12 @@ async function restoreShow(){ actBusy = true; if(walk) stopWalk(); try{ sessionS
   await talk(STORY.ending);
   /* 3. the light spreads evenly over the whole island and sinks in */
   F.phase = 'spread'; sfx('power'); flyTo(new THREE.Vector3(-260, G + 520, 760), new THREE.Vector3(0, G, 20), 6200); await wait(6600);
+  /* 3.5 the shield (user, 2026-12-08): a ring on the sea, the dome climbs and closes over the whole island */
+  SH.play(); sfx('power'); flyTo(new THREE.Vector3(-560, G + 330, 1480), new THREE.Vector3(0, G + 150, 0), SH.close*1000); await wait(SH.close*1000); sfx('success'); await wait(2800);
   /* 4. back at the cave: Naty's own light */
   await cut(()=>{ F.reset(); F.root.visible = false; arm.rotation.x = a0; stage(); camera.position.set(NATY.position.x + fx*8.5 - fz*1.5, NATY.position.y + 1.6, NATY.position.z + fz*8.5 + fx*1.5); controls.target.set(NATY.position.x - fz*1.6, NATY.position.y + 0.6, NATY.position.z + fx*1.6); }); await wait(700);
   sfx('sparkle'); await natyHeal(2400); NATY.userData.hold = null; await wait(300); await talk(RESTORED_NATY);
-  await cut(()=>{ keep.forEach(c=>{ c.g.position.copy(c.p); c.g.rotation.y = c.r; c.g.visible = c.v; }); caveEye.material.color.copy(eye0); caveEye.scale.setScalar(1); CINE_HOLD = false; flowHour = hour0; $('hr').value = hour0; updateSun();
+  await cut(()=>{ keep.forEach(c=>{ c.g.position.copy(c.p); c.g.rotation.y = c.r; c.g.visible = c.v; }); caveEye.material.color.copy(eye0); caveEye.scale.setScalar(1); CINE_HOLD = false; flowHour = hour0; $('hr').value = hour0; SH.hide(); SH.dusk(false); updateSun();
     document.body.classList.remove('cine', 'cavestory'); STAGED = false; controls.minDistance = 40; camera.position.copy(HOME.pos); controls.target.copy(HOME.tgt); });
   actBusy = false; playRestore(); }
 window.__restoreFx = ()=> RESTORE_FX ? {phase:RESTORE_FX.phase, tau:+RESTORE_FX.tau.toFixed(1), k:+RESTORE_FX.k.toFixed(2), on:RESTORE_FX.root.visible, cine:document.body.classList.contains('cine')} : null;
