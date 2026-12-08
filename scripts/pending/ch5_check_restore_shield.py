@@ -69,6 +69,7 @@ async def main():
     await asyncio.sleep(1.5)
     print('done', await ev("window.__rsDone"), 'cinema hidden', await ev("document.getElementById('cinema').hidden"), 'shield', await ev("__shieldFx()"),
           'stars', await ev("__t.stars.visible"), 'fog', await ev("'#' + __t.sceneI.fog.color.getHexString()"), 'hour', await ev("document.getElementById('hr').value"), flush=True)
+    print('film', await ev("(()=>{ const v = document.getElementById('cinemaV'); return {src:v.getAttribute('src'), muted:v.muted, ready:v.readyState, t:+v.currentTime.toFixed(1), err:v.error && v.error.code}; })()"), flush=True)
     await ev("()=>{ const v = document.getElementById('cinemaV'); v.pause(); document.getElementById('cinema').hidden = true; }")
     await asyncio.sleep(1); await shot('after')
     print('baked', await ev("JSON.stringify(__dbg.bakedAudit ? __dbg.bakedAudit() : 'none')"), flush=True)

@@ -7263,7 +7263,7 @@ function buildSim(revealIds){
 // ---------- 5/5 in the park: the restoration prompt and the film ----------
 // The prompt opens once per session for the team on screen when its fifth record is back (after the arrival effect);
 // the 환원하기 pill stays so the film can be played again. The film is a placeholder until the real one arrives.
-const RESTORE_VIDEO = 'videos/restore_demo.mp4?v=20261208b';   /* the mp4 is cached for a year: bump this when the film is replaced */   // 환원 영상 — 실제 영상이 오면 같은 이름으로 바꿔 넣는다
+const RESTORE_VIDEO = 'videos/restore_demo.mp4?v=20261208c';   /* the mp4 is cached for a year: bump this when the film is replaced */   // 환원 영상 — 실제 영상이 오면 같은 이름으로 바꿔 넣는다
 let restoreT = 0;
 function maybeRestore(delay){
   clearTimeout(restoreT); $('restoreBtn').hidden = SCREEN || !TEAM; return;   // 2026-10-27: act 3 (the call after the fifth record) replaces this prompt; the pill repeats the void's last line
@@ -7275,7 +7275,7 @@ function maybeRestore(delay){
   restoreT = setTimeout(()=>{ if(SIM_LIT !== 5 || simOn || walk || intro) return; openRestore(); }, delay);
 }
 function openRestore(){ $('restoreGlyph').innerHTML = glyphSVG(GLYPH_ZONES.map(z=> z.id), 120); const tested = typeof QUESTS === 'object' && QDONE.has('q3'); $('restoreP').textContent = SCREEN || tested ? '일루아를 환원할 준비가 끝났습니다.' : '코덱스의 동굴로 가서 코덱스를 설득하세요.'; $('restoreGo').textContent = SCREEN || tested ? '환원하기' : '동굴로 가기'; $('restoreDlg').dataset.on = '1'; try{ sessionStorage.setItem(`void-restore-${progTeam()}`, '1'); }catch(e){} }
-function playRestore(){ const v = $('cinemaV'); $('cinemaEnd').hidden = true; $('cinema').hidden = false; v.src = RESTORE_VIDEO; v.currentTime = 0; v.play().catch(()=>{}); }
+function playRestore(){ const v = $('cinemaV'); $('cinemaEnd').hidden = true; $('cinema').hidden = false; v.src = RESTORE_VIDEO; v.muted = !SND.on; v.currentTime = 0; v.play().catch(()=>{}); }   /* the film has its own music and effects (2026-12-08): it follows the page's sound switch */
 function endRestore(){RESTORED_LOCAL=true;if(TEAM&&!LOCAL)api('/quest',{team:TEAM,dev:DEV,restored:true,story:3}).then(applyState).catch(()=>{}); $('cinemaV').pause(); const e = $('cinemaEnd'); if(!e.querySelector('.epi')){ e.querySelector('h1').insertAdjacentHTML('beforebegin', `<div class="epig">${glyphSVG(GLYPH_ZONES.map(z=> z.id), 120)}</div>`); e.querySelector('h1').insertAdjacentHTML('afterend', `<div class="epi">${[['zero_hmm', '제로', '돌아왔어…… 우리가 찾아낸 자리로! 네이티도!'], ['rico', '리코', '비어 있던 기록을 채우니까, 일루아도 돌아갈 곳을 찾았네.'], ['codex', '코덱스', '고맙다. 너희가 아니었다면, 어디로 돌려줘야 하는지도 모른 채 섬을 더 부쉈을 거다.']].map(([i, w, t])=> `<div class="cl"><span class="pic"><img src="img/chars/${i}.png?v=20261028c" alt=""></span><div><b>${w}</b><p>${t}</p></div></div>`).join('')}</div>`); } e.hidden = false; }
 $('restoreLater').onclick = ()=>{ delete $('restoreDlg').dataset.on; };
 /* ---------- the restoration on the real island (user, 2026-11-18): after Codex agrees, no simulator. At the cave mouth Codex gives the Ilua back; over the real
