@@ -22,6 +22,7 @@ chapter05/index.html(보이드의 기록)이 쓰는 API.
 """
 import base64
 import gzip
+import hmac
 import json
 import os
 import re
@@ -60,6 +61,13 @@ if not ADMIN_KEY:   # 고정 기본값 없음 (2026-10-30 보안 점검): 미설
 SERVE_STATIC = os.environ.get('VOID_STATIC', '1') == '1'
 
 MAX_TEAM = 12
+# 2026-12-08 보안 점검: 한 조·전체 제출 수, 변환 파일 크기, 동시에 도는 변환 수에 한도를 둔다 (디스크·메모리를 채우지 못하게)
+MAX_SUBS_TEAM = 60
+MAX_SUBS_ALL = 600
+MAX_SPZ = 300 * 1024 * 1024
+CONVERT_SLOTS = threading.Semaphore(2)
+KEY_LOCK = threading.Lock()      # 틀린 운영자 비밀번호는 한 번에 하나씩, 1초씩 늦춘다 (무작위 대입을 느리게)
+LETTER = re.compile(r'^[a-j]$')  # 조 안의 태블릿 칸 이름
 SCAN_ID = re.compile(r'^[a-z0-9]{6,40}$')
 MISSION_ID = re.compile(r'^[a-z0-9_-]{1,40}$')
 QUEST_ID = re.compile(r'^q[1-9]$')          # 섬 미션 id (페이지 QUESTS)
@@ -190,6 +198,11 @@ def set_sub(sub_id, **fields):
 
 def convert_scan(sub_id, scan_id):
     """백그라운드: SPZ를 받아 .splat로 바꾸고 gzip+base64 텍스트로 저장한 뒤 제출 기록에 splat 정보를 붙인다."""
+    with CONVERT_SLOTS:
+        _convert_scan(sub_id, scan_id)
+
+
+def _convert_scan(sub_id, scan_id):
     try:
         if spz_convert is None:
             raise ValueError('서버에 변환 모듈(numpy)이 없습니다')
@@ -199,7 +212,12 @@ def convert_scan(sub_id, scan_id):
         os.makedirs(SPLAT_DIR, exist_ok=True)
         spz = os.path.join(SPLAT_DIR, scan_id + '.spz')
         splat = os.path.join(SPLAT_DIR, scan_id + '.splat')
-        raw = urllib.request.urlopen(urllib.request.Request(sc['media']['gaussians'], headers={'User-Agent': UA}), timeout=180).read()
+        src = str(sc['media']['gaussians'])
+        if not src.startswith('https://'):
+            raise ValueError('스캔 파일 주소가 올바르지 않습니다')
+        raw = urllib.request.urlopen(urllib.request.Request(src, headers={'User-Agent': UA}), timeout=180).read(MAX_SPZ + 1)
+        if len(raw) > MAX_SPZ:
+            raise ValueError('스캔 파일이 너무 큽니다')
         with open(spz, 'wb') as f:
             f.write(raw)
         info = spz_convert(spz, splat)
@@ -290,6 +308,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -299,13 +318,33 @@ class Handler(BaseHTTPRequestHandler):
 
     def read_json(self):
         n = int(self.headers.get('Content-Length') or 0)
-        if n > 64 * 1024:
+        if n < 0 or n > 64 * 1024:
             raise ValueError('요청이 너무 큽니다.')
-        return json.loads(self.rfile.read(n) or b'{}')
+        body = json.loads(self.rfile.read(n) or b'{}')
+        if not isinstance(body, dict):
+            raise ValueError('요청 형식이 올바르지 않습니다.')
+        return body
+
+    def same_site(self):
+        """다른 사이트의 페이지가 브라우저를 시켜 보낸 요청은 받지 않는다 (Origin이 있으면 우리 주소여야 한다)."""
+        origin = self.headers.get('Origin')
+        if not origin or origin == 'null':
+            return origin != 'null'
+        host = (self.headers.get('X-Forwarded-Host') or self.headers.get('Host') or '').lower()
+        if host.split(':')[0] in ('127.0.0.1', 'localhost'):   # 로컬 점검(정적 서버와 포트가 다름)
+            return True
+        return urlparse(origin).netloc.lower() == host
 
 
     def is_admin(self):
-        return self.headers.get('X-Admin-Key') == ADMIN_KEY
+        key = self.headers.get('X-Admin-Key')
+        if key is None:
+            return False
+        if hmac.compare_digest(key.encode('utf-8', 'replace'), ADMIN_KEY.encode()):
+            return True
+        with KEY_LOCK:
+            time.sleep(1.0)
+        return False
 
     def do_GET(self):
         path = urlparse(self.path).path
@@ -326,6 +365,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(dict(state(), admin=True))
         m = re.fullmatch(r'/api/void/thumb/([a-z0-9]{6,40})', path)
         if m:
+            with lock:
+                known = any(s['scanId'] == m.group(1) for s in DB['subs']) or any(m.group(1) in p.get('scans', []) for p in PAIRS)
+            if not known and not os.path.isfile(os.path.join(THUMB_DIR, m.group(1) + '.jpg')):
+                return self.fail('미리보기를 가져오지 못했습니다.', 404)
             fp = fetch_thumb(m.group(1))
             if not fp:
                 return self.fail('미리보기를 가져오지 못했습니다.', 404)
@@ -350,6 +393,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header('Content-Type', ctype)
         self.send_header('Cache-Control', 'public, max-age=86400' if cache else 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -369,6 +413,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
+        if not self.same_site():
+            return self.fail('허용되지 않은 요청입니다.', 403)
         if path == '/api/void/viking':   # 본문이 JSON이 아니라 파일 그대로
             try:
                 return self.viking_upload()
@@ -376,7 +422,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.fail(str(e))
         try:
             body = self.read_json()
-        except (ValueError, json.JSONDecodeError):
+        except (ValueError, json.JSONDecodeError, UnicodeDecodeError):
             return self.fail('요청 형식이 올바르지 않습니다.')
         routes = {
             '/api/void/submit': self.submit, '/api/void/unsubmit': self.unsubmit,
@@ -411,6 +457,9 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('구역 정보가 없습니다.')
         with lock:
             dup = next((s for s in DB['subs'] if s['scanId'] == scan_id), None)
+            full = len(DB['subs']) >= MAX_SUBS_ALL or sum(1 for s in DB['subs'] if s['team'] == team) >= MAX_SUBS_TEAM
+        if full and not dup:
+            raise ValueError('제출이 너무 많습니다. 필요 없는 제출을 취소하거나 선생님께 알려 주세요.')
         if dup:
             raise ValueError(f'이미 제출된 링크입니다 ({dup["team"]}조).')
         caption, author = scan_meta(scan_id)      # 네트워크는 잠금 밖에서
@@ -541,6 +590,8 @@ class Handler(BaseHTTPRequestHandler):
         # quests[team] = {'a': {'dev': 태블릿 id, 'q1': ts, ..., 'act': 본 막, 'tut': 튜토리얼 끝낸 시각}, 'b': {...}} — 조 안의 태블릿마다 한 칸 (2026-10-27)
         dev = re.sub(r'[^a-z0-9]', '', str(b.get('dev') or ''))[:16]
         letter = str(b.get('letter') or '')
+        if letter and not LETTER.match(letter) and not (rewind_records and b.get('clear')):   # 운영자가 옛 이름의 칸을 지우는 것은 된다
+            raise ValueError('태블릿 정보가 올바르지 않습니다.')
         with lock:
             q = DB.setdefault('quests', {})
             tq = q.get(str(team), {})
