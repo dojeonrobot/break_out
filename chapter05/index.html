@@ -5263,7 +5263,7 @@ pickable(village, {n:'트리하우스 빌리지', c:'place', sub:'숲 속', cx:-
     const cone = add(d, new THREE.ConeGeometry(14, 60, 20, 1, true).translate(0, -30, 0), new THREE.MeshBasicMaterial({color:0x7fd7ff, transparent:true, opacity:0.08, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending}), 0, -1, 0, false);
     sceneI.add(d); drones.push(d); SIM_DIM.push(d);
   }
-  islAnim.push(t=> drones.forEach((d,i)=>{ const a = t*0.05 + i*Math.PI/2, r = 160 + (i%2)*170; d.position.set(Math.cos(a)*r, 92 + Math.sin(t*0.7 + i)*6, 40 + Math.sin(a)*r*0.9); d.rotation.y = -a; d.rotation.z = Math.sin(t + i)*0.08; }));
+  islAnim.push(t=> drones.forEach((d,i)=>{ d.scale.setScalar(parkPowerOn() ? 1 : 0); const a = t*0.05 + i*Math.PI/2, r = 160 + (i%2)*170; d.position.set(Math.cos(a)*r, 92 + Math.sin(t*0.7 + i)*6, 40 + Math.sin(a)*r*0.9); d.rotation.y = -a; d.rotation.z = Math.sin(t + i)*0.08; }));
 }
 // ---------- more attractions in the open lawns ----------
 function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); g.rotation.y = rot; islRoot.add(g); return g; }
@@ -5673,7 +5673,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
   const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const fc = islRoot.userData.flowerClusters; let fcDirty = false;
   const clearTrees = (x, z, r)=>{
-    if(fc) fc.spots.forEach(([fx,fz],i)=>{ if(Math.hypot(fx-x, fz-z) < r){ fc.mesh.setMatrixAt(i, zero); fcDirty = true; } });
+    if(fc) fc.spots.forEach(([fx,fz],i)=>{ if(Math.hypot(fx-x, fz-z) < r){ fc.mesh.setMatrixAt(i, zero); fcDirty = true; (fc.extra||[]).forEach(([q,k])=>{ for(let j=0;j<k;j++) q.setMatrixAt(i*k+j, zero); q.instanceMatrix.needsUpdate = true; }); } });
     roundSpots.forEach(([tx,tz],i)=>{ if(Math.hypot(tx-x, tz-z) < r){ roundTree.setMatrixAt(i, zero); trunkI.setMatrixAt(i, zero); } });
     pineSpots.forEach(([tx,tz],i)=>{ if(Math.hypot(tx-x, tz-z) < r){ pineTree.setMatrixAt(i*2, zero); pineTree.setMatrixAt(i*2+1, zero); trunkI.setMatrixAt(roundSpots.length + i, zero); } });
   };
@@ -5773,7 +5773,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
       for(let i=0;i<3;i++){ const a = i/3*Math.PI*2 + r3();   // planters only: benches belong beside the paths, not loose on the lawn
         add(islRoot, CYL(1.2, 1, 1.6, 10), mat(0xe6e1d6), x + Math.cos(a+1)*6.5, G, z + Math.sin(a+1)*6.5); add(islRoot, ICO(1.4, 0), flat(0xff9fcf), x + Math.cos(a+1)*6.5, G+2, z + Math.sin(a+1)*6.5); }
     } else if(kind===5){                                                           // topiary trio
-      [[-3,0,0],[3,1,1],[0,-3,2]].forEach(([ox,oz,k])=>{ add(islRoot, CYL(1.2, 1.4, 1.4, 10), mat(0xb9b4aa), x+ox, G, z+oz);
+      [[-3,0,0],[3,1,1],[0,-3,2]].forEach(([ox,oz,k])=>{ add(islRoot, CYL(1.55, 1.15, 1.4, 12), mat(0xb8694a), x+ox, G, z+oz); add(islRoot, CYL(1.72, 1.72, 0.28, 12), mat(0xc77b58), x+ox, G+1.18, z+oz);
         if(k===0) add(islRoot, CONE(2, 6, 10), flat(0x4f8a3c), x+ox, G+1.4, z+oz); else if(k===1){ add(islRoot, ICO(2, 1), flat(0x4f8a3c), x+ox, G+3.4, z+oz); add(islRoot, ICO(1.3, 1), flat(0x4f8a3c), x+ox, G+6.4, z+oz); } else add(islRoot, ICO(2.4, 1), flat(0x5d9e48), x+ox, G+3.4, z+oz); });
     } else if(kind===6){                                                           // tiny snack kiosk with an umbrella table
       add(islRoot, BOX(4, 4, 4), mat([0xffd27a, 0xa8d8f0, 0xffc4dc][Math.floor(r3()*3)]), x, G, z);
@@ -6311,16 +6311,22 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
       const n = fl.count, m = new THREE.Matrix4(), col = new THREE.Color();
       const stems = new THREE.InstancedMesh(CYL(0.08, 0.11, 1.5, 5), mat(0x4f8a3c), n*2), more = new THREE.InstancedMesh(bloom, fl.material, n), cen = new THREE.InstancedMesh(SPH(0.26, 7, 5), mat(0xffe08a), n*2);
       let sd3 = 31; const r4 = ()=> (sd3 = (sd3*16807) % 2147483647) / 2147483647;
+      const gone = new THREE.Matrix4().makeScale(0, 0, 0);
+      /* the mesh found here is the ground clusters (blooms at G+0.9 once the geometry is swapped): a tall bloom and a short one, each on a stem from the ground */
       for(let i=0;i<n;i++){
         fl.getMatrixAt(i, m); const e = m.elements, x = e[12], z = e[14];
-        o.position.set(x, G + 1.6, z); o.rotation.set(0, 0, 0); o.scale.set(0.8, 0.55, 0.8); o.updateMatrix(); stems.setMatrixAt(i*2, o.matrix);
-        o.position.set(x, G + 2.9, z); o.scale.setScalar(0.8); o.updateMatrix(); cen.setMatrixAt(i*2, o.matrix);
+        if(!e[0]){ stems.setMatrixAt(i*2, gone); stems.setMatrixAt(i*2+1, gone); cen.setMatrixAt(i*2, gone); cen.setMatrixAt(i*2+1, gone); more.setMatrixAt(i, gone); continue; }   /* cleared for a path */
+        o.rotation.set(0, 0, 0);
+        o.position.set(x, G + 0.45, z); o.scale.set(0.8, 0.6, 0.8); o.updateMatrix(); stems.setMatrixAt(i*2, o.matrix);
+        o.position.set(x, G + 1.34, z); o.scale.setScalar(0.8); o.updateMatrix(); cen.setMatrixAt(i*2, o.matrix);
         const x2 = x + 0.72, z2 = z + 0.72;
-        o.position.set(x2, G + 2.1, z2); o.rotation.set(0, r4()*3, 0); o.scale.setScalar(0.75); o.updateMatrix(); more.setMatrixAt(i, o.matrix);
-        o.position.set(x2, G + 1.6, z2); o.rotation.set(0,0,0); o.scale.set(0.8, 0.55, 0.8); o.updateMatrix(); stems.setMatrixAt(i*2+1, o.matrix);
-        o.position.set(x2, G + 2.9, z2); o.scale.setScalar(0.8); o.updateMatrix(); cen.setMatrixAt(i*2+1, o.matrix);
+        o.position.set(x2, G + 0.25, z2); o.scale.set(0.8, 0.34, 0.8); o.updateMatrix(); stems.setMatrixAt(i*2+1, o.matrix);
+        o.position.set(x2, G + 0.84, z2); o.scale.setScalar(0.62); o.updateMatrix(); cen.setMatrixAt(i*2+1, o.matrix);
+        o.position.set(x2, G + 0.2, z2); o.rotation.set(0, r4()*3, 0); o.scale.setScalar(0.75); o.updateMatrix(); more.setMatrixAt(i, o.matrix);
         if(fl.instanceColor){ fl.getColorAt(i, col); more.setColorAt(i, col.clone().offsetHSL(0.08, 0, 0.05)); }
       }
+      o.rotation.set(0, 0, 0); o.scale.setScalar(1);
+      if(islRoot.userData.flowerClusters && islRoot.userData.flowerClusters.mesh === fl) islRoot.userData.flowerClusters.extra = [[stems, 2], [cen, 2], [more, 1]];
       fl.geometry = bloom; fl.castShadow = more.castShadow = true; islRoot.add(stems, more, cen);
     }
   }
@@ -6386,7 +6392,7 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
     roundSpots.forEach(([a,b],i)=>{if(Math.hypot(a-x,b-z)<r+5){roundTree.setMatrixAt(i,zero);trunkI.setMatrixAt(i,zero);}});
     pineSpots.forEach(([a,b],i)=>{if(Math.hypot(a-x,b-z)<r+5){pineTree.setMatrixAt(i*2,zero);pineTree.setMatrixAt(i*2+1,zero);trunkI.setMatrixAt(roundSpots.length+i,zero);}});
     const f=islRoot.userData.flowerClusters;
-    if(f){f.spots.forEach(([a,b],i)=>{if(Math.hypot(a-x,b-z)<r)f.mesh.setMatrixAt(i,zero);});f.mesh.instanceMatrix.needsUpdate=true;}
+    if(f){f.spots.forEach(([a,b],i)=>{if(Math.hypot(a-x,b-z)<r){f.mesh.setMatrixAt(i,zero);(f.extra||[]).forEach(([q,k])=>{for(let j=0;j<k;j++)q.setMatrixAt(i*k+j,zero);});}});f.mesh.instanceMatrix.needsUpdate=true;(f.extra||[]).forEach(([q])=>q.instanceMatrix.needsUpdate=true);}
   }
   function walkway(points,width=5,name='connector',parent=islRoot,y=G+0.15){
     const result=drawParkWalk(points,width,y,pathMaterial,parent,name);
