@@ -535,12 +535,33 @@ body.sim #simFx{display:block}
 #cinema[hidden]{display:none}
 #cinema video{width:100%;height:100%;object-fit:contain;background:#000}
 #cinema .skip{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:9px 16px;font:600 13px var(--sans)}
-#cinemaEnd{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 55%,rgba(159,246,255,.22) 0%,rgba(3,8,26,.94) 70%)}
+/* the closing card (user, 2026-12-08: SCAN BREAK COMPLETE stamp slams onto the empty sea the film ends on) */
+#cinemaEnd{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;background:#03060f;overflow:hidden}
+#cinemaEnd .bg{position:absolute;inset:0;background:url(img/restore_end.jpg) center/cover}
+#cinemaEnd .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,20,.5) 0,rgba(4,8,20,.2) 45%,rgba(4,8,20,.72) 100%)}
+#cinemaEnd .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#cinemaEnd .stampBox{position:relative;display:grid;place-items:center}
+#cinemaEnd .stamp{--ink:#ff5a4d;display:grid;justify-items:center;gap:2px;padding:.34em .7em .3em;border:.14em solid var(--ink);border-radius:.22em;color:var(--ink);background:rgba(5,10,24,.28);
+  font:800 min(10.3vw,17vh)/1 var(--mono);letter-spacing:.08em;text-indent:.08em;white-space:nowrap;transform:rotate(-7deg);box-shadow:inset 0 0 0 .05em transparent,inset 0 0 0 .1em var(--ink);filter:url(#stampRough) drop-shadow(0 6px 18px rgba(0,0,0,.35))}
+#cinemaEnd .stamp small{font:700 .36em var(--mono);letter-spacing:.5em;text-indent:.5em;color:var(--ink)}
+#cinemaEnd .ring{position:absolute;left:50%;top:50%;width:112%;aspect-ratio:2.6;border-radius:50%;border:3px solid rgba(255,255,255,.7);transform:translate(-50%,-50%) rotate(-7deg);opacity:0;pointer-events:none}
+#cinemaEnd.go .bg{animation:ceBg .7s both}
+#cinemaEnd.go .stampBox{animation:ceStamp .3s cubic-bezier(.7,0,1,.7) .5s both}
+#cinemaEnd.go .in{animation:ceShake .34s linear .72s}
+#cinemaEnd.go .flash{animation:ceFlash .4s ease-out .72s}
+#cinemaEnd.go .ring{animation:ceRing .55s ease-out .72s}
+#cinemaEnd.go h1{animation:rise .55s 1.2s both}
+#cinemaEnd.go button{animation:rise .55s 1.55s both}
+@keyframes ceBg{from{opacity:0}to{opacity:1}}
+@keyframes ceStamp{0%{opacity:0;transform:scale(2.9) rotate(-9deg);filter:blur(7px)}72%{opacity:1;transform:scale(.93);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+@keyframes ceShake{0%{transform:translate(7px,9px)}25%{transform:translate(-6px,-5px)}50%{transform:translate(4px,3px)}75%{transform:translate(-2px,-2px)}100%{transform:none}}
+@keyframes ceFlash{0%{opacity:.26}100%{opacity:0}}
+@keyframes ceRing{0%{opacity:.8;transform:translate(-50%,-50%) rotate(-7deg) scale(.7)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(1.75)}}
+@media (prefers-reduced-motion:reduce){#cinemaEnd.go .bg,#cinemaEnd.go .stampBox,#cinemaEnd.go .in,#cinemaEnd.go .flash,#cinemaEnd.go .ring,#cinemaEnd.go h1,#cinemaEnd.go button{animation:none}}
 #cinemaEnd[hidden]{display:none}
-#cinemaEnd .in{display:grid;gap:12px;justify-items:center;animation:rise .9s both}
-#cinemaEnd small{font-family:var(--mono);letter-spacing:.3em;font-size:12px;color:#9ff6ff}
-#cinemaEnd h1{margin:0;font-size:clamp(28px,5vw,46px)}
-#cinemaEnd button{margin-top:8px;border:0;border-radius:999px;padding:11px 22px;background:#9ff6ff;color:#06111a;font:700 14px var(--sans)}
+#cinemaEnd .in{position:relative;display:grid;gap:clamp(16px,3.4vh,30px);justify-items:center;width:100%;padding:0 12px;box-sizing:border-box}
+#cinemaEnd h1{margin:clamp(14px,3vh,26px) 0 0;font:700 clamp(26px,4.2vw,50px)/1.2 var(--sans);letter-spacing:-.01em;word-break:keep-all;text-shadow:0 2px 14px rgba(3,8,26,.8)}
+#cinemaEnd button{border:0;border-radius:999px;padding:13px 26px;min-height:44px;background:#fff;color:#0a1524;font:700 16px var(--sans)}
 /* walk mode: first person as a character */
 #walkHud{position:fixed;left:0;right:0;top:calc(68px + env(safe-area-inset-top,0px));margin-inline:auto;width:fit-content;max-width:calc(100% - 32px);z-index:21;display:flex;align-items:center;gap:14px;padding:8px 10px 8px 16px;border-radius:999px;box-sizing:border-box;background:rgba(8,13,24,.84);border:1px solid rgba(159,246,255,.28);color:#f4f7ff;box-shadow:0 14px 34px -18px #000,inset 0 1px 0 rgba(159,246,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #walkHud b{white-space:nowrap}#walkHud .hint{min-width:0;word-break:keep-all}
@@ -820,7 +841,7 @@ body.island #panel,body.sim #panel{display:none}
 <button id="simBtn" type="button" aria-pressed="false"><i></i>환원 시뮬레이터<em>OFF</em></button>
 </div>
 <div id="restoreDlg" role="dialog" aria-modal="true"><div class="in"><small>ALL RECORDS BACK</small><div id="restoreGlyph"></div><h1>기록이 모두 돌아왔습니다</h1><p id="restoreP">일루아를 환원할 준비가 끝났습니다.</p><div class="row"><button type="button" class="go" id="restoreGo">환원하기</button><button type="button" class="later" id="restoreLater">나중에</button></div></div></div>
-<div id="cineBars" aria-hidden="true"></div><div id="cinema" hidden><video id="cinemaV" playsinline preload="auto"></video><button type="button" class="skip" id="cinemaSkip">건너뛰기</button><div id="cinemaEnd" hidden><div class="in"><small>RESTORATION COMPLETE</small><h1>일루아가 제자리를 찾았습니다</h1><button type="button" id="cinemaX">처음 화면으로</button></div></div></div>
+<div id="cineBars" aria-hidden="true"></div><div id="cinema" hidden><video id="cinemaV" playsinline preload="auto"></video><button type="button" class="skip" id="cinemaSkip">건너뛰기</button><div id="cinemaEnd" hidden><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="stampRough" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".02 .05" numOctaves="3" seed="11" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 7.4" result="a"/><feComposite in="d" in2="a" operator="in"/></filter></svg><div class="bg"></div><div class="flash"></div><div class="in"><div class="stampBox"><span class="ring"></span><div class="stamp" role="img" aria-label="SCAN BREAK COMPLETE"><small>SCAN BREAK</small>COMPLETE</div></div><h1>일루아 환원 작전 성공</h1><button type="button" id="cinemaX">처음 화면으로</button></div></div></div>
 <div id="simHud" aria-live="polite"><div><small>VOID · RESTORATION SIMULATOR</small><h2>일루아 환원 시뮬레이터</h2><span id="simStat"></span></div><b id="simN">0 / 3</b><div class="cells" id="simCells"></div></div>
 <div id="simFx" aria-hidden="true"></div>
 <div id="arrFlash" aria-hidden="true"></div>
@@ -7276,7 +7297,7 @@ function maybeRestore(delay){
 }
 function openRestore(){ $('restoreGlyph').innerHTML = glyphSVG(GLYPH_ZONES.map(z=> z.id), 120); const tested = typeof QUESTS === 'object' && QDONE.has('q3'); $('restoreP').textContent = SCREEN || tested ? '일루아를 환원할 준비가 끝났습니다.' : '코덱스의 동굴로 가서 코덱스를 설득하세요.'; $('restoreGo').textContent = SCREEN || tested ? '환원하기' : '동굴로 가기'; $('restoreDlg').dataset.on = '1'; try{ sessionStorage.setItem(`void-restore-${progTeam()}`, '1'); }catch(e){} }
 function playRestore(){ const v = $('cinemaV'); $('cinemaEnd').hidden = true; $('cinema').hidden = false; v.src = RESTORE_VIDEO; v.muted = !SND.on; v.currentTime = 0; v.play().catch(()=>{}); }   /* the film has its own music and effects (2026-12-08): it follows the page's sound switch */
-function endRestore(){RESTORED_LOCAL=true;if(TEAM&&!LOCAL)api('/quest',{team:TEAM,dev:DEV,restored:true,story:3}).then(applyState).catch(()=>{}); $('cinemaV').pause(); const e = $('cinemaEnd'); if(!e.querySelector('.epi')){ e.querySelector('h1').insertAdjacentHTML('beforebegin', `<div class="epig">${glyphSVG(GLYPH_ZONES.map(z=> z.id), 120)}</div>`); e.querySelector('h1').insertAdjacentHTML('afterend', `<div class="epi">${[['zero_hmm', '제로', '돌아왔어…… 우리가 찾아낸 자리로! 네이티도!'], ['rico', '리코', '비어 있던 기록을 채우니까, 일루아도 돌아갈 곳을 찾았네.'], ['codex', '코덱스', '고맙다. 너희가 아니었다면, 어디로 돌려줘야 하는지도 모른 채 섬을 더 부쉈을 거다.']].map(([i, w, t])=> `<div class="cl"><span class="pic"><img src="img/chars/${i}.png?v=20261028c" alt=""></span><div><b>${w}</b><p>${t}</p></div></div>`).join('')}</div>`); } e.hidden = false; }
+function endRestore(){RESTORED_LOCAL=true;if(TEAM&&!LOCAL)api('/quest',{team:TEAM,dev:DEV,restored:true,story:3}).then(applyState).catch(()=>{}); $('cinemaV').pause(); const e = $('cinemaEnd'); if(e.hidden){ e.hidden = false; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); const still = matchMedia('(prefers-reduced-motion:reduce)').matches; setTimeout(()=>{ if(!e.hidden) try{ sfx('stamp'); }catch(_){} }, still ? 0 : 720); } }
 $('restoreLater').onclick = ()=>{ delete $('restoreDlg').dataset.on; };
 /* ---------- the restoration on the real island (user, 2026-11-18): after Codex agrees, no simulator. At the cave mouth Codex gives the Ilua back; over the real
    park the flow runs from the source to the ends of the island, then the light spreads evenly over the whole island and sinks in; Naty's light turns back ---------- */
@@ -8940,6 +8961,7 @@ function sfx(name){
     case 'clear':     [523, 659, 784, 1047].forEach((f, i)=> tone({f, type:'triangle', t0:t + i * .12, dur:.5, g:.16}));
                       [523, 659, 784, 1047].forEach(f=> tone({f, t0:t + .36, a:.08, dur:1.5, g:.07})); noise({t0:t + .4, f0:3000, f1:7000, dur:.7, g:.05, q:2}); break;
     case 'sparkle':   for(let i = 0; i < 6; i++) tone({f:1500 + Math.random() * 2500, t0:t + i * .06, dur:.25, g:.07}); break;
+    case 'stamp': tone({f:150, f2:40, type:'sine', dur:.34, g:.34}); tone({f:72, type:'triangle', dur:.55, g:.16}); noise({f0:1100, f1:150, dur:.17, g:.2, q:.7}); noise({f0:3200, f1:1400, dur:.05, g:.08}); break;
     case 'power':     tone({f:80, f2:320, type:'sawtooth', dur:.9, g:.16, lp:1200}); noise({f0:200, f1:1800, dur:.9, g:.08}); break;
     case 'zap':       noise({f0:2600, f1:5200, dur:.09, g:.13, q:2}); tone({f:118, type:'square', dur:.1, g:.07, lp:1400}); tone({f:2100, f2:900, type:'sawtooth', dur:.07, g:.04}); break;
     case 'powerdown': tone({f:320, f2:60, type:'sawtooth', dur:.7, g:.14, lp:900}); break;
