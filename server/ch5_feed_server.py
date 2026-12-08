@@ -22,6 +22,7 @@ from pathlib import Path
 import json
 import os
 import queue
+import random
 import re
 import threading
 import time
@@ -51,7 +52,9 @@ TEXT_MODEL = os.environ.get('GEMINI_TEXT_MODEL', 'gemini-2.5-flash')
 AI_QUOTA = int(os.environ.get('CH5_AI_QUOTA', '8'))
 SERVE_STATIC = os.environ.get('CH5_STATIC', '1') == '1'
 
-DEFAULT_TEAM_COUNT = 8   # 실제 조 수는 DB['teamCount'] (운영자 화면에서 바꿈)
+MAX_TEAM_COUNT = 8
+DEFAULT_TEAM_COUNT = MAX_TEAM_COUNT
+NEWS_SECTIONS = ('정치', '경제', '사회', '문화', '지역')
 POSTS_PER_ROUND = 1       # 2026-11-10: 조마다 라운드(형식)당 1개. 진짜/가짜와 주제는 서버가 배정한다(ch5_topics.json)
 MIN_POSTS_PER_ROUND = 1
 TOPICS_PATH = os.path.join(HERE, 'ch5_topics.json')
@@ -195,40 +198,40 @@ def load_album():
                 ALBUM_IDS.add(hashlib.md5(f.read()).hexdigest() + '.jpg')
 
 
-def make_assignment(fmt, n):
-    """조마다 진짜/가짜를 반반 섞고(홀수면 가짜가 하나 더) 그 안에서 주제를 겹치지 않게 뽑는다. 주제가 모자라면 돌려 쓴다."""
-    import random
-    truths = ['real', 'fake'] * (n // 2) + (['fake'] if n % 2 else [])
-    random.shuffle(truths)
-    pools = {k: list(TOPICS.get(fmt, {}).get(k, [])) for k in ('real', 'fake')}
-    for k in pools:
-        random.shuffle(pools[k])
-    used = {'real': 0, 'fake': 0}
-    out = {}
-    for team, truth in zip(range(1, n + 1), truths):
-        pool = pools[truth]
-        topic = pool[used[truth] % len(pool)] if pool else {'id': '', 'title': '', 'doc': '', 'brief': ''}
-        used[truth] += 1
-        out[str(team)] = dict(topic_fields(topic), truth=truth, assignmentId=uuid.uuid4().hex)
-    return out
+def unused_topics(rd, truth, assignments):
+    # 잠시 줄인 조도 같은 번호로 돌아오면 기존 주제를 이어 쓴다.
+    taken = {a.get('topicId') for team, a in assignments.items() if 1 <= int(team) <= MAX_TEAM_COUNT}
+    return [topic for topic in TOPICS[rd][truth] if topic['id'] not in taken]
 
 
-def ensure_assignment():
-    """이번 라운드 배정이 없으면 만든다. lock 안에서."""
-    DB.setdefault('assign', {})
-    rd = DB.get('round')
-    cur = DB['assign'].get(rd) or {}
-    n = DB['teamCount']
-    if len(cur) < n:   # 조 수가 늘었으면 새 조만 덧붙인다 (기존 배정은 그대로)
-        fresh = make_assignment(rd, n)
-        for t in range(1, n + 1):
-            cur.setdefault(str(t), fresh[str(t)])
-        DB['assign'][rd] = cur
+def ensure_assignment(n=None):
+    """이번 라운드에서 아직 배정이 없는 조만 채운다. lock 안에서."""
+    rd = DB['round']
+    cur = DB['assign'].setdefault(rd, {})
+    n = DB['teamCount'] if n is None else n
+    teams = [str(team) for team in range(1, n + 1)]
+    missing = [team for team in teams if team not in cur]
+    random.shuffle(missing)
+    remaining = {'real': n // 2, 'fake': n - n // 2}
+    for team in teams:
+        if team in cur:
+            remaining[cur[team]['truth']] -= 1
+    planned = cur.copy()
+    for team in missing:
+        for truth in sorted(remaining, key=remaining.get, reverse=True):
+            pool = unused_topics(rd, truth, planned)
+            if pool:
+                planned[team] = dict(topic_fields(random.choice(pool)), truth=truth, assignmentId=uuid.uuid4().hex)
+                remaining[truth] -= 1
+                break
+        else:
+            raise ValueError('배정할 수 있는 주제가 없습니다.')
+    cur.update(planned)
+    return bool(missing)
 
 
 def refresh_unstarted_topics():
-    """현재 라운드에서 빠진 주제는 글을 쓰기 전인 조에 한해 같은 진위의 새 주제로 바꾼다."""
-    import random
+    """빠지거나 겹친 옛 주제는 글을 쓰기 전인 조에 한해 교체한다."""
     rd = DB['round']
     assigned = DB['assign'].get(rd, {})
     posted = {str(p['team']) for p in DB['posts'] if not p.get('seed') and p.get('format') == rd}
@@ -236,21 +239,25 @@ def refresh_unstarted_topics():
     for truth, topics in TOPICS.get(rd, {}).items():
         if not topics:
             continue
-        counts = dict.fromkeys((t['id'] for t in topics), 0)
+        valid = {t['id'] for t in topics}
+        used = {a.get('topicId') for team, a in assigned.items() if int(team) <= MAX_TEAM_COUNT
+                and a.get('truth') == truth and (a.get('started') or team in posted)}
         pending = []
         for team, a in assigned.items():
-            if a.get('truth') != truth:
+            if int(team) > MAX_TEAM_COUNT or a.get('truth') != truth or a.get('started') or team in posted:
                 continue
             topic_id = a.get('topicId')
-            if topic_id in counts:
-                counts[topic_id] += 1
-            elif not a.get('started') and team not in posted:
+            if topic_id in valid and topic_id not in used:
+                used.add(topic_id)
+            else:
                 pending.append(a)
         for a in pending:
-            fewest = min(counts.values())
-            topic = random.choice([t for t in topics if counts[t['id']] == fewest])
+            pool = [t for t in topics if t['id'] not in used]
+            if not pool:
+                continue
+            topic = random.choice(pool)
             a.update(topic_fields(topic), assignmentId=uuid.uuid4().hex)
-            counts[topic['id']] += 1
+            used.add(topic['id'])
             changed = True
     return changed
 
@@ -305,7 +312,7 @@ def read_db():
         return fresh_db()
     with open(DB_PATH, encoding='utf-8') as f:
         db = json.load(f)
-    db.setdefault('teamCount', DEFAULT_TEAM_COUNT)
+    db['teamCount'] = min(db.get('teamCount', DEFAULT_TEAM_COUNT), MAX_TEAM_COUNT)
     db.setdefault('round', ROUNDS[0])
     db.setdefault('assign', {})
     db.setdefault('quiz', None)
@@ -497,7 +504,7 @@ def verdict_counts(pid):
     return c
 
 
-PUBLIC_FIELDS = ('id', 'format', 'author', 'title', 'subhead', 'body', 'tags', 'place', 'postedAt', 'editedAt', 'photoTakenAt', 'imageId', 'extraImages',
+PUBLIC_FIELDS = ('id', 'format', 'author', 'title', 'subhead', 'newsSection', 'pressColor', 'body', 'tags', 'place', 'postedAt', 'editedAt', 'photoTakenAt', 'imageId', 'extraImages',
                  'slides', 'scenes', 'shortEdit', 'quote', 'stats', 'poll', 'music', 'comments', 'commentCount', 'likes', 'views', 'thumbTpl', 'thumbTitle', 'thumbImageId', 'status')
 
 
@@ -984,6 +991,12 @@ class Handler(BaseHTTPRequestHandler):
                        'clueKind': clean_text(secret.get('clueKind'), 40), 'fact': clean_text(secret.get('fact'), 300),
                        'event': clean_text(secret.get('event'), 120), 'topicId': '', 'topicTitle': ''},   # 2026-11-10: 지어낸 사건(가짜) 또는 진짜 사건, 근거·어긋난 기록부 문서, 이유
         }
+        if fmt == 'news':
+            if 'newsSection' in b:
+                post['newsSection'] = b['newsSection'] if b['newsSection'] in NEWS_SECTIONS else '사회'
+            if 'pressColor' in b:
+                color = clean_text(b['pressColor'], 12)
+                post['pressColor'] = color if re.fullmatch(r'#[0-9a-fA-F]{6}', color) else ''
         acct = (DB.get('accounts') or {}).get(str(team))
         if acct:   # 조가 만든 계정으로 올린다 (2026-12-04 사용자)
             post['author'].update(name=acct['name'], handle='@' + acct['handle'], kind='person', reporter='')
@@ -1172,9 +1185,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def admin_reassign(self, b):
         """관리자: 한 조의 배정을 다시 뽑는다(진짜/가짜는 그대로, 주제만 바꿈). 글을 올리기 전에만."""
-        import random
-        team = clean_team(b.get('team'))
         with lock:
+            team = clean_team(b.get('team'))
+            if not team:
+                raise ValueError('없는 조입니다.')
             ensure_assignment()
             asg = DB['assign'][DB['round']]
             cur = asg.get(str(team))
@@ -1183,8 +1197,7 @@ class Handler(BaseHTTPRequestHandler):
             if any(p for p in quiz_posts() if p['team'] == team):
                 raise ValueError('이미 글을 올린 조는 바꿀 수 없습니다.')
             # 다른 조가 이번 라운드에 맡은 주제는 뽑지 않는다 (2026-12-04 사용자: 조끼리 주제가 겹치면 안 됨)
-            taken = {a.get('topicId') for k, a in asg.items() if k != str(team) and isinstance(a, dict)}
-            pool = [t for t in TOPICS.get(DB['round'], {}).get(cur['truth'], []) if t['id'] != cur['topicId'] and t['id'] not in taken]
+            pool = unused_topics(DB['round'], cur['truth'], asg)
             if not pool:
                 raise ValueError('남은 주제가 없습니다. 다른 조가 모두 쓰고 있습니다.')
             t = random.choice(pool)
@@ -1254,14 +1267,16 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({'ok': True, 'deleted': len(targets)})
 
     def admin_settings(self, b):
-        """운영자: 조 수 바꾸기(2~12). 번호가 범위를 벗어나는 조의 글은 그대로 남지만 그 조 화면에서는 안 보인다."""
+        """참여하는 조 수를 바꾼다. 잠시 빠진 조의 글과 배정도 보관한다."""
         try:
             n = int(b.get('teamCount'))
         except (TypeError, ValueError):
             raise ValueError('조 수를 숫자로 보내 주세요.')
-        if not 2 <= n <= 12:
-            raise ValueError('조 수는 2에서 12 사이여야 합니다.')
+        if not 2 <= n <= MAX_TEAM_COUNT:
+            raise ValueError(f'조 수는 2에서 {MAX_TEAM_COUNT} 사이여야 합니다.')
         with lock:
+            if DB['phase'] == 'make':
+                ensure_assignment(n)
             DB['teamCount'] = n
             save_and_broadcast()
             self.send_json({'teamCount': n})
@@ -1284,8 +1299,9 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     global DB
     DB = read_db()
+    added = DB['phase'] == 'make' and ensure_assignment()
     topics_changed = DB['phase'] == 'make' and refresh_unstarted_topics()
-    if sync_examples(DB) or topics_changed or not DB.get('classId') or not (DB.get('timer') or {}).get('stageId'):
+    if sync_examples(DB) or topics_changed or added or not DB.get('classId') or not (DB.get('timer') or {}).get('stageId'):
         DB.setdefault('classId', uuid.uuid4().hex)
         save_and_broadcast()
     load_album()

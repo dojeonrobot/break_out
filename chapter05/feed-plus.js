@@ -128,7 +128,7 @@ function adSetRender(d) {
   const SDESC = { read: f => `예시 ${ROUND_LABEL[f]}로 연습`, make: f => `조마다 ${ROUND_LABEL[f]} 1개`, judge: () => '한 문제씩 동시 판별', reveal: () => '라운드 점수·누적 점수' };
   $('#adPhases').innerHTML = STEP_ORDER.map(([k, f]) => `<button class="ad-phase" data-adphase="${k}:${f}" aria-pressed="${d.phase === k && d.round === f}"><b>${stepName(k, f)}</b><span>${SDESC[k](f)}</span></button>`).join('');
   const n = d.teamCount;
-  $('#adTeams').innerHTML = `<div class="tc-step"><button type="button" class="tc-b" data-adteams="${n - 1}" ${n <= 2 ? 'disabled' : ''} aria-label="조 하나 줄이기">${ic('minus')}</button><div class="tc-n"><b>${n}</b>개 조</div><button type="button" class="tc-b" data-adteams="${n + 1}" ${n >= 12 ? 'disabled' : ''} aria-label="조 하나 늘리기">${ic('plus')}</button></div>`
+  $('#adTeams').innerHTML = `<div class="tc-step"><button type="button" class="tc-b" data-adteams="${n - 1}" ${n <= 2 ? 'disabled' : ''} aria-label="조 하나 줄이기">${ic('minus')}</button><div class="tc-n"><b>${n}</b>개 조</div><button type="button" class="tc-b" data-adteams="${n + 1}" ${n >= 8 ? 'disabled' : ''} aria-label="조 하나 늘리기">${ic('plus')}</button></div>`
     + `<div class="tc-list" aria-label="아이들 조 선택 화면에 나오는 조">${Array.from({ length: n }, (_, i) => `<span>${i + 1}조</span>`).join('')}</div><p class="tc-note">아이들 조 선택 화면에 이 조들이 나옵니다. 라운드마다 조마다 글 1개를 만듭니다.</p>`;
   const posts = d.posts.filter(p => !p.seed).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   $('#adTeamCount').textContent = posts.length;
