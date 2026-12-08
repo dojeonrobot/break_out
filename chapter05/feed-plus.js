@@ -385,7 +385,45 @@ document.addEventListener('input', e => {
   const fr = e.target.dataset && e.target.dataset.frame; if (fr) { FR.v[fr] = e.target.value; $('#frameErr').textContent = ''; frameRender(); return; }
   const pe = e.target.dataset && e.target.dataset.pe; if (pe) { PE[pe] = pe === 'text' ? e.target.value : +e.target.value; peDraw(); }
 });
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  const open = ['albumDlg', 'editDlg', 'frameDlg'].map(id => $('#' + id)).find(x => x && !x.hidden); if (open) { open.hidden = true; if (open.id === 'albumDlg') ALB.cb = null; }
+// 사용자 정의 대화상자는 열었던 버튼을 기억하고 키보드 초점을 맨 위 창에 둔다.
+const dialogOpeners = new Map();
+const dialogControls = dlg => [...dlg.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex="0"]')]
+  .filter(el => el.getClientRects().length && !el.closest('[inert]'));
+function topFeedDialog() {
+  let top = null, highest = -Infinity;
+  for (const dlg of document.querySelectorAll('[role="dialog"]:not([hidden])')) {
+    if (!dlg.getClientRects().length) continue;
+    const level = parseInt(getComputedStyle(dlg).zIndex) || 0;
+    if (level >= highest) { top = dlg; highest = level; }
+  }
+  return top;
+}
+const dialogWatcher = new MutationObserver(records => {
+  for (const dlg of new Set(records.map(record => record.target))) {
+    if (!dlg.hidden && !dialogOpeners.has(dlg)) {
+      dialogOpeners.set(dlg, document.activeElement);
+      if (topFeedDialog() === dlg && !dlg.contains(document.activeElement)) dialogControls(dlg)[0]?.focus({preventScroll:true});
+    } else if (dlg.hidden && dialogOpeners.has(dlg)) {
+      const opener = dialogOpeners.get(dlg); dialogOpeners.delete(dlg);
+      const next = topFeedDialog();
+      if (opener?.getClientRects().length && (!next || next.contains(opener))) opener.focus({preventScroll:true});
+      else if (next && !next.contains(document.activeElement)) dialogControls(next)[0]?.focus({preventScroll:true});
+      else if (!next && opener?.dataset.open) document.querySelector('[data-open="' + CSS.escape(opener.dataset.open) + '"]')?.focus({preventScroll:true});
+    }
+  }
 });
+document.querySelectorAll('[role="dialog"]:not(dialog)').forEach(dlg => dialogWatcher.observe(dlg, {attributes:true, attributeFilter:['hidden']}));
+document.addEventListener('keydown', e => {
+  if (!['Tab','Escape'].includes(e.key) || document.querySelector('dialog[open]')) return;
+  const dlg = topFeedDialog(); if (!dlg) return;
+  if (e.key === 'Escape' && ['albumDlg','editDlg','frameDlg'].includes(dlg.id)) {
+    e.preventDefault(); e.stopImmediatePropagation(); dlg.hidden = true;
+    if (dlg.id === 'albumDlg') ALB.cb = null;
+  }
+  if (e.key !== 'Tab') return;
+  const items = dialogControls(dlg), first = items[0], last = items.at(-1);
+  if (!first) { e.preventDefault(); return; }
+  if (!dlg.contains(document.activeElement) || (e.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+    e.preventDefault(); (e.shiftKey ? last : first).focus();
+  }
+}, true);

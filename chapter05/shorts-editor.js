@@ -4,6 +4,25 @@ const activeUpload=()=>shortBusy && shortBusy.form===S.form && shortBusy.key===S
 function editOf(f) { return f.shortEdit ||= {clips:[],bgm:'',voice:1,volume:.22,musicName:''}; }
 const clipSeconds=c=>c.end-c.start;
 const usedSeconds=edit=>edit.clips.reduce((n,c)=>n+clipSeconds(c),0);
+function rememberRemoval(form, kind, index, item) {
+  const removed = (form.removedScenes ||= {});
+  const stack = (removed[kind] ||= []);
+  stack.push({index, item});
+  if (stack.length > 24) stack.shift();
+}
+function undoRemoval(kind) {
+  const f = S.form, stack = f.removedScenes?.[kind];
+  if (!stack?.length) return;
+  const {index, item} = stack[stack.length - 1];
+  const pages = kind === 'page', list = pages ? f.storyPages : editOf(f).clips;
+  if (list.length >= 24) return toast('먼저 장면 수를 23개 이하로 줄여 주세요.');
+  if (pages && storyBody([...list, item]).length > 1200) return toast('글을 줄이면 삭제한 장을 복원할 수 있어요.');
+  if (!pages && usedSeconds(editOf(f)) + clipSeconds(item) > 60.01) return toast('영상 길이를 줄이면 삭제한 장면을 복원할 수 있어요.');
+  const at = Math.min(index, list.length);
+  list.splice(at, 0, item); stack.pop();
+  if (pages) { f.storyIndex = at; updateStoryPage(); seekStoryPage(); $('#storyLine').focus(); }
+  else { changeShort(true); $('#shortScenes [data-cut="' + at + '"] [data-cut-val="caption"]').focus(); }
+}
 function shortStatus(message){$('#shortStatus').textContent=message;}
 function changeShort(rebuild=false) {
   S.changedWriting=true;saveWriting();
@@ -14,6 +33,7 @@ function drawShortEditor() {
   const host=$('#shortEditor'), f=S.form;host.hidden=f.format==='news';
   if(host.hidden)return;
   const edit=editOf(f),list=$('#shortScenes');
+  $('#undoClip').hidden = !f.removedScenes?.clip?.length;
   host.querySelector('h3').textContent=f.format==='story'?'영상으로 만들기':'영상 편집';
   const key=JSON.stringify(edit.clips);
   if(list.dataset.key!==key) {
@@ -119,6 +139,7 @@ function drawStoryWriter(show){
     f.body=storyBody(f.storyPages);
   }
   const pages=f.storyPages;
+  $('#undoPage').hidden = !f.removedScenes?.page?.length;
   pages[0].imageId=f.imageId||null;
   const i=f.storyIndex=Math.max(0,Math.min(f.storyIndex||0,pages.length-1));
   const strip=$('#storyPages'),key=JSON.stringify([i,pages.map(s=>s.imageId)]);
@@ -137,7 +158,9 @@ function drawStoryWriter(show){
 }
 function seekStoryPage(){
   const reel=PL.reel;
-  if(reel?.post.id==='preview' && S.form.storyIndex)reel.seek(reel.lengths.slice(0,S.form.storyIndex).reduce((n,v)=>n+v,0));
+  if (reel?.post.id === 'preview' && !S.form.shortEdit?.clips?.length) {
+    reel.seek(reel.lengths.slice(0, S.form.storyIndex || 0).reduce((sum, length) => sum + length, 0));
+  }
 }
 function updateStoryPage(){
   const f=S.form;
@@ -158,12 +181,13 @@ function initShortEditor(){
   $('#storyWriter').onclick=e=>{
     const btn=e.target.closest('button');if(!btn)return;
     const f=S.form,pages=f.storyPages,i=f.storyIndex,act=btn.dataset.pageAction;
+    if (btn.id === 'undoPage') return undoRemoval('page');
     if(btn.dataset.storyPage!==undefined){f.storyIndex=Number(btn.dataset.storyPage);S.mstep='detail';drawStoryWriter(true);renderPreview();seekStoryPage();return;}
     if(act==='upload'){$('#storyPhotoFile').click();return;}
     if(act==='photo'){const selected=pages[i];albumOpen(id=>{if(S.form!==f||!pages.includes(selected))return;selected.imageId=id;updateStoryPage();});return;}
     if(act==='clear')pages[i].imageId=null;
     if(act==='add'){pages.splice(i+1,0,{text:'',imageId:null});f.storyIndex=i+1;}
-    if(act==='remove' && pages.length>1){pages.splice(i,1);f.storyIndex=Math.min(i,pages.length-1);}
+    if(act==='remove' && pages.length>1){rememberRemoval(f,'page',i,pages.splice(i,1)[0]);f.storyIndex=Math.min(i,pages.length-1);}
     if(act==='left'||act==='right'){
       const j=i+(act==='left'?-1:1);
       if(j<0 || j>=pages.length)return;
@@ -174,13 +198,14 @@ function initShortEditor(){
   };
   $('#shortEditor').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
+    if (b.id === 'undoClip') return undoRemoval('clip');
     if(b.dataset.addMedia==='file')return $('#shortFile').click();
     if(b.dataset.addMedia==='camera')return recordShort();
     if(b.dataset.addMedia==='music')return $('#shortAudioFile').click();
     const act=b.dataset.cutAct;if(!act)return;const i=Number(b.closest('[data-cut]').dataset.cut);
     const edit=editOf(S.form), c=edit.clips[i],offset=edit.clips.slice(0,i).reduce((n,x)=>n+clipSeconds(x),0);
     if(act==='preview'){if(S.mstep!=='detail'){S.mstep='detail';renderPreview();}PL.reel?.seek(offset+.0001);PL.reel?.play();return;}
-    if(act==='remove')edit.clips.splice(i,1);
+    if(act==='remove')rememberRemoval(S.form,'clip',i,edit.clips.splice(i,1)[0]);
     if(act==='up' && i>0)[edit.clips[i-1],edit.clips[i]]=[c,edit.clips[i-1]];
     if(act==='down' && i+1<edit.clips.length)[edit.clips[i],edit.clips[i+1]]=[edit.clips[i+1],c];
     if(act==='split'){

@@ -22,6 +22,7 @@ class ExampleFeedTest(unittest.TestCase):
              patch.object(feed, 'DB', {}), \
              patch.object(feed.Handler, 'log_message', lambda *args: None):
             feed.DB.update(feed.fresh_db())
+            feed.DB['accounts'] = {'1': {'name': '수업 신문', 'handle': 'class_news'}}
             for fmt in feed.ROUNDS:
                 for team in (1, 2):
                     feed.DB['posts'].append(dict(id=f'{fmt}-team-{team}', format=fmt, seed=False,
@@ -50,6 +51,17 @@ class ExampleFeedTest(unittest.TestCase):
                                 expected = {p['id'] for p in feed.DB['posts'] if p.get('seed') and p['format'] == fmt}
                                 expect(cards).to_have_count(3)
                                 self.assertEqual(set(cards.evaluate_all('(els) => els.map(e => e.dataset.open)')), expected)
+                                if fmt == 'news':
+                                    page.set_viewport_size({'width': 390, 'height': 844})
+                                    cards.nth(1).click()
+                                    page.get_by_role('button', name='이전 게시물').click()
+                                    expect(page.locator('#pmCount')).to_have_text('1 / 3')
+                                    page.get_by_role('button', name='다음 게시물').click()
+                                    expect(page.locator('#pmCount')).to_have_text('2 / 3')
+                                    page.go_back()
+                                    expect(page.locator('#pm')).to_be_hidden()
+                                    expect(cards.nth(1)).to_be_visible()
+                                    page.set_viewport_size({'width': 1280, 'height': 720})
                                 expect(page.locator('#filters .cnt')).to_have_text('3개')
                                 page.locator('#filters [data-filter=mine]').click()
                                 expect(cards).to_have_count(1)

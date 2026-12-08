@@ -128,20 +128,7 @@
   const S = { q: '', type: 'all', doc: null };
 
   // ---------- 검색 ----------
-  const norm = s => String(s || '').toLowerCase().replace(/[,\s]/g, '');
-  const docText = d => [d.title, d.summary, (d.body || []).join(' '), (d.tables || []).map(t => [t.title, (t.cols || []).join(' '), (t.rows || []).map(r => r.join(' ')).join(' ')].join(' ')).join(' '), (d.tags || []).join(' '), d.dept].join(' ');
-  const tokens = q => q.trim().split(/\s+/).filter(Boolean).map(t => t.replace(/^@/, '').toLowerCase());
-  function score(d, toks) {
-    const title = d.title.toLowerCase(), full = docText(d).toLowerCase(), fullN = norm(full), titleN = norm(title), tags = (d.tags || []).map(t => t.toLowerCase());
-    let sc = 0;
-    for (const t of toks) {
-      const tn = norm(t); if (!tn) continue;
-      const inTitle = title.includes(t) || titleN.includes(tn), inTags = tags.some(x => x.includes(t) || norm(x).includes(tn)), inFull = full.includes(t) || fullN.includes(tn);
-      if (!inFull && !inTitle && !inTags) return 0;
-      sc += inTitle ? 6 : 0; sc += inTags ? 4 : 0; sc += inFull ? 1 : 0;
-    }
-    return sc;
-  }
+  const {norm, tokens, score} = D.searchTools;
   function search(q, type) {
     const toks = tokens(q);
     let list = docs.filter(d => type === 'all' || d.type === type);
@@ -220,20 +207,27 @@
   function readUrl() {
     const q = new URLSearchParams(location.search).get('q') || '', m = location.hash.match(/doc=([\w-]+)/);
     S.q = q; S.doc = m && docs.some(d => d.id === m[1]) ? m[1] : null;
-    if (!S.doc && q) { const first = search(q, 'all'); if (first.length === 1) S.doc = first[0].id; }
+    S.type = history.state?.type || 'all';
   }
-  function pushUrl() {
+  function saveUrl(replace = false, depth = 0, scroll = 0) {
     const u = new URL(location.href); if (S.q) u.searchParams.set('q', S.q); else u.searchParams.delete('q'); u.hash = S.doc ? 'doc=' + S.doc : '';
-    history.pushState(null, '', u);
+    const method = replace || u.href === location.href ? 'replaceState' : 'pushState';
+    history[method]({type: S.type, depth, scroll}, '', u);
   }
-  $('#searchForm').addEventListener('submit', e => { e.preventDefault(); S.q = $('#q').value.trim(); S.doc = null; render(); pushUrl(); });
+  $('#searchForm').addEventListener('submit', e => { e.preventDefault(); S.q = $('#q').value.trim(); S.doc = null; render(); saveUrl(); });
   $('#q').addEventListener('input', e => { S.q = e.target.value.trim(); S.doc = null; render(); $('#q').focus(); });
-  $('#clearBtn').onclick = () => { S.q = ''; S.doc = null; render(); pushUrl(); $('#q').focus(); };
-  $('#brand').onclick = e => { e.preventDefault(); S.q = ''; S.type = 'all'; S.doc = null; render(); pushUrl(); };
+  $('#clearBtn').onclick = () => { S.q = ''; S.doc = null; render(); saveUrl(); $('#q').focus(); };
+  $('#brand').onclick = e => { e.preventDefault(); S.q = ''; S.type = 'all'; S.doc = null; render(); saveUrl(); };
   document.addEventListener('click', e => {
-    const d = e.target.closest('[data-doc]'); if (d) { S.doc = d.dataset.doc; render(); pushUrl(); return; }
-    const t = e.target.closest('[data-type]'); if (t) { S.type = t.dataset.type; render(); return; }
-    const q = e.target.closest('[data-q]'); if (q) { S.q = q.dataset.q; S.doc = null; render(); pushUrl(); return; }
+    const d = e.target.closest('[data-doc]');
+    if (d) {
+      const depth = S.doc ? (history.state?.depth || 0) : 0;
+      if (S.doc === d.dataset.doc) return;
+      saveUrl(true, depth, window.scrollY);
+      S.doc = d.dataset.doc; saveUrl(false, depth + 1); render(); return;
+    }
+    const t = e.target.closest('[data-type]'); if (t) { S.type = t.dataset.type; render(); saveUrl(true); return; }
+    const q = e.target.closest('[data-q]'); if (q) { S.q = q.dataset.q; S.doc = null; render(); saveUrl(); return; }
     if (channel && e.target.closest('#useEvidence') && S.doc) {
       request = crypto.getRandomValues(new Uint32Array(1))[0];
       channel.postMessage({type: 'select-document', request, post: context.get('post'), doc: S.doc, team: context.get('team'), classId: context.get('class')});
@@ -241,10 +235,23 @@
       replyTimer = setTimeout(() => { if ($('#evidenceStatus')) $('#evidenceStatus').textContent = '판별 화면에서 같은 문제가 열려 있는지 확인하세요. 찾은 단서를 한 줄로 적어도 돼요.'; }, 1500);
       return;
     }
-    if (e.target.closest('#backBtn')) { S.doc = null; render(); pushUrl(); }
+    if (e.target.closest('#backBtn')) {
+      if (history.state?.depth) history.go(-history.state.depth);
+      else { S.doc = null; saveUrl(true); render(); }
+    }
   });
-  window.addEventListener('popstate', () => { readUrl(); render(); });
-  readUrl(); render();
+  window.addEventListener('popstate', () => { readUrl(); render(); window.scrollTo(0, history.state?.scroll || 0); });
+  readUrl();
+  if (!history.state && S.doc) {
+    const doc = S.doc;
+    S.doc = null; saveUrl(true); S.doc = doc; saveUrl(false, 1);
+  }
+  if (!history.state && !S.doc && S.q) {
+    const matches = search(S.q, 'all');
+    if (matches.length === 1) { saveUrl(true); S.doc = matches[0].id; saveUrl(false, 1); }
+  }
+  if (!history.state) saveUrl(true);
+  render();
   if (!S.doc && matchMedia('(pointer: fine)').matches) setTimeout(() => $('#q').focus(), 50);
 })();
 </script>

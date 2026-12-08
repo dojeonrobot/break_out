@@ -587,3 +587,22 @@ window.DORO_ARCHIVE = {
     }
   ]
 };
+
+// 피드의 추천 검색어도 자료실과 같은 기준으로 확인한다.
+window.DORO_ARCHIVE.searchTools = (() => {
+  const norm = s => String(s || '').toLowerCase().replace(/[,\s]/g, '');
+  const docText = d => [d.title, d.summary, (d.body || []).join(' '), (d.tables || []).map(t => [t.title, (t.cols || []).join(' '), (t.rows || []).map(r => r.join(' ')).join(' ')].join(' ')).join(' '), (d.tags || []).join(' '), d.dept].join(' ');
+  const tokens = q => q.trim().split(/\s+/).filter(Boolean).map(t => t.replace(/^@/, '').toLowerCase());
+  function score(d, toks) {
+    const title = d.title.toLowerCase(), full = docText(d).toLowerCase(), fullN = norm(full), titleN = norm(title), tags = (d.tags || []).map(t => t.toLowerCase());
+    let sc = 0;
+    for (const t of toks) {
+      const tn = norm(t); if (!tn) continue;
+      const inTitle = title.includes(t) || titleN.includes(tn), inTags = tags.some(x => x.includes(t) || norm(x).includes(tn)), inFull = full.includes(t) || fullN.includes(tn);
+      if (!inFull && !inTitle && !inTags) return 0;
+      sc += inTitle ? 6 : 0; sc += inTags ? 4 : 0; sc += inFull ? 1 : 0;
+    }
+    return sc;
+  }
+  return {norm, tokens, score};
+})();

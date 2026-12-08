@@ -544,7 +544,7 @@
     .prof-stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 6px 18px 12px; font-size: 12px; color: #737373; } .prof-stats b { display: block; color: #111; font-size: 15px; }
     .prof-bio { padding: 0 18px 12px; font-size: 13.5px; line-height: 1.5; word-break: keep-all; } .prof-bio .kind-chip { margin-bottom: 6px; }
     .prof-reg { margin: 0 18px 14px; padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; }
-    .prof-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 18px 18px; } .prof-btns .btn { background: #efefef; color: #111; } .prof-btns .btn.f { background: #0095f6; color: #fff; }
+    .prof-btns { display: grid; gap: 8px; padding: 0 18px 18px; } .prof-btns .btn { background: #efefef; color: #111; }
 
     /* 정답 공개 배너 */
     .twist { margin: 0 16px 16px; background: linear-gradient(135deg, #962fbf, #d62976 55%, #fa7e1e); color: #fff; border-radius: 12px; padding: 18px; }
@@ -1074,6 +1074,10 @@
     <!-- 만들기 -->
     <section id="tab-make" hidden>
       <div class="make-head" id="makeHead"></div>
+      <div class="make-switch" role="group" aria-label="편집 화면">
+        <button type="button" data-make-pane="write" aria-pressed="true">작성</button>
+        <button type="button" data-make-pane="preview" aria-pressed="false">미리보기</button>
+      </div>
       <div class="make-workspace">
       <div class="make-editor">
       <div id="makeGuide"></div>
@@ -1104,12 +1108,14 @@
                 <label for="storyLine" id="storyLineLabel" class="write-label">첫 장의 이야기</label>
                 <textarea id="storyLine" rows="2" maxlength="1200" placeholder="친구에게 지금 무슨 일이 생겼는지 들려주세요"></textarea>
                 <div class="story-actions"><button type="button" class="opt" data-page-action="photo">사진첩</button><button type="button" class="opt" data-page-action="upload">사진 올리기</button><input id="storyPhotoFile" type="file" hidden accept="image/*"><button type="button" class="opt" data-page-action="clear">사진 빼기</button><button type="button" class="opt" data-page-action="left" aria-label="이 장 앞으로">앞으로</button><button type="button" class="opt" data-page-action="right" aria-label="이 장 뒤로">뒤로</button><button type="button" class="opt" data-page-action="remove">장 삭제</button></div>
+                <button type="button" class="opt scene-undo" id="undoPage" hidden>장 삭제 실행 취소</button>
               </section>
               <section id="shortEditor" hidden aria-label="영상 편집">
                 <div class="film-head"><h3>영상 편집</h3><output id="shortLength">0 / 60초</output></div>
                 <div class="film-tools"><button type="button" class="btn btn-primary" data-add-media="file">영상 올리기</button><button type="button" class="btn btn-ghost" data-add-media="camera">카메라로 촬영</button></div>
                 <input id="shortFile" hidden type="file" accept="video/*,.mov,.m4v" multiple><input id="shortCaptureFile" hidden type="file" accept="video/*" capture="environment">
                 <div id="shortScenes"></div>
+                <button type="button" class="opt scene-undo" id="undoClip" hidden>장면 삭제 실행 취소</button>
                 <details class="sound-panel"><summary>배경음악과 음량</summary>
                   <label>배경음악<select id="shortMusic"><option value="">음악 없음</option><option value="bounce">통통 튀는 팝</option><option value="walk">가벼운 산책</option><option value="mystery">무슨 일이지?</option><option value="file">내 음악 파일</option></select></label>
                   <div class="film-tools"><button type="button" id="shortListen">미리 듣기</button><button type="button" data-add-media="music">내 음악 올리기</button><span id="shortOwnMusic"></span></div>
@@ -1203,6 +1209,7 @@
             <span id="wizTip" class="grow small muted" style="align-self:center;text-align:center"></span>
             <button type="button" class="btn btn-primary" id="wizNext" hidden><span></span><i data-lucide="chevron-right" class="icon"></i></button>
             <button type="submit" class="btn btn-primary" id="btnSubmit"><i data-lucide="send" class="icon"></i><span>게시하기</span></button>
+            <button type="button" class="btn btn-primary mobile-review" data-make-pane="preview">미리보기</button>
           </div>
         </form>
       </div>
@@ -1215,6 +1222,7 @@
           </div>
         </header>
         <div class="mk-prev-area"><div class="thumb-prev" id="thumbPrev" hidden></div><div id="preview"></div></div>
+        <div class="mobile-publish"><button class="btn btn-ghost" type="button" data-make-pane="write">계속 작성</button><button class="btn btn-primary" type="submit" form="postForm" id="previewSubmit">게시하기</button></div>
       </aside>
       </div>
     </section>
@@ -1255,11 +1263,13 @@
   </main>
 
   <div class="pm" id="pm" hidden role="dialog" aria-modal="true" aria-label="게시물 자세히 보기">
-    <span class="pm-count" id="pmCount"></span>
-    <button class="pm-x" id="pmX" aria-label="닫기"><i data-lucide="x" class="icon"></i></button>
-    <button class="pm-nav prev" id="pmPrev" aria-label="이전 게시물"><i data-lucide="chevron-left" class="icon"></i></button>
+    <div class="post-nav-bar">
+      <button class="pm-x" id="pmX" aria-label="목록으로 돌아가기"><i data-lucide="x" class="icon"></i><span>목록으로</span></button>
+      <span class="pm-count" id="pmCount"></span>
+      <button class="pm-nav prev" id="pmPrev" aria-label="이전 게시물"><i data-lucide="chevron-left" class="icon"></i></button>
+      <button class="pm-nav next" id="pmNext" aria-label="다음 게시물"><i data-lucide="chevron-right" class="icon"></i></button>
+    </div>
     <div class="pm-box" id="pmBox"></div>
-    <button class="pm-nav next" id="pmNext" aria-label="다음 게시물"><i data-lucide="chevron-right" class="icon"></i></button>
   </div>
   <div class="prof" id="prof" hidden role="dialog" aria-modal="true" aria-label="계정 정보"><div class="prof-box" id="profBox"></div></div>
   <div class="tut photo-tut" id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="photoGuideTitle"><div class="tut-box" id="tutBox" tabindex="-1"></div></div>
@@ -1269,6 +1279,7 @@
       <div class="tp-grid" id="teamGrid"></div>
       <div class="tp-foot">
         <button id="btnTeacher" type="button"><i data-lucide="key-round" class="icon"></i>관리자</button>
+        <button id="teamCancel" type="button" hidden>현재 화면으로 돌아가기</button>
       </div>
     </div>
   </div>
@@ -1330,11 +1341,20 @@ function missionHTML(a) {
     ${asgLinesHTML(a)}</div>`;
 }
 const docOptions = sel => Object.entries(ARC.types).map(([t, v]) => { const ds = ARC.docs.filter(d => d.type === t); return ds.length ? `<optgroup label="${v.label}">${ds.map(d => `<option ${sel === d.title ? 'selected' : ''}>${d.title.replace(/</g, '&lt;')}</option>`).join('')}</optgroup>` : ''; }).join('');
-/* 글에 나온 숫자·계정을 뽑아 자료실 검색어로 쓴다 */
+const archiveTags = [...new Set(ARC.docs.flatMap(d => d.tags || []))].filter(tag => tag.length > 1);
+const searchableTerms = new Map();
+function hasArchiveResult(term) {
+  if (!searchableTerms.has(term)) {
+    const tokens = ARC.searchTools.tokens(term);
+    searchableTerms.set(term, ARC.docs.some(doc => ARC.searchTools.score(doc, tokens) > 0));
+  }
+  return searchableTerms.get(term);
+}
 const keyTerms = p => { const t = [p.title, p.subhead, p.body, p.quote?.text, (p.stats || []).map(x => x.value).join(' ')].filter(Boolean).join(' ');
   const nums = [...new Set((t.match(/\d[\d,.]*\s?(?:만|천|억)?\s?(?:명|개|원|장|대|건|분|시간|m|km|kg|%|마리|석|세트|종|면)?/g) || []).map(x => x.trim()).filter(x => /[^\d,.\s]$/.test(x) || x.replace(/\D/g, '').length >= 3))];
   const hs = [...new Set((p.author?.handle ? [p.author.handle] : []).concat(t.match(/@[a-z0-9_.]+/gi) || []))];
-  return hs.concat(nums).slice(0, 8); };
+  const tags = archiveTags.filter(tag => t.includes(tag)).sort((a,b) => t.indexOf(a) - t.indexOf(b) || b.length - a.length);
+  return [...new Set([...tags, ...nums, ...hs])].filter(hasArchiveResult).slice(0, 8); };
 const SWATCHES = ['#1d4ed8', '#0f766e', '#db2777', '#7c3aed', '#ea580c', '#4b5563', '#0891b2', '#b91c1c'];
 const PRESS_COLORS = { '': '조 기본색', '#1d4ed8': '파랑', '#0f766e': '청록', '#be185d': '분홍', '#7c3aed': '보라', '#c2410c': '주황', '#4b5563': '회색', '#0e7490': '바다색', '#b91c1c': '빨강' };
 const ARTICLE_SECTIONS = ['정치', '경제', '사회', '문화', '지역'];
@@ -1422,19 +1442,36 @@ function enterAdmin(silent) {
   if (!silent) toast('관리자 화면입니다. 모든 게시물과 정답이 보입니다.');
 }
 function leaveAdmin() {
+  previousTeam = null; $('#teamCancel').hidden = true;
   AD.key = null; AD.data = null; try { sessionStorage.removeItem('dorogram-admin'); } catch (e) {}
   document.body.classList.remove('admin'); S.fmt = null; $('#sbAdminTxt').textContent = '관리자'; $('#sbAdset').hidden = true; $('#navAdset').hidden = true; showTab('feed'); $('#teamModal').hidden = false;
+}
+let pickerOpener = null, previousTeam = null;
+function openTeamPicker() {
+  pickerOpener = document.activeElement;
+  previousTeam = S.team || (S.screen ? 0 : null);
+  $('#teamCancel').hidden = previousTeam === null && !isAdmin();
+  $('#teamModal').hidden = false;
+}
+function cancelTeamPicker() {
+  if ($('#teamCancel').hidden) return;
+  $('#teamModal').hidden = true;
+  if (previousTeam !== null && previousTeam !== (S.screen ? 0 : S.team)) setTeam(previousTeam, true);
+  pickerOpener?.focus();
 }
 async function initTeam() {
   initAcct();
   $('#btnTeacher').onclick = () => { $('#teamModal').hidden = true; showTab('admin'); };
   try { AD.key = sessionStorage.getItem('dorogram-admin'); } catch (e) {}
-  $('#teamChip').onclick = $('#sbTeam').onclick = () => $('#teamModal').hidden = false;
+  $('#teamChip').onclick = $('#sbTeam').onclick = openTeamPicker;
+  $('#teamCancel').onclick = cancelTeamPicker;
+  $('#teamModal').addEventListener('keydown', e => { if (e.key === 'Escape') cancelTeamPicker(); });
   $('#teamGrid').addEventListener('click', e => { const b = e.target.closest('[data-team]'); if (b) setTeam(+b.dataset.team); });
   const q = new URLSearchParams(location.search);
   const fixed = q.get('view') === 'screen' ? '0' : q.get('team');   /* 주소에 조가 박혀 있을 때만 건너뜀 */
   renderTeamGrid(8);
   if (AD.key) { renderTeamGrid(8); enterAdmin(true); return; }   /* 관리자 로그인이 남아 있으면 바로 관리자 화면 */
+  if (q.get('view') === 'admin') { $('#teamModal').hidden = true; showTab('admin'); refresh(); return; }
   if (fixed === null || fixed === '') $('#teamModal').hidden = false;   /* 들어오면 먼저 조부터 고름 (2026-11-09 사용자) */
   let n = 8;
   try { const d = await api('/state'); n = d.teamCount || 8; } catch (e) {}
@@ -1443,7 +1480,12 @@ async function initTeam() {
   else { $('#teamModal').hidden = false; refresh(); }
 }
 function initAcct() {
-  $('#acBack').onclick = () => { $('#acctModal').hidden = true; $('#teamModal').hidden = false; };
+  $('#acBack').onclick = () => {
+    S.team = null; S.acctPending = false; S.enteringTeam = false;
+    $('#acctForm').reset(); $('#acErr').textContent = '';
+    $('#acctModal').hidden = true; $('#teamModal').hidden = false;
+    refresh();
+  };
   $('#acHandle').addEventListener('input', e => { const v = e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, ''); if (v !== e.target.value) e.target.value = v; });
   $('#acctForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1455,6 +1497,7 @@ function initAcct() {
   });
 }
 function setTeam(t, silent) {
+  if (isAdmin()) leaveAdmin();
   S.enteringTeam = true;
   S.tut = null; $('#tut').hidden = true; $('#miDlg').hidden = true;
   if ($('#cameraDialog').open) $('#cameraDialog').close();
@@ -1495,7 +1538,7 @@ async function refresh() {
     const teamsChanged = !S.data || S.data.teamCount !== d.teamCount;
     S.data = d; S.version = d.version;
     if (teamsChanged) renderTeamGrid(d.teamCount);
-    if (S.team && S.team > d.teamCount) { S.team = null; $('#teamModal').hidden = false; }
+    if (S.team && S.team > d.teamCount) { S.team = null; previousTeam = null; $('#teamCancel').hidden = true; $('#teamModal').hidden = false; }
     /* 조를 고른 뒤 계정이 없으면 계정부터 만든다 (2026-12-04 사용자) */
     const needAcct = !!S.team && !isAdmin() && !d.account;
     if (needAcct && $('#acctModal').hidden) { $('#acErr').textContent = ''; $('#acctModal').hidden = false; setTimeout(() => $('#acName').focus(), 50); }
@@ -2026,10 +2069,10 @@ function cardHTML(p, opts = {}) {
   return `<div class="post-card shorts-card" data-player="shorts"><div class="sc-stage"></div><div class="sc-shade"></div>
       <div class="sc-top"><span class="lg"><span class="sp-logo">${ic('play')}</span>쇼츠</span><button type="button" class="short-sound" data-short-sound>소리 끄기</button></div>
       <button type="button" class="sc-tap" data-tap="toggle" aria-label="재생"></button><div class="pause-ico">${ic('play')}</div>
-      <div class="sc-rail"><button type="button" data-rail="like">${ic('thumbs-up')}<span>${esc(p.likes || '좋아요')}</span></button><button type="button">${ic('thumbs-down')}<span>싫어요</span></button><button type="button" data-rail="comments">${ic('message-circle')}<span>${esc(cmN)}</span></button><button type="button">${ic('share-2')}<span>공유</span></button><button type="button">${ic('repeat')}<span>리믹스</span></button><span class="sc-disc">${ic('music-2')}</span></div>
+      <div class="sc-rail"><button type="button" data-rail="like" aria-pressed="false" aria-label="좋아요">${ic('thumbs-up')}<span>${esc(p.likes || '좋아요')}</span></button><button type="button" data-rail="comments" aria-expanded="false" aria-label="댓글 보기">${ic('message-circle')}<span>${esc(cmN)}</span></button><span class="sc-disc">${ic('music-2')}</span></div>
       <div class="sc-bottom"><div class="sc-ch">${whoBtn(p, `${av}<span>@${esc(id)}${vbadge(a)}</span>`)}${a.followers ? `<span class="subs">구독자 ${esc(a.followers)}</span>` : ''}<span class="sub">구독</span></div>${p.title ? `<div class="sc-title">${esc(p.title)}</div>` : ''}${p.tags ? `<div class="sc-tags">${esc(p.tags)}</div>` : ''}<div class="sc-music">${ic('music-2')}<span>${esc(track)}${p.views ? ` · 조회수 ${esc(p.views)}회` : ''}</span></div></div>
       <div class="sc-dots">${scenes.map(() => '<i></i>').join('')}</div><div class="sc-prog"><b></b></div>
-      <div class="sc-cm"><div class="cm-h">댓글 <span class="muted">${esc(cmN)}</span><button type="button" data-rail="comments">${ic('x')}</button></div><div class="cm-list">${commentsHTML(p)}</div><div class="cm-in"><span>댓글 추가...</span></div></div></div>`;
+      <div class="sc-cm" inert><div class="cm-h">댓글 <span class="muted">${esc(cmN)}</span><button type="button" data-rail="comments" aria-label="댓글 닫기">${ic('x')}</button></div><div class="cm-list">${commentsHTML(p)}</div></div></div>`;
 }
 
 // ---------- 플레이어 (스토리 슬라이드·쇼츠 장면 자동 재생) ----------
@@ -2053,6 +2096,19 @@ function storyStickerHTML(stk) {
 function playerPlay() { PL.reel?.play(); }
 function playerPause() { PL.reel?.pause(); }
 function playerToggle() { PL.reel?.toggle(); }
+function toggleShortComments(card) {
+  const panel = card.querySelector('.sc-cm'), trigger = card.querySelector('.sc-rail [data-rail="comments"]');
+  const open = panel.classList.toggle('open');
+  panel.inert = !open; trigger.setAttribute('aria-expanded', open);
+  if (open) {
+    panel.dataset.resume = String(PL.root === card && PL.reel.playing);
+    if (PL.root === card) playerPause();
+    panel.querySelector('button').focus({preventScroll:true});
+  } else {
+    if (PL.root === card && panel.dataset.resume === 'true') playerPlay();
+    trigger.focus({preventScroll:true});
+  }
+}
 function playerPrev() { PL.reel?.step(-1); }
 function playerNext() { PL.reel?.step(1); }
 function neighborPost(dir, format) {
@@ -2187,8 +2243,26 @@ function renderModal() {
   if (focused) { const el = $('#pmBox [data-act="reason"]'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
   icons();
 }
-function openPost(id) { S.modal = id; renderModal(); }
-function closePost() { S.modal = null; S.modalRendered = null; playerStop(); $('#pm').hidden = true; $('#pmBox').innerHTML = ''; }
+function openPost(id) {
+  const state = { post: id, classId: S.data.classId, team: S.team, round: S.data.round, phase: S.data.phase };
+  if (history.state?.post && S.modal) history.replaceState(state, '');
+  else history.pushState(state, '');
+  S.modal = id; renderModal();
+}
+function hidePost() {
+  S.modal = null; S.modalRendered = null; playerStop(); $('#pm').hidden = true; $('#pmBox').replaceChildren();
+}
+function closePost() {
+  const inHistory = S.modal && history.state?.post === S.modal;
+  hidePost();
+  if (inHistory) history.back();
+}
+window.addEventListener('popstate', e => {
+  const h = e.state, d = S.data;
+  if (h?.post && d && h.classId === d.classId && h.team === S.team && h.phase === d.phase && h.round === d.round && d.posts.some(p => p.id === h.post)) {
+    S.modal = h.post; renderModal();
+  } else if (S.modal) hidePost();
+});
 function stepPost(d, format) { const n = neighborPost(d, format); if (n) openPost(n.id); }
 
 // 프로필 창
@@ -2199,7 +2273,7 @@ function openProfile(id) {
     <div class="prof-stats"><div><b>${esc(a.posts || '-')}</b>게시물</div><div><b>${esc(a.followers || '-')}</b>${fl}</div><div><b>${esc(a.joined || '-')}</b>가입</div></div>
     <div class="prof-bio">${kindChip(a)}<div>${esc(a.bio || '소개가 없습니다.')}</div></div>
     <div class="prof-reg reg ${reg.cls}">${reg.text}</div>
-    <div class="prof-btns"><button type="button" class="btn f">${fl === '구독자' ? '구독' : '팔로우'}</button><button type="button" class="btn" data-act="prof-close">닫기</button></div>`;
+    <div class="prof-btns"><button type="button" class="btn" data-act="prof-close">닫기</button></div>`;
   $('#prof').hidden = false; icons();
 }
 
@@ -2227,7 +2301,12 @@ document.addEventListener('click', async e => {
   const pr = e.target.closest('[data-profile]'); if (pr) { openProfile(pr.dataset.profile); return; }
   if (e.target === $('#prof') || e.target.closest('[data-act="prof-close"]')) { $('#prof').hidden = true; return; }
   const vote = e.target.closest('[data-vote]'); if (vote) { const poll = vote.closest('.stk-poll'); if (poll && !poll.classList.contains('voted')) { const pa = +poll.dataset.pa; poll.classList.add('voted'); const [ba, bb] = poll.querySelectorAll('button'); ba.querySelector('i').style.width = pa + '%'; bb.querySelector('i').style.width = (100 - pa) + '%'; ba.querySelector('span').textContent += ` ${pa}%`; bb.querySelector('span').textContent += ` ${100 - pa}%`; } return; }
-  const rail = e.target.closest('[data-rail]'); if (rail) { if (rail.dataset.rail === 'comments') { const cm = $('#pmBox .sc-cm'); if (cm) { cm.classList.toggle('open'); cm.classList.contains('open') ? playerPause() : playerPlay(); } } if (rail.dataset.rail === 'like') rail.classList.toggle('liked'); return; }
+  const rail = e.target.closest('[data-rail]');
+  if (rail) {
+    if (rail.dataset.rail === 'like') rail.setAttribute('aria-pressed', rail.classList.toggle('liked'));
+    else toggleShortComments(rail.closest('.shorts-card'));
+    return;
+  }
   const tap = e.target.closest('[data-tap]');
   if (tap) { const t = tap.dataset.tap; if (t === 'next') playerNext('stay'); else if (t === 'prev') playerPrev(); else if (t === 'replay') { PL.reel?.seek(0); playerPlay(); } else playerToggle(); return; }
   const o = e.target.closest('[data-open]'); if (o) { openPost(o.dataset.open); return; }
@@ -2256,7 +2335,9 @@ $('#pmX').onclick = closePost; $('#pmPrev').onclick = () => stepPost(-1); $('#pm
 document.addEventListener('keydown', e => {
   if (!$('#prof').hidden && e.key === 'Escape') { $('#prof').hidden = true; return; }
   if (!$('#friendDlg').hidden && e.key === 'Escape') { $('#friendDlg').hidden = true; return; }
-  if ($('#pm').hidden || e.target.matches('input, textarea')) return;
+  const comments = e.target.closest('.shorts-card')?.querySelector('.sc-cm.open');
+  if (e.key === 'Escape' && comments) { toggleShortComments(comments.closest('.shorts-card')); return; }
+  if ($('#pm').hidden || (e.key !== 'Escape' && e.target.matches('input, textarea'))) return;
   const p = S.data?.posts.find(x => x.id === S.modal), vert = p && p.format !== 'news';
   if (e.key === 'Escape') closePost();
   else if (e.key === ' ' && vert && !e.target.closest('button,a,select')) { e.preventDefault(); playerToggle(); }
@@ -2330,6 +2411,7 @@ function saveWriting() {
   }
 }
 function resetForm() {
+  setMakePane('write');
   S.resumed = false; S.changedWriting = false;
   const first = curRound();   /* 이번 라운드 형식만 만든다 */
   S.form = { format: first, tactic: '', clueCriterion: null, clueKind: '', fact: '', clue: '', kind: 'person', name: '', press: '', handle: '', joined: '', followers: '', posts: '', bio: '', color: SWATCHES[(S.team || 1) % SWATCHES.length],
@@ -2501,6 +2583,8 @@ function renderWiz() {
   $$('.mk-body .mk-col').forEach(c => c.dataset.on = c.dataset.wstep === 'write' ? '1' : '0');
   $('#btnSubmit').disabled = S.sending || S.busy || !!activeUpload() || S.data.phase !== 'make';
   $('#btnSubmit span').textContent = S.editing ? '수정한 글 게시하기' : '게시하기';
+  $('#previewSubmit').disabled = $('#btnSubmit').disabled;
+  $('#previewSubmit').textContent = $('#btnSubmit span').textContent;
   const needW = false, needA = false;
   const mw = $('#moreWrite'), ma = $('#moreAccount');
   if (mw) { mw.classList.toggle('need', !!needW); if (needW) mw.open = true; }
@@ -2508,6 +2592,27 @@ function renderWiz() {
   $('#wizTip').textContent = S.wstep === 'write' && S.resumed ? '쓰던 글을 불러왔어요.' : '';
   icons();
 }
+let writingFocus = null, writingScroll = 0;
+function setMakePane(pane, navigate = false) {
+  const tab = $('#tab-make');
+  if (navigate && pane === 'preview') writingScroll = window.scrollY;
+  tab.dataset.pane = pane;
+  $$('.make-switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.makePane === pane));
+  if (!navigate) { writingFocus = null; writingScroll = 0; return; }
+  if (pane === 'preview') {
+    $('.make-switch [data-make-pane="preview"]').focus({preventScroll:true});
+    $('.make-switch').scrollIntoView({block:'start'});
+  } else {
+    if (PL.root && $('.mk-live').contains(PL.root)) playerPause();
+    const target = writingFocus?.getClientRects().length ? writingFocus : $('.make-switch [data-make-pane="write"]');
+    target.focus({preventScroll:true}); window.scrollTo(0, writingScroll);
+  }
+}
+$('.make-editor').addEventListener('focusin', e => { if (e.target.matches('input:not([type=file]), textarea, select')) writingFocus = e.target; });
+$('#tab-make').addEventListener('click', e => {
+  const button = e.target.closest('[data-make-pane]');
+  if (button && button.dataset.makePane !== $('#tab-make').dataset.pane) setMakePane(button.dataset.makePane, true);
+});
 function renderMake() {
   if (S.screen || !S.team) return;
   $('.make-workspace').dataset.format = curRound();
@@ -2725,6 +2830,7 @@ const dz = $('#dropZone');
 dz.addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])].find(x => x.type.startsWith('image/')); if (f) uploadFile(f, S.form.imageId ? 'extra' : 'imageId'); else toast('사진 파일만 넣을 수 있습니다.'); });
 $('#btnRmImg').onclick = () => { S.changedWriting = true; S.form.imageId = null; fillForm(); };
 function startEdit(id) {
+  setMakePane('write');
   const p = myPosts().find(x => x.id === id); if (!p) return;
   const s = p.secret || {}, a = p.author || {}, st = p.stats || [];
   S.form = { format: p.format, storyPages:p.slides?.map(s=>({text:s.text,imageId:s.imageId})), shortEdit: p.shortEdit ? structuredClone(p.shortEdit) : undefined, tactic: s.tactic || '', clueCriterion: s.clueCriterion, clueKind: s.clueKind || '', fact: s.fact || '', clue: s.truth === 'real' ? '' : (s.clue || ''), basisNote: s.truth === 'real' ? (s.clue || '') : '', event: s.event || '', truth: s.truth || 'fake', basis: s.truth === 'real' ? (s.fact || s.clue || '') : '',
@@ -2739,7 +2845,11 @@ $('#postForm').addEventListener('submit', async e => {
   e.preventDefault();
   const f = S.form, err = $('#formErr'); err.textContent = '';
   if (S.busy || activeUpload()) { err.textContent='업로드가 끝나면 게시할 수 있어요.'; return; }
-  if (!wizCheck('write')) { const message = err.textContent; wizGo('write'); err.textContent = message; return; }
+  if (!wizCheck('write')) {
+    const message = err.textContent;
+    if ($('#tab-make').dataset.pane === 'preview') setMakePane('write', true);
+    wizGo('write'); wizCheck('write'); err.textContent = message; return;
+  }
   // 이유·기록부 문서는 배정에서 자동으로 (아이들이 따로 적지 않음, 2026-11-27)
   const asg = S.data.assignment || {}, autoDoc = docTitle(asg.doc) || asg.doc || '기록부', autoWhy = asgWhy(asg);
   if (f.truth === 'real') { f.basis = f.basis || autoDoc; if (!(f.basisNote || '').trim()) f.basisNote = autoWhy; }
@@ -2747,7 +2857,7 @@ $('#postForm').addEventListener('submit', async e => {
   if (S.sending) return;
   const sentKey = S.writingKey;
   S.sending = true;
-  const btn = $('#btnSubmit'); btn.disabled = true;
+  $('#btnSubmit').disabled = $('#previewSubmit').disabled = true;
   const pv = previewPost();
   try {
     await api('/posts', { classId: S.data.classId, assignment: asg.assignmentId || asg.topicId, id: S.editing, team: S.team, format: f.format, author: pv.author,
@@ -2761,8 +2871,8 @@ $('#postForm').addEventListener('submit', async e => {
     if (sentKey) store(sentKey);
     if (S.writingKey === sentKey) resetForm();
     await refresh();
-  } catch (x) { err.textContent = x.message; }
-  S.sending = false; btn.disabled = S.data.phase !== 'make';
+  } catch (x) { if ($('#tab-make').dataset.pane === 'preview') setMakePane('write', true); err.textContent = x.message; }
+  S.sending = false; renderWiz();
 });
 
 // ---------- 관리자 탭 ----------
@@ -2840,7 +2950,7 @@ const HELP = [
     ['판별은 어떻게 하나요?', '모든 조가 같은 글을 동시에 봅니다. 자료실에서 찾아보고 진짜인지 가짜인지 제출하면, 관리자가 마감한 뒤 정답과 작성 조의 설명이 나옵니다.'],
     ['점수는 어떻게 받나요?', '맞히면 1점입니다. 우리 글에 속은 조가 있으면 조마다 1점을 더 받습니다. 진짜 팀도 다른 조가 가짜라고 답하면 1점을 얻습니다.'],
     ['화면이 저절로 바뀌었어요', '관리자가 다음 단계로 넘기면 모든 노트북이 그 단계 화면으로 함께 이동합니다.'],
-    ['조를 잘못 골랐어요', '왼쪽 아래 조 버튼을 누르면 조 선택 화면으로 돌아갑니다.'] ] },
+    ['조를 잘못 골랐어요', '현재 조 번호 버튼을 누르면 조를 다시 고를 수 있습니다.'] ] },
   { id: 'archive', icon: 'library-big', title: '자료실', desc: '검색 · 대조 · 새 탭', qs: [
     ['찾은 문서를 판별에 쓰려면요?', '판별 화면에서 자료실을 연 뒤 문서 아래의 「이 문서를 근거로 선택」을 누르세요. 판별 화면에 문서 이름이 들어갑니다.'],
     ['자료실은 어디서 열리나요?', '왼쪽 메뉴의 자료실, 상세 창의 자료실 열기, 만들기의 자료실 열기 버튼이 모두 새 탭으로 자료실을 엽니다.'],
@@ -2849,7 +2959,7 @@ const HELP = [
     ['계정도 자료실에 있나요?', '등록 계정부 문서에 공식 계정, 등록 언론사, 사칭 신고 계정이 있습니다. 공식 계정은 @doroland 하나뿐입니다.'] ] },
   { id: 'judge', icon: 'search-check', title: '판별하기', desc: '자료실 대조 · 판정', qs: [
     ['어떻게 판별하나요?', '게시물이 전하는 사건과 그 결과를 기록부에서 확인하세요. 제목이 과장돼 보여도 핵심 주장이 기록과 맞으면 진짜입니다.'],
-    ['판정만 하면 되나요?', '우리 조에서 한 번 제출하면 됩니다. 정답을 맞히면 1점이고, 근거 문서와 한 줄 메모는 선택입니다.'],
+    ['판정만 하면 되나요?', '우리 조에서 한 번 제출하면 됩니다. 판별 이유를 한 줄 써야 제출할 수 있습니다. 근거 문서는 선택이고, 정답을 맞히면 1점입니다.'],
     ['파란 체크가 있으면 진짜인가요?', '아닙니다. 인증 언론사도 틀린 기사를 낼 수 있습니다. 내용이 자료실과 맞는지가 기준입니다.'],
     ['조회수가 많으면 진짜인가요?', '아닙니다. 조회수와 좋아요는 판별 기준이 아닙니다.'],
     ['자료실에 없는 내용이면요?', '사건 이름이나 날짜로 다시 찾아보세요. 글 속 사건·숫자·시간이 실제 기록과 맞는지 확인하세요.'] ] },
