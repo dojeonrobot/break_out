@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 busy = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq chrome-headless-shell.exe', '/NH'], capture_output=True).stdout.count(b'chrome-headless-shell')
 if busy and '--force' not in sys.argv: sys.exit(f'chrome-headless-shell {busy} running')
-OUT = pathlib.Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True); SPOTS = json.load(open(sys.argv[2], encoding='utf-8'))
+OUT = pathlib.Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True); SPOTS = [] if sys.argv[2] == 'ALL' else json.load(open(sys.argv[2], encoding='utf-8'))   # ALL: 시설(놀이기구·상점·명소) 전부를 앞뒤 두 방향에서
 REPO = pathlib.Path(__file__).resolve().parents[2]; PORT = 8141
 GPU = ["--use-gl=angle", "--use-angle=d3d11", "--ignore-gpu-blocklist"]
 HOOK = "const tutWorld = goWorld;"
@@ -15,6 +15,10 @@ REN = """() => { const g = document.createElement('canvas').getContext('webgl');
 SHOT = """([x, y, z, d, a, e])=>{ const T = __t, r = T.renderer, sz = new T.THREE.Vector2(); r.getSize(sz); const c = new T.THREE.PerspectiveCamera(48, sz.x/sz.y, .1, 4000); a = a*Math.PI/180; c.position.set(x + Math.cos(a)*d, y + d*e, z + Math.sin(a)*d); c.lookAt(x, y, z);
   r.render(T.sceneI, c); return r.domElement.toDataURL('image/jpeg', .9); }"""
 
+# 목록 항목이 [이름, "시설 이름", 방위각, 높이 비율, 거리 배수]이면 그 시설의 실제 상자를 재서 찍는다(좌표를 손으로 맞추면 빗나간다).
+SHOTL = """([label, a, e, k])=>{ const T = __t, b = T.IB.find(b=> b.label === label); if(!b || !b.mesh) return null; const bx = new T.THREE.Box3().setFromObject(b.mesh), c = bx.getCenter(new T.THREE.Vector3()), s = bx.getSize(new T.THREE.Vector3());
+  const d = Math.max(s.x, s.z, s.y*1.3, 12)*k, r = T.renderer, sz = new T.THREE.Vector2(); r.getSize(sz); const cam = new T.THREE.PerspectiveCamera(48, sz.x/sz.y, .1, 4000); a = a*Math.PI/180; cam.position.set(c.x + Math.cos(a)*d, bx.min.y + d*e, c.z + Math.sin(a)*d); cam.lookAt(c.x, bx.min.y + Math.min(s.y, d)*.4, c.z);
+  r.render(T.sceneI, cam); return r.domElement.toDataURL('image/jpeg', .9); }"""
 
 async def main():
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--bind', '127.0.0.1'], cwd=str(REPO), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -40,14 +44,21 @@ async def main():
         try: ft = ImageFont.truetype('C:/Windows/Fonts/malgunbd.ttf', 24)
         except Exception: ft = ImageFont.load_default()
         tiles = []
-        for name, x, y, z, d, a, e in SPOTS:
-            data = await pg.evaluate(SHOT, [x, y, z, d, a, e])
+        spots = SPOTS
+        if sys.argv[2] == 'ALL':
+            labels = await pg.evaluate("[...new Set(__t.IB.filter(b=> b.mesh && ['ride','shop','place'].includes(b.c)).map(b=> b.label))]")
+            spots = [[f'{i+1:02d}{"ab"[j]} {l}', l, ang, .5, 1.25] for i, l in enumerate(labels) for j, ang in enumerate((60, 240))]
+        for sp in spots:
+            name = sp[0].replace('/', ' ').replace(':', ' ').replace('·', ' ')
+            data = await pg.evaluate(SHOTL, sp[1:]) if isinstance(sp[1], str) else await pg.evaluate(SHOT, sp[1:])
+            if not data: print('skip', name, flush=True); continue
             f = OUT / f'{name}.jpg'; f.write_bytes(base64.b64decode(data.split(',')[1]))
             im = Image.open(f).convert('RGB').resize((960, 720)); dr = ImageDraw.Draw(im); dr.rectangle([0, 0, 960, 34], fill=(0, 0, 0)); dr.text((8, 2), name, fill=(255, 255, 0), font=ft); tiles.append(im)
-        for s in range(0, len(tiles), 4):
+        n = 3 if '--grid9' in sys.argv else 2; w, h = 1920//n, 1440//n   # --grid9: 한 장에 아홉 칸(훑어보기용)
+        for s in range(0, len(tiles), n*n):
             sheet = Image.new('RGB', (1920, 1440), (255, 255, 255))
-            for j, im in enumerate(tiles[s:s+4]): sheet.paste(im, ((j % 2)*960, (j//2)*720))
-            sheet.save(OUT / f'sheet_{s//4:02d}.jpg', quality=88)
+            for j, im in enumerate(tiles[s:s+n*n]): sheet.paste(im.resize((w, h)), ((j % n)*w, (j//n)*h))
+            sheet.save(OUT / f'sheet_{s//(n*n):02d}.jpg', quality=88)
         print('sheets', (len(tiles) + 3)//4, 'errors', errors[:3], flush=True)
         await br.close(); await pw.stop()
     finally:
