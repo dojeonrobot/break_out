@@ -14,12 +14,12 @@ STAT = """()=>{ const T = __t, fc = T.islRoot.userData.flowerClusters, m = new T
   for(let i = 0; i < fc.mesh.count; i++){ fc.mesh.getMatrixAt(i, m); const on = !!m.elements[0];
     for(let j = 0; j < 2; j++){ stems.getMatrixAt(i*2+j, m); const e = m.elements, s = !!e[0];
       if(s && !on) orphan++;
-      if(s){ const bottom = e[13] - 0.75*e[5]; if(Math.abs(bottom - G) > 0.05) bad++; } }
+      if(s){ const bottom = e[13];   /* CYL()은 밑면이 원점이다. 2026-12-08에는 가운데로 잘못 계산해 떠 있는 줄기를 통과시켰다 */ if(Math.abs(bottom - G) > 0.05) bad++; } }
     if(on){ live++; if(!first && i > 200) first = [fc.spots[i][0], fc.spots[i][1]]; } }
   const drones = T.sceneI.children.filter(o=> o.isGroup && o.children.length === 11 && T.SIM_DIM.includes(o)); T.islAnim.forEach(f=>{ try{ f(performance.now()/1000); }catch(_){} });
   return {live, bad, orphan, first, power:T.parkPowerOn(), droneScale:drones.map(d=> d.scale.x)}; }"""
 SHOT = """([x, z, dx, dz, h])=>{ const T = __t, c = new T.THREE.PerspectiveCamera(50, innerWidth/innerHeight, .1, 3000); c.position.set(x + dx, 4 + h, z + dz); c.lookAt(x, 4.8, z);
-  const L = new T.THREE.HemisphereLight(0xffffff, 0x8899aa, .35); T.sceneI.add(L); T.renderer.render(T.sceneI, c); T.sceneI.remove(L); return T.renderer.domElement.toDataURL('image/jpeg', .9); }"""
+  const L = new T.THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6); T.sceneI.add(L); T.renderer.render(T.sceneI, c); T.sceneI.remove(L); return T.renderer.domElement.toDataURL('image/jpeg', .9); }"""
 
 
 async def main():

@@ -6360,27 +6360,35 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
     if(fl){
       const petals = []; for(let i=0;i<6;i++){ const a = i/6*Math.PI*2; petals.push(new THREE.SphereGeometry(0.5, 7, 5).scale(1, 0.45, 1).translate(Math.cos(a)*0.72, 0, Math.sin(a)*0.72)); }
       petals.push(new THREE.SphereGeometry(0.42, 8, 6).translate(0, 0.12, 0));
-      const bloom = mergeGeometries(petals, false); bloom.translate(0, 0.4, 0);
+      const bloom = mergeGeometries(petals, false);
+      /* leaves lying on the ground round each stem, so a bloom reads as growing out of the grass from any height (user, 2026-12-09: blooms looked like they hovered) */
+      const lv = []; for(let i=0;i<3;i++){ const a = i/3*Math.PI*2 + 0.5; lv.push(new THREE.SphereGeometry(0.5, 6, 4).scale(1, 0.22, 0.42).rotateZ(0.32).translate(0.5, 0.2, 0).rotateY(a)); }
+      const leafG = mergeGeometries(lv, false);
       const n = fl.count, m = new THREE.Matrix4(), col = new THREE.Color();
-      const stems = new THREE.InstancedMesh(CYL(0.08, 0.11, 1.5, 5), mat(0x4f8a3c), n*2), more = new THREE.InstancedMesh(bloom, fl.material, n), cen = new THREE.InstancedMesh(SPH(0.26, 7, 5), mat(0xffe08a), n*2);
+      const stems = new THREE.InstancedMesh(CYL(0.08, 0.11, 1.5, 5), mat(0x4f8a3c), n*2), more = new THREE.InstancedMesh(bloom, fl.material, n), cen = new THREE.InstancedMesh(SPH(0.26, 7, 5), mat(0xffe08a), n*2), leaves = new THREE.InstancedMesh(leafG, mat(0x5d9e48), n*2);
       let sd3 = 31; const r4 = ()=> (sd3 = (sd3*16807) % 2147483647) / 2147483647;
       const gone = new THREE.Matrix4().makeScale(0, 0, 0);
       /* the mesh found here is the ground clusters (blooms at G+0.9 once the geometry is swapped): a tall bloom and a short one, each on a stem from the ground */
       for(let i=0;i<n;i++){
         fl.getMatrixAt(i, m); const e = m.elements, x = e[12], z = e[14];
-        if(!e[0]){ stems.setMatrixAt(i*2, gone); stems.setMatrixAt(i*2+1, gone); cen.setMatrixAt(i*2, gone); cen.setMatrixAt(i*2+1, gone); more.setMatrixAt(i, gone); continue; }   /* cleared for a path */
+        if(!e[0]){ stems.setMatrixAt(i*2, gone); stems.setMatrixAt(i*2+1, gone); cen.setMatrixAt(i*2, gone); cen.setMatrixAt(i*2+1, gone); leaves.setMatrixAt(i*2, gone); leaves.setMatrixAt(i*2+1, gone); more.setMatrixAt(i, gone); continue; }   /* cleared for a path */
+        /* a small head on a thick stem: tall bloom 1.5 high, short one 0.95, each with leaves at its foot */
+        const H1 = 1.5, H2 = 0.95, x2 = x + 0.95, z2 = z + 0.8, ry = r4()*3;
         o.rotation.set(0, 0, 0);
-        o.position.set(x, G + 0.45, z); o.scale.set(0.8, 0.6, 0.8); o.updateMatrix(); stems.setMatrixAt(i*2, o.matrix);
-        o.position.set(x, G + 1.34, z); o.scale.setScalar(0.8); o.updateMatrix(); cen.setMatrixAt(i*2, o.matrix);
-        const x2 = x + 0.72, z2 = z + 0.72;
-        o.position.set(x2, G + 0.25, z2); o.scale.set(0.8, 0.34, 0.8); o.updateMatrix(); stems.setMatrixAt(i*2+1, o.matrix);
-        o.position.set(x2, G + 0.84, z2); o.scale.setScalar(0.62); o.updateMatrix(); cen.setMatrixAt(i*2+1, o.matrix);
-        o.position.set(x2, G + 0.2, z2); o.rotation.set(0, r4()*3, 0); o.scale.setScalar(0.75); o.updateMatrix(); more.setMatrixAt(i, o.matrix);
+        o.position.set(x, G, z); o.scale.set(1.2, H1/1.5, 1.2);   /* CYL starts at its base */ o.updateMatrix(); stems.setMatrixAt(i*2, o.matrix);
+        o.position.set(x2, G, z2); o.scale.set(1.05, H2/1.5, 1.05); o.updateMatrix(); stems.setMatrixAt(i*2+1, o.matrix);
+        o.position.set(x, G + H1 + 0.1, z); o.scale.setScalar(0.6); o.updateMatrix(); cen.setMatrixAt(i*2, o.matrix);
+        o.position.set(x2, G + H2 + 0.08, z2); o.scale.setScalar(0.48); o.updateMatrix(); cen.setMatrixAt(i*2+1, o.matrix);
+        o.rotation.set(0, ry, 0);
+        o.position.set(x, G + H1, z); o.scale.setScalar(0.5); o.updateMatrix(); fl.setMatrixAt(i, o.matrix);
+        o.position.set(x2, G + H2, z2); o.scale.setScalar(0.4); o.updateMatrix(); more.setMatrixAt(i, o.matrix);
+        o.position.set(x, G, z); o.scale.setScalar(0.9); o.updateMatrix(); leaves.setMatrixAt(i*2, o.matrix);
+        o.rotation.set(0, ry + 1, 0); o.position.set(x2, G, z2); o.scale.setScalar(0.7); o.updateMatrix(); leaves.setMatrixAt(i*2+1, o.matrix);
         if(fl.instanceColor){ fl.getColorAt(i, col); more.setColorAt(i, col.clone().offsetHSL(0.08, 0, 0.05)); }
       }
-      o.rotation.set(0, 0, 0); o.scale.setScalar(1);
-      if(islRoot.userData.flowerClusters && islRoot.userData.flowerClusters.mesh === fl) islRoot.userData.flowerClusters.extra = [[stems, 2], [cen, 2], [more, 1]];
-      fl.geometry = bloom; fl.castShadow = more.castShadow = true; islRoot.add(stems, more, cen);
+      o.rotation.set(0, 0, 0); o.scale.setScalar(1); fl.instanceMatrix.needsUpdate = true;
+      if(islRoot.userData.flowerClusters && islRoot.userData.flowerClusters.mesh === fl) islRoot.userData.flowerClusters.extra = [[stems, 2], [cen, 2], [more, 1], [leaves, 2]];
+      fl.geometry = bloom; fl.castShadow = more.castShadow = true; islRoot.add(stems, more, cen, leaves);
     }
   }
 
