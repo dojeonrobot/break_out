@@ -3526,7 +3526,7 @@ const shop = new THREE.Group();
   for(let y=0;y<5;y++) add(shop, BOX(20,2.2,14), mat(y%2 ? 0x8a5a36 : 0x9a6b45), 0, y*2.2, 0);
   const roofL = add(shop, BOX(24,1.2,10), mat(0x7a4a2c), 0, 13, -4); roofL.rotation.x = 0.55;
   const roofR = add(shop, BOX(24,1.2,10), mat(0x7a4a2c), 0, 13, 4); roofR.rotation.x = -0.55;
-  add(shop, CONE(2,6,10).rotateX(Math.PI), mat(0xe6b07a), 0, 24, 0);
+  add(shop, CONE(2,6,10).rotateX(Math.PI), mat(0xe6b07a), 0, 24, 0); add(shop, CYL(0.35, 0.35, 3.6, 8), mat(0x7a4a2c), 0, 15, 0);   /* 2026-12-09: a post under the cone (it hung above the ridge) */
   add(shop, SPH(2.6,12,10), mat(0xffc4dc), 0, 25, 0);
   add(shop, new THREE.PlaneGeometry(14, 3.4), new THREE.MeshBasicMaterial({map:signTex('ICE CREAM', {bg:'#fff7d6', fg:'#8a5a36', size:62, w:512, h:128})}), 0, 9, 7.1, false);
   // café corner in front: striped awning, three umbrella tables with guests, a chalk menu board and a short queue at the window
@@ -3672,7 +3672,7 @@ const SAFARI_GATE_A = 0.339;   // the entrance path reaches the fence at this an
       add(g, new THREE.ConeGeometry(0.42, 1.5, 6), mat(Y), 6.3, 21.6, zz*2.6).rotation.x = zz > 0 ? 1.25 : -1.25;
       add(g, SPH(0.22, 6, 5), mat(0x111111), 8.4, 21.2, zz*1.6, false);
     });
-    const tail = add(g, CYL(0.12, 0.15, 5, 5), mat(Y), -4, 7, 0); tail.rotation.z = 0.25; add(g, SPH(0.45, 6, 5), mat(HOOF), -4.6, 4.8, 0);
+    const tail = add(g, CYL(0.12, 0.15, 5, 5), mat(Y), -3.7, 9.8, 0); tail.rotation.z = Math.PI - 0.25; add(g, SPH(0.45, 6, 5), mat(HOOF), -4.95, 4.9, 0);   /* 2026-12-09: the tail hangs from the rump and the tuft sits on its tip */
     onBody(g, 4, 2.4, 2, 9.6, 26, 0xa8642a, 0.62);
     for(let i=0;i<7;i++){ const u = 0.15 + i*0.11, px = 2.8 + 11.5*u*Math.sin(0.42), py = 10 + 11.5*u*Math.cos(0.42), w = 1.25 - u*0.55;
       [-1, 1].forEach(sd=>{ const sp = add(g, new THREE.CircleGeometry(0.45, 6), mat(0xa8642a), px + (i%2)*0.3, py, sd*(w+0.03), false); sp.rotation.y = sd > 0 ? 0 : Math.PI; }); }
@@ -3691,7 +3691,7 @@ const SAFARI_GATE_A = 0.339;   // the entrance path reaches the fence at this an
     });
     const trunk = new THREE.CatmullRomCurve3([new THREE.Vector3(7.8,10,0), new THREE.Vector3(8.9,7,0), new THREE.Vector3(9,4,0), new THREE.Vector3(9.8,2.2,0.3)]);
     add(g, new THREE.TubeGeometry(trunk, 20, 0.75, 10), mat(E));
-    add(g, CYL(0.15, 0.2, 4, 5), mat(E), -5, 6.5, 0).rotation.z = 0.3;
+    add(g, CYL(0.15, 0.2, 4, 5), mat(E), -4.9, 9.2, 0).rotation.z = Math.PI - 0.2;
     return g;
   }
   const zebraMat = new THREE.MeshLambertMaterial({map:stripeTexI('#ffffff','#1d1d1f',18)});
@@ -3704,7 +3704,7 @@ const SAFARI_GATE_A = 0.339;   // the entrance path reaches the fence at this an
     const head = add(g, SPH(1, 14, 10), zebraMat, 5, 10.6, 0); head.scale.set(1.7, 0.85, 0.8); head.rotation.z = -0.5;
     add(g, SPH(0.6, 8, 6), mat(0x2a2a2a), 6.4, 9.6, 0);
     [-0.4, 0.4].forEach(zz=> add(g, new THREE.ConeGeometry(0.3, 1.2, 6), mat(0xffffff), 4.4, 11.8, zz));
-    add(g, CYL(0.1, 0.12, 4, 5), mat(0x222222), -3.2, 5.2, 0).rotation.z = 0.3;
+    add(g, CYL(0.1, 0.12, 4, 5), mat(0x222222), -3.0, 7.4, 0).rotation.z = Math.PI - 0.3;
     return g;
   }
   function lion(x, z, r, male=true){
@@ -3717,7 +3717,7 @@ const SAFARI_GATE_A = 0.339;   // the entrance path reaches the fence at this an
     add(g, SPH(0.9, 10, 8), mat(0xf1d3a0), 6.2, 5.9, 0).scale.set(0.8, 0.7, 1);
     add(g, SPH(0.32, 6, 5), mat(0x3a2a1e), 6.9, 6.2, 0);
     [-0.7, 0.7].forEach(zz=>{ add(g, SPH(0.18, 6, 5), mat(0x111111), 6, 7, zz, false); if(!male) add(g, SPH(0.55, 8, 6), mat(L), 4.4, 8, zz*1.6); });
-    const tail = add(g, CYL(0.18, 0.2, 5, 5), mat(L), -3.4, 4.2, 0); tail.rotation.z = 1; add(g, SPH(0.55, 6, 5), mat(0x7a4a24), -7.6, 3.2, 0);
+    const tail = add(g, CYL(0.18, 0.2, 5, 5), mat(L), -3.4, 4.2, 0); tail.rotation.z = 1; add(g, SPH(0.55, 6, 5), mat(0x7a4a24), -7.6, 6.9, 0);
     return g;
   }
   function flamingo(x, z, r){
@@ -3746,7 +3746,7 @@ const SAFARI_GATE_A = 0.339;   // the entrance path reaches the fence at this an
     [[-2.2,-1.1],[2.2,-1.1],[-2.2,1.1],[2.2,1.1]].forEach(([a,b])=> add(g, CYL(0.5, 0.6, 4.4, 8), mat(0x3b2f2a), a, 0, b));
     add(g, SPH(1, 16, 12), mat(0x4a3a33), 0, 6.2, 0).scale.set(4.2, 2.6, 2.6); add(g, SPH(1, 12, 10), mat(0x4a3a33), 4.2, 6.6, 0).scale.set(2.2, 1.7, 1.9);
     [-1, 1].forEach(sd=>{ const hn = add(g, new THREE.TorusGeometry(1.6, 0.3, 6, 12, Math.PI), mat(0x2a2320), 4.4, 8.2, sd*1.2); hn.rotation.y = Math.PI/2; hn.rotation.x = sd > 0 ? 0.4 : -0.4; add(g, SPH(0.2, 6, 5), mat(0x111111), 5.9, 7.2, sd*0.9, false); });
-    add(g, CYL(0.12, 0.14, 3.4, 5), mat(0x3b2f2a), -4.2, 5.2, 0).rotation.z = 0.4; return g; }
+    add(g, CYL(0.12, 0.14, 3.4, 5), mat(0x3b2f2a), -4.0, 6.4, 0).rotation.z = Math.PI - 0.3; return g; }
   function warthog(x, z, r){ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = r; g.scale.setScalar(0.3); safari.add(g); g.userData.species='warthog';
     [[-1.4,-0.7],[1.4,-0.7],[-1.4,0.7],[1.4,0.7]].forEach(([a,b])=> add(g, CYL(0.28, 0.32, 2.6, 6), mat(0x7a6a5a), a, 0, b));
     add(g, SPH(1, 12, 10), mat(0x8a7a6a), 0, 3.6, 0).scale.set(2.8, 1.8, 1.8); add(g, SPH(1, 10, 8), mat(0x8a7a6a), 2.6, 3.4, 0).scale.set(1.8, 1.3, 1.4);
@@ -3943,9 +3943,9 @@ const ferrisHill = new THREE.Group();
   for(let i=0;i<steps;i++){
     const u = i/steps, a = Math.PI*0.55 + u*Math.PI*1.7, r = 74 - u*16, y = u*FERRIS_BASE;
     const p = add(ferrisHill, BOX(8, 1, 9.6), mat(C.path), Math.cos(a)*r, y - 0.5, Math.sin(a)*r); p.rotation.y = -a;
-    if(i%2===0) add(ferrisHill, CYL(0.25, 0.25, 3, 5), mat(0xffffff), Math.cos(a)*(r+4.6), y, Math.sin(a)*(r+4.6), false);
+    /* 2026-12-09: the lone white posts beside every other step are gone (no rail joined them, two stood in the air) */
   }
-  for(let i=0;i<10;i++){ const a = i/10*Math.PI*2 + 0.3; add(ferrisHill, ICO(4.5, 1), flat(i%2 ? C.leaf : C.leaf2), Math.cos(a)*57, 19 + 4, Math.sin(a)*57); add(ferrisHill, CYL(0.5, 0.7, 4, 6), mat(C.trunk), Math.cos(a)*57, 16, Math.sin(a)*57); }
+  for(let i=1;i<8;i++){ const a = i/10*Math.PI*2 + 0.3; add(ferrisHill, ICO(4.5, 1), flat(i%2 ? C.leaf : C.leaf2), Math.cos(a)*57, 29.5, Math.sin(a)*57); add(ferrisHill, CYL(0.5, 0.7, 7.5, 6), mat(C.trunk), Math.cos(a)*57, 19, Math.sin(a)*57); }   /* 2026-12-09: the trees were buried in the slope (the surface at r 57 is y 23) and three of them came up through the stairs */
 }
 place(ferrisHill, FERRIS_X, FERRIS_Z);
 const _rk_ferris = islAnim.length;   // ride clock: every animation built from here to place() below runs on RIDE['dl-ferris'].tau
@@ -4676,10 +4676,11 @@ const carpetRide = new THREE.Group();
   add(carpetRide, BOX(22, 0.6, 7), mat(0x3a3f4a), 0, 0.35, 0);                                                  // machine base
   // two A-frame towers (blue) with a crossbeam and bulbs, the pivot shaft between them
   [-1, 1].forEach(sx=>{
-    [-1, 1].forEach(sz=>{ const leg = add(carpetRide, CYL(0.42, 0.55, Math.hypot(PH, 3.4), 10), mat(0x5aa0e6), sx*10.5, PH/2 + 0.6, sz*1.7); leg.rotation.x = -sz*Math.atan2(3.4, PH); });
+    [-1, 1].forEach(sz=>{ const leg = add(carpetRide, new THREE.CylinderGeometry(0.42, 0.55, Math.hypot(PH, 3.4), 10), mat(0x5aa0e6), sx*10.5, PH/2 + 0.6, sz*1.7);   /* 2026-12-09: centred geometry (CYL sits on its base, so the legs started 7 m up and crossed above the shaft) */ leg.rotation.x = -sz*Math.atan2(3.4, PH); });
     add(carpetRide, BOX(1.6, 1.6, 4.6), mat(0x2f62b8), sx*10.5, PH + 0.9, 0);
-    for(let i=1;i<5;i++) add(carpetRide, BOX(1.0, 0.25, 0.25), mat(0xffffff), sx*10.5, 2.6 + i*2.4, 0, false);
-    for(let i=0;i<6;i++) add(carpetRide, SPH(0.28, 7, 5), glowMat(0xfff0b8), sx*10.5, 1.8 + i*2.0, 2.1, false);
+    /* 2026-12-09: the rungs and bulbs floated between the legs; the rungs now span from leg to leg and the bulbs sit on the front leg */
+    for(let i=1;i<5;i++){ const y = 2.6 + i*2.4; add(carpetRide, BOX(0.25, 0.25, 6.8*(1 - (y - 0.6)/PH) + 0.3), mat(0xffffff), sx*10.5, y, 0, false); }
+    for(let i=0;i<6;i++){ const y = 1.8 + i*2.0; add(carpetRide, SPH(0.28, 7, 5), glowMat(0xfff0b8), sx*10.5, y, 3.4*(1 - (y - 0.6)/PH) + 0.62, false); }
   });
   add(carpetRide, BOX(22, 0.9, 0.9), mat(0xffffff), 0, PH + 1.9, 0);
   add(carpetRide, CYL(0.6, 0.6, 21, 12).rotateZ(Math.PI/2), mat(0x8a93a3), 0, PH, 0);
@@ -4956,20 +4957,21 @@ cliffBand(STREAM_A + 0.035, OPEN[0]);
   for(let i=0;i<1400;i++){
     const a = rr()*Math.PI*2; if(inOpen(a) || Math.abs(Math.atan2(Math.sin(a-STREAM_A), Math.cos(a-STREAM_A))) < 0.05) continue;
     const R = islR(a);
-    if(i%3===0){ const r = R + 40 + rr()*8; add(islRoot, ICO(3 + rr()*6, 0), flat(rr() < 0.5 ? 0x9c8468 : 0x8a7560), Math.cos(a)*r, rr()*10, Math.sin(a)*r).rotation.set(rr()*3, rr()*3, 0); }
+    if(i%3===0){ const r = R + 40 + rr()*8, bs = 3 + rr()*6, bm = flat(rr() < 0.5 ? 0x9c8468 : 0x8a7560), by = Math.min(rr()*10, bs*0.45); add(islRoot, ICO(bs, 0), bm, Math.cos(a)*r, by, Math.sin(a)*r).rotation.set(rr()*3, rr()*3, 0); }   /* 2026-12-09: small boulders hung in the air beside the cliff; each one now reaches the water */
     else { const r = R - 10 + rr()*42, lx = Math.cos(a)*r, lz = Math.sin(a)*r; if(Math.hypot(lx - lighthouse.position.x, lz - lighthouse.position.z) < 22 || nearPath(lx, lz, 11)) continue; cliffSpots.push([lx, lz, rr()]); }   // no cliff trees through the lighthouse or on its path
   }
   const cTree = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 2.2, 7).translate(0,1.1,0), new THREE.MeshLambertMaterial({color:0xffffff, flatShading:true}), cliffSpots.length);
   const cRound = new THREE.InstancedMesh(ICO(1,1).translate(0,1,0), new THREE.MeshLambertMaterial({color:0xffffff, flatShading:true}), cliffSpots.length);
   const o = new THREE.Object3D(), c1 = new THREE.Color(C.leaf3), c2 = new THREE.Color(C.leaf), c3 = new THREE.Color(0x3f7a36);
   let np = 0, nr = 0;
+  const cTrunk = new THREE.InstancedMesh(CYL(0.8, 1, 1, 6), mat(C.trunk), cliffSpots.length);   /* 2026-12-09: the round crowns floated 0.6 of their size above the cliff top with nothing under them */
   cliffSpots.forEach(([x,z,s])=>{
     const sc = 5 + s*6; o.position.set(x, CLIFF_TOP + 1, z); o.rotation.set(0, s*9, 0);
     if(s < 0.6){ o.scale.set(sc, sc*1.6, sc); o.updateMatrix(); cTree.setMatrixAt(np, o.matrix); cTree.setColorAt(np++, (s < 0.3 ? c1 : c3).clone().multiplyScalar(0.85 + s*0.4)); }
-    else { o.scale.set(sc, sc, sc); o.position.y += sc*0.6; o.updateMatrix(); cRound.setMatrixAt(nr, o.matrix); cRound.setColorAt(nr++, c2.clone().multiplyScalar(0.8 + s*0.3)); }
+    else { o.scale.set(sc*0.09, sc, sc*0.09); o.position.y -= 1.5; o.updateMatrix(); cTrunk.setMatrixAt(nr, o.matrix); o.scale.set(sc, sc, sc); o.position.y += 1.5 + sc*0.6; o.updateMatrix(); cRound.setMatrixAt(nr, o.matrix); cRound.setColorAt(nr++, c2.clone().multiplyScalar(0.8 + s*0.3)); }
   });
-  cTree.count = np; cRound.count = nr; cTree.castShadow = cRound.castShadow = true; islRoot.add(cTree, cRound);
-  CLIFF_TREES = [cTree, cRound];
+  cTree.count = np; cRound.count = cTrunk.count = nr; cTree.castShadow = cRound.castShadow = true; islRoot.add(cTree, cRound, cTrunk);
+  CLIFF_TREES = [cTree, cRound, cTrunk];
 }
 var CLIFF_TREES;
 
@@ -5001,9 +5003,10 @@ const opA = u => OPEN[0] + u*(OPEN[1] - OPEN[0]);
     g.position.set(q.x, 1.2, q.z); g.rotation.y = -opA(u); g.scale.setScalar(0.38); islRoot.add(g);
   }
   const lg = new THREE.Group(), q = coveAt(opA(0.36), 18); lg.position.set(q.x, 1.2, q.z); lg.rotation.y = -opA(0.36) - Math.PI/2; lg.scale.setScalar(0.45); islRoot.add(lg);
-  [[-2,-2],[2,-2],[-2,2],[2,2]].forEach(([x,z])=> add(lg, CYL(0.3, 0.3, 10, 6), mat(0xffffff), x, 0, z));
-  add(lg, BOX(5, 0.6, 5), mat(0xffffff), 0, 10, 0); add(lg, BOX(5, 3, 0.3), mat(C.red), 0, 10.6, 2.4); add(lg, CONE(4, 2.4, 4).rotateY(Math.PI/4), mat(C.red), 0, 14, 0);
-  for(let i=0;i<6;i++) add(lg, BOX(2.4, 0.3, 1), mat(0xffffff), 0, 1.6 + i*1.6, 4 + i*0.4).rotation.x = -0.6;
+  [[-2,-2],[2,-2],[-2,2],[2,2]].forEach(([x,z])=> add(lg, CYL(0.3, 0.3, 13, 6), mat(0xffffff), x, -3, z));   /* 2026-12-09: the legs stopped above the sloping sand */
+  add(lg, BOX(5, 0.6, 5), mat(0xffffff), 0, 10, 0); add(lg, BOX(5, 3, 0.3), mat(C.red), 0, 10.6, 2.4); add(lg, CONE(4, 2.4, 4).rotateY(Math.PI/4), mat(C.red), 0, 14, 0); [[-2.2,-2.2],[2.2,-2.2],[-2.2,2.2],[2.2,2.2]].forEach(([x,z])=> add(lg, CYL(0.15, 0.15, 3.5, 5), mat(0xffffff), x, 10.6, z));   /* 2026-12-09: roof posts (the roof hung above the seat) */
+  for(let i=0;i<6;i++) add(lg, BOX(0.8, 0.25, 2.4), mat(0xffffff), 5.3 - i*0.5, 1.6 + i*1.6, 0);   /* 2026-12-09: the rungs floated behind the chair, leaning away from it; the ladder now has rails and leans on the side of the seat */
+   [-1.3, 1.3].forEach(z=>{ add(lg, BOX(0.25, 13.7, 0.25), mat(0xffffff), 6.74, -3, z).rotation.z = 0.303; });
   const sc = coveAt(opA(0.22), 8);
   [[0,0,4,4],[3,0,2.4,6],[-3,0,2.4,6],[0,3,2.4,6]].forEach(([x,z,r,h])=> add(islRoot, CYL(r, r+0.6, h, 8), mat(0xe6cf9a), sc.x + x, 1.2, sc.z + z));
   for(let i=0;i<4;i++){ const q2 = coveAt(opA(0.92 + i*0.015), 10); const sb = add(islRoot, BOX(0.6, 2.4, 0.12), mat([0xe2574c, 0x5aa0e6, 0xffd400, 0x58b368][i]), q2.x, 1.2, q2.z); sb.rotation.set(0.1, i*0.5, 0.15); }
@@ -5155,7 +5158,13 @@ let TRAIN = null;   // {curve, cars, puffs, mode:'run'|'stop'|'ride', u, station
   }
   const puffs = []; for(let i=0;i<6;i++){ const p = add(islRoot, ICO(1.4, 1), new THREE.MeshLambertMaterial({color:0xffffff, transparent:true, opacity:0.7, flatShading:true}), 0, 0, 0, false); p.userData.dynamic = true; puffs.push(p); }
   const lamps = new THREE.InstancedMesh(SPH(0.5, 6, 5), new THREE.MeshBasicMaterial({color:0x334455}), Math.ceil(N/6)); let nl = 0;
-  P.forEach((p, i)=>{ if(i%6) return; const a = i/N*Math.PI*2, r = trackR(a) + 2.8; o.position.set(Math.cos(a)*r, G + TRACK_H + 1.6, Math.sin(a)*r); o.rotation.set(0, 0, 0); o.updateMatrix(); lamps.setMatrixAt(nl++, o.matrix); }); lamps.count = nl; islRoot.add(lamps);
+  /* 2026-12-09: the lamps hung in the air beside the rails; each one now stands on a post at the end of a bracket off its sleeper, clear of the cars */
+  const lArm = new THREE.InstancedMesh(new THREE.BoxGeometry(1.6, 0.2, 0.3), mat(0x3a3f4a), Math.ceil(N/6)), lPost = new THREE.InstancedMesh(CYL(0.1, 0.1, 1.3, 5), mat(0x3a3f4a), Math.ceil(N/6));
+  P.forEach((p, i)=>{ if(i%6) return; const a = i/N*Math.PI*2, r = trackR(a) + 3.5, ca = Math.cos(a), sa = Math.sin(a);
+    o.rotation.set(0, -a, 0); o.position.set(ca*(r - 0.7), G + TRACK_H + 0.35, sa*(r - 0.7)); o.updateMatrix(); lArm.setMatrixAt(nl, o.matrix);
+    o.rotation.set(0, 0, 0); o.position.set(ca*r, G + TRACK_H + 0.4, sa*r); o.updateMatrix(); lPost.setMatrixAt(nl, o.matrix);
+    o.position.set(ca*r, G + TRACK_H + 2.0, sa*r); o.updateMatrix(); lamps.setMatrixAt(nl++, o.matrix); });
+  lamps.count = lArm.count = lPost.count = nl; islRoot.add(lamps, lArm, lPost);
   TRAIN = {curve, cars:train, puffs, lamps, mode:'run', u:0, stationU:0, lit:false};
   islAnim.push(t=>{
     const T = TRAIN, u0 = T.mode === 'ride' ? T.u : T.mode === 'stop' ? T.stationU : (t*0.006) % 1;
@@ -5396,7 +5405,7 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
   add(g, CYL(5.5, 6.5, 3, 20), mat(C.stone), 0, 1.2, 0); add(g, CYL(9.5, 9, 1.2, 28), mat(0xe8e2d6), 0, 4.2, 0); add(g, CYL(8.6, 8.6, 0.4, 28), glowMat(0x9fdcf0), 0, 5.4, 0, false);
   add(g, CYL(2.2, 3, 4, 14), mat(C.stone), 0, 5.4, 0); add(g, CYL(5.2, 4.8, 1, 24), mat(0xe8e2d6), 0, 9.4, 0); add(g, CYL(4.5, 4.5, 0.3, 24), glowMat(0x9fdcf0), 0, 10.4, 0, false);
   add(g, CYL(1, 1.4, 3, 10), mat(C.stone), 0, 10.4, 0);
-  { const gear = add(g, new THREE.TorusGeometry(2.2, 0.55, 8, 12), mat(0xd9a93a), 0, 15.5, 0); for(let i=0;i<8;i++){ const a = i/8*Math.PI*2; add(gear, BOX(0.9, 0.9, 0.9), mat(0xd9a93a), Math.cos(a)*2.7, -0.45, Math.sin(a)*2.7); }
+  { const gear = add(g, new THREE.TorusGeometry(2.2, 0.55, 8, 12), mat(0xd9a93a), 0, 15.5, 0); for(let i=0;i<8;i++){ const a = i/8*Math.PI*2; add(gear, BOX(0.9, 0.9, 0.9), mat(0xd9a93a), Math.cos(a)*2.5, Math.sin(a)*2.5, 0).rotation.z = a - Math.PI/2; }   /* 2026-12-09: the teeth sat in the wrong plane, off the ring */
     poweredAnim(t=>{ gear.rotation.y = t*0.4; gear.rotation.x = Math.PI/2 + Math.sin(t*0.7)*0.25; }); }
   const jets = [];
   for(let i=0;i<12;i++){ const a = i/12*Math.PI*2; add(g, CYL(0.6, 0.8, 1, 8), mat(0xd9d3ff), Math.cos(a)*14, 1, Math.sin(a)*14);
@@ -5419,8 +5428,9 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
 {
   const g = at(-60, 230, 0.5);   // lawn between the boulevard and the harbour path
   add(g, BOX(16, 9, 12), mat(0xf6d3a8)); add(g, CONE(12, 6, 4).rotateY(Math.PI/4), mat(0xb8562a), 0, 9, 0);
-  const big = add(g, new THREE.CylinderGeometry(1.4, 1.4, 16, 8), mat(0xc98a4b), 6, 18, 0); big.rotation.z = 0.5;
-  for(let i=0;i<8;i++) add(g, BOX(0.3, 16, 0.3), mat(0xa86a2b), 6 + Math.sin(i)*1.4, 18, Math.cos(i)*1.4, false).rotation.z = 0.5;
+  /* 2026-12-09: the giant churro hung off the roof edge with its ridges sliding out of it; it now stands planted in the roof */
+  const big = new THREE.Group(); big.position.set(2, 17, 0); big.rotation.z = 0.35; g.add(big); add(big, new THREE.CylinderGeometry(1.2, 1.2, 12, 8), mat(0xc98a4b));
+  for(let i=0;i<8;i++) add(big, new THREE.BoxGeometry(0.3, 12, 0.3), mat(0xa86a2b), Math.sin(i)*1.25, 0, Math.cos(i)*1.25, false);
   add(g, new THREE.PlaneGeometry(10, 2.4), new THREE.MeshBasicMaterial({map:signTex('츄러스 하우스', {bg:'#ffffff', fg:'#b8562a', size:60, w:384, h:90})}), 0, 6.6, 6.05, false);
   for(let i=0;i<4;i++){ const tg = new THREE.Group(); tg.position.set(-8 + i*5.4, 0, 12); g.add(tg); add(tg, CYL(1.4, 1.4, 2.4, 10), mat(0xffffff)); add(tg, CYL(0.12, 0.12, 6, 4), mat(0xffffff), 0, 2.4, 0); add(tg, new THREE.ConeGeometry(3, 1.4, 8, 1, true).translate(0,0.7,0), new THREE.MeshLambertMaterial({color:[0xe2574c, 0xffd400, 0x5aa0e6, 0x58b368][i], side:THREE.DoubleSide}), 0, 8, 0); }
   pickable(g, {abs:true, n:'츄러스 하우스', c:'shop', sub:'간식', cx:-60, cz:230, h:26, r:14, desc:'지붕 위 거대한 츄러스가 눈에 띄는 간식 가게. 시나몬 냄새가 롤러코스터 입구까지 퍼집니다.', facts:[['위치','롤러코스터 가는 길']]});
@@ -6792,9 +6802,11 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
   }
   const crowns=new THREE.InstancedMesh(ICO(1,2),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),treeSites.length*2),trunks=new THREE.InstancedMesh(CYL(.45,.7,5,7),mat(C.trunk),treeSites.length);
   treeSites.forEach(([x,z,r],i)=>{dummy.position.set(x,G,z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);[0,1].forEach(k=>{dummy.position.set(x+(k?1.5:-1),G+6+k*1.8,z);dummy.scale.set(r*(k?.8:1),r*(k?.95:1.2),r);dummy.updateMatrix();crowns.setMatrixAt(i*2+k,dummy.matrix);crowns.setColorAt(i*2+k,new THREE.Color(k?0x78a359:0x5b8a45));});});
-  const blossoms=new THREE.InstancedMesh(SPH(.36,6,4),new THREE.MeshLambertMaterial({color:0xffffff}),flowerSites.length);
-  flowerSites.forEach(([x,z],i)=>{dummy.position.set(x,G+.6,z);dummy.rotation.set(0,0,0);dummy.scale.set(1,.6,1);dummy.updateMatrix();blossoms.setMatrixAt(i,dummy.matrix);blossoms.setColorAt(i,new THREE.Color([0xeebba6,0xe8d58c,0xe9ded1,0xbb9dbd][i%4]));});
-  crowns.castShadow=trunks.castShadow=true;islRoot.add(crowns,trunks,blossoms);
+  /* 2026-12-09 (user: 꽃이 공중부양): every blossom stands on a stem, and none lands on a path */
+  const bloomSites=flowerSites.filter(([x,z])=>!nearPath(x,z,3.5));
+  const blossoms=new THREE.InstancedMesh(SPH(.36,6,4),new THREE.MeshLambertMaterial({color:0xffffff}),bloomSites.length),bStems=new THREE.InstancedMesh(CYL(.05,.06,.5,4),mat(0x5d8f47),bloomSites.length);
+  bloomSites.forEach(([x,z],i)=>{dummy.rotation.set(0,0,0);dummy.position.set(x,G,z);dummy.scale.set(1,1,1);dummy.updateMatrix();bStems.setMatrixAt(i,dummy.matrix);dummy.position.set(x,G+.6,z);dummy.scale.set(1,.6,1);dummy.updateMatrix();blossoms.setMatrixAt(i,dummy.matrix);blossoms.setColorAt(i,new THREE.Color([0xeebba6,0xe8d58c,0xe9ded1,0xbb9dbd][i%4]));});
+  crowns.castShadow=trunks.castShadow=true;islRoot.add(crowns,trunks,blossoms,bStems);
   [roundTree,pineTree,trunkI].forEach(o=>{o.instanceMatrix.needsUpdate=true;o.computeBoundingSphere();});
   parkPolish.groves=treeSites.length;
 
@@ -9588,7 +9600,7 @@ function buildStation(){ if(STATION) return; const c = TRAIN.curve, N = 360; let
   TRAIN.stationU = bu; const p = c.getPointAt(bu), q = c.getPointAt((bu + 0.003) % 1), tx = q.x - p.x, tz = q.z - p.z, L = Math.hypot(tx, tz) || 1, ux = tx/L, uz = tz/L, inx = -p.x/Math.hypot(p.x, p.z), inz = -p.z/Math.hypot(p.x, p.z);
   const g = new THREE.Group(); islRoot.add(g); const px = p.x + inx*5.2, pz = p.z + inz*5.2;
   add(g, BOX(6, 0.8, 16), mat(0xe9e4dc), px, p.y - 1.2, pz).rotation.y = Math.atan2(ux, uz); add(g, BOX(6.4, 0.3, 16.4), mat(0xffd400), px, p.y - 0.4, pz).rotation.y = Math.atan2(ux, uz);
-  for(let i=0;i<8;i++){ const k = i/7, sx = px + inx*(4 + k*12), sz = pz + inz*(4 + k*12); add(g, BOX(4, 1.2, 2.2), mat(0xe9e4dc), sx, p.y - 1.6 - k*(p.y - 1.6 - G), sz).rotation.y = Math.atan2(inx, inz); }
+  for(let i=0;i<8;i++){ const k = i/7, sx = px + inx*(4 + k*12), sz = pz + inz*(4 + k*12); add(g, BOX(4, 1.2 + (1 - k)*(p.y - 1.6 - G), 2.2), mat(0xe9e4dc), sx, G, sz).rotation.y = Math.atan2(inx, inz); }   /* 2026-12-09: each tread is filled down to the ground (the eight slabs hung in the air with gaps between them) */
   [[-6, 0], [6, 0]].forEach(([s])=> add(g, CYL(0.5, 0.6, p.y - G - 1.2, 8), mat(0xe9e4dc), px + ux*s, G, pz + uz*s));
   const SX = px + inx*15 + ux*7.5, SZ = pz + inz*15 + uz*7.5;   /* beside the stairs, not at their foot (user, 2026-11-18: it blocked the way up) */
   const post = add(g, CYL(0.35, 0.4, 9, 8), mat(0x1d2f55), SX, G, SZ); { const sm = new THREE.MeshBasicMaterial({map:signTex('ISLAND EXPRESS', {bg:'#1d2f55', fg:'#ffd400', size:84, w:760, h:110})}); [0, Math.PI].forEach(tw=>{ const th = Math.atan2(inx, inz) + Math.PI + tw; add(g, new THREE.PlaneGeometry(12.4, 1.8), sm, SX + Math.sin(th)*0.46, G + 8, SZ + Math.cos(th)*0.46, false).rotation.y = th; }); add(g, BOX(12.4, 1.8, 0.86), mat(0x1d2f55), SX, G + 7.1, SZ).rotation.y = Math.atan2(inx, inz); }   /* one face each way, the post between them (user, 2026-11-13: the back read mirrored) */
