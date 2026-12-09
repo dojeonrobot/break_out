@@ -3091,7 +3091,7 @@ PATHS[26]=[[0,340],[0,344]];   /* 2026-11-12 (user): no path out to the harbour,
 PATHS[27]=[[-116,177],[-125,250],[-120,330],[-65,360],[0,360]];
 PATHS[28]=[[0,346],[0,350]];   /* the harbour arc: removed the same way */
 PATHS[19]=[[-74.25,-135],[-120,-142],[-163,-138]];   /* 2026-12-09 (user: 길 끊기거나 어색한 곳): this leg ran 140 m to 'Ren's door', which no longer exists, and stopped in the grass. It now links the castle path to the safari gate path. */
-PATHS[4]=[[81,0],[135,-81],[159,-135],[221,-127]];   /* 2026-12-09: stopped under a cable pylon; carried on to the wheel-hill path */
+PATHS[4]=[[81,0],[135,-81],[159,-135],[221,-127]]; PATHS.push([[159,-135],[185,-155],[203.6,-165.5]]);   /* 2026-12-09: through the cloud arch to the foot of the wheel stair */   /* 2026-12-09: stopped under a cable pylon; carried on to the wheel-hill path */
 PATHS[24]=[[108,286],[110,290]];   /* the flying carpet, off the lake path */
 const pathSamples = [];
 // A common rounded ribbon avoids triangular flares at path joins.
@@ -3997,18 +3997,30 @@ mission(carousel, 'dl-carousel', {n:'회전목마', sub:'챕터 3', cx:135, cz:1
 
 // chapter 4 · solar ferris wheel crowning a terraced hill, reached by a spiral path and the sky cable car
 const FERRIS_X = 160, FERRIS_Z = -180, FERRIS_BASE = 30;
+/* 2026-12-09 (user: a way up to the wheel): the stair hugs the terraced slope. ferrisClimb() tells walk mode where the stair and the top ring are and how high. */
+const FERRIS_A0 = Math.PI*0.55, FERRIS_SWEEP = Math.PI*1.7, ferrisClimbR = y=> (y < 16 ? 78 - y : 62 - (y - 16)*10/14) + 1.5;
+function ferrisClimb(x, z){ const dx = x - FERRIS_X*K, dz = z - FERRIS_Z*K, d = Math.hypot(dx, dz); if(d > 82) return null;
+  if(d <= 50.5) return {y:FERRIS_BASE, top:true, free:d > 42.2 && Math.hypot(dx + 16, dz - 36) > 10.5};
+  let rel = Math.atan2(dz, dx) - FERRIS_A0; rel -= Math.floor(rel/(Math.PI*2))*Math.PI*2; if(rel > FERRIS_SWEEP){ if(rel > Math.PI*2 - 0.06) rel = 0; else return null; }
+  const u = rel/FERRIS_SWEEP, y = u*FERRIS_BASE, r = ferrisClimbR(y); if(Math.abs(d - r) > 3.3 || (u > 0.03 && d > Math.max(78.6, r + 1))) return null; return {y, free:true}; }
 const ferrisHill = new THREE.Group();
 {
   add(ferrisHill, new THREE.CylinderGeometry(62, 78, 16, 32).translate(0,8,0), [flat(C.cliff), mat(C.grass), mat(C.grass)]);
   add(ferrisHill, new THREE.CylinderGeometry(52, 62, 14, 30).translate(0,7,0), [flat(0xc49a6a), mat(C.grassD), mat(C.grassD)], 0, 16, 0);
-  // spiral path with a railing climbing round the hill
-  const steps = 46;
-  for(let i=0;i<steps;i++){
-    const u = i/steps, a = Math.PI*0.55 + u*Math.PI*1.7, r = 74 - u*16, y = u*FERRIS_BASE;
-    const p = add(ferrisHill, BOX(8, 1, 9.6), mat(C.path), Math.cos(a)*r, y - 0.5, Math.sin(a)*r); p.rotation.y = -a;
-    /* 2026-12-09: the lone white posts beside every other step are gone (no rail joined them, two stood in the air) */
+  // 2026-12-09 (user: a way up to the wheel): stone stair on the slope — a retaining base under every tread, a white rail on the outer edge, lamps, a landing at the top
+  { const STEPS = 64, stone = mat(0xa89478), tread = mat(C.path), white = mat(0xffffff), dark = mat(0x3a4250); let prev = null;
+    const rail = (p, q, h)=>{ const L = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), r = add(ferrisHill, new THREE.BoxGeometry(0.22, 0.22, L), white, (p[0] + q[0])/2, (p[1] + q[1])/2 + h, (p[2] + q[2])/2, false); r.lookAt(q[0], q[1] + h, q[2]); };
+    for(let i=0;i<=STEPS;i++){
+      const u = i/STEPS, a = FERRIS_A0 + u*FERRIS_SWEEP, y = u*FERRIS_BASE, r = ferrisClimbR(y), cx = Math.cos(a), cz = Math.sin(a);
+      add(ferrisHill, BOX(7.4, 9, 6.6), stone, cx*r, y - 9.3, cz*r).rotation.y = -a; add(ferrisHill, BOX(7.8, 0.5, 6.8), tread, cx*r, y - 0.4, cz*r).rotation.y = -a;
+      if(i%2 === 0){ const p = [cx*(r + 3.6), y + 0.1, cz*(r + 3.6)]; add(ferrisHill, CYL(0.2, 0.2, 2.3, 6), white, p[0], p[1], p[2]); if(prev){ rail(prev, p, 2.2); rail(prev, p, 1.2); } prev = p; }
+      if(i%8 === 4){ add(ferrisHill, CYL(0.2, 0.28, 5.4, 6), dark, cx*(r + 3.7), y + 0.1, cz*(r + 3.7)); add(ferrisHill, SPH(0.6, 8, 6), glowMat(0xfff0b8), cx*(r + 3.7), y + 5.7, cz*(r + 3.7), false); } }
+    const aE = FERRIS_A0 + FERRIS_SWEEP; add(ferrisHill, BOX(13, 0.3, 8), tread, Math.cos(aE)*46.5, FERRIS_BASE - 0.1, Math.sin(aE)*46.5).rotation.y = -aE;
+    for(let k=0;k<44;k++){ const a = k/44*Math.PI*2, da = ((a - aE + Math.PI*3) % (Math.PI*2)) - Math.PI; if(Math.abs(da) < 0.16) continue; add(ferrisHill, CYL(0.18, 0.18, 2.2, 6), white, Math.cos(a)*51, FERRIS_BASE, Math.sin(a)*51); }
+    for(let k=0;k<44;k++){ const a = k/44*Math.PI*2, b = (k + 1)/44*Math.PI*2, mid = (a + b)/2, da = ((mid - aE + Math.PI*3) % (Math.PI*2)) - Math.PI; if(Math.abs(da) < 0.22) continue; [1.1, 2.1].forEach(h=> rail([Math.cos(a)*51, FERRIS_BASE, Math.sin(a)*51], [Math.cos(b)*51, FERRIS_BASE, Math.sin(b)*51], h)); }
+    const a0 = FERRIS_A0; [-4.3, 4.3].forEach(o=>{ const px = Math.cos(a0)*(79.5 + o) + Math.sin(a0)*3.6, pz = Math.sin(a0)*(79.5 + o) - Math.cos(a0)*3.6; add(ferrisHill, BOX(1.2, 3.4, 1.2), stone, px, 0, pz).rotation.y = -a0; add(ferrisHill, SPH(0.7, 8, 6), glowMat(0xfff0b8), px, 3.6, pz, false); });
   }
-  for(let i=1;i<8;i++){ const a = i/10*Math.PI*2 + 0.3; add(ferrisHill, ICO(4.5, 1), flat(i%2 ? C.leaf : C.leaf2), Math.cos(a)*57, 29.5, Math.sin(a)*57); add(ferrisHill, CYL(0.5, 0.7, 7.5, 6), mat(C.trunk), Math.cos(a)*57, 19, Math.sin(a)*57); }   /* 2026-12-09: the trees were buried in the slope (the surface at r 57 is y 23) and three of them came up through the stairs */
+  for(let i=2;i<8;i++){ const a = i/10*Math.PI*2 + 0.3; add(ferrisHill, ICO(4.5, 1), flat(i%2 ? C.leaf : C.leaf2), Math.cos(a)*57, 29.5, Math.sin(a)*57); add(ferrisHill, CYL(0.5, 0.7, 7.5, 6), mat(C.trunk), Math.cos(a)*57, 19, Math.sin(a)*57); }   /* 2026-12-09: the trees were buried in the slope (the surface at r 57 is y 23) and three of them came up through the stairs */
 }
 place(ferrisHill, FERRIS_X, FERRIS_Z);
 const _rk_ferris = islAnim.length;   // ride clock: every animation built from here to place() below runs on RIDE['dl-ferris'].tau
@@ -8529,7 +8541,7 @@ function walkerOf(label){ return PAIR_NAMES.includes(label) ? PAIR : WALKERS.inc
 const WALK_IMG = {[PAIR]:['rico', 'zero'], '자일로':['xylo'], '코덱스':['codex'], '네이티':['naty'], '보이드':[]};
 const WALK_KEYS = {}, walkPad = {dx:0, dz:0, id:null, run:false};
 function mazeFloorAt(x, z){ const f = islRoot.userData.mazeDeck; if(!f) return null; const dx = x - f.cx, dz = z - f.cz, lx = dx*Math.cos(f.rot) - dz*Math.sin(f.rot), lz = dx*Math.sin(f.rot) + dz*Math.cos(f.rot); return Math.abs(lx) <= f.half && Math.abs(lz) <= f.half ? {x:lx, z:lz, top:f.top} : null; }
-function groundY(x, z){ let y = G; for(const [mx, mz, r, h] of (islRoot.userData.mounds || [])){ const d = Math.hypot(x - mx, z - mz); if(d < r*0.96) y = Math.max(y, G - 1.2 + h*Math.sqrt(1 - (d/r)*(d/r))); } const floor = mazeFloorAt(x, z); return floor ? Math.max(y, floor.top) : y; }
+function groundY(x, z){ let y = G; for(const [mx, mz, r, h] of (islRoot.userData.mounds || [])){ const d = Math.hypot(x - mx, z - mz); if(d < r*0.96) y = Math.max(y, G - 1.2 + h*Math.sqrt(1 - (d/r)*(d/r))); } const fc = ferrisClimb(x, z); if(fc) y = Math.max(y, G + fc.y); const floor = mazeFloorAt(x, z); return floor ? Math.max(y, floor.top) : y; }
 function characterGroundY(x, z){ const floor = mazeFloorAt(x, z), y = groundY(x, z); if(!floor) return y; return y + 0.025; }
 let walkBlocks = null;
 const WALK_BLOCKS = ()=> walkBlocks || (walkBlocks = IB.filter(b=> b.label === '미러 레이크' || b.label === '키즈 라군').map(b=> ({cx:b.cx, cz:b.cz, rr:(b.r || 20)*0.9})).concat(IB.filter(b=> b.label === '하모니아').map(b=> ({cx:b.cx, cz:b.cz, rr:50}))))   /* + the stepped dais under Harmonia: its sloped rim is no wall for the grid (2026-11-17) */;   // water only: rides are in the walk grid by their real footprint (2026-11-02)
@@ -8614,7 +8626,7 @@ function gridCell(x, z){ const g = WGRID || (WGRID = buildWalkGrid()); const ix 
 let WALK_HOP = false;   /* true while the explorer is in the air: cells marked 2 (bushes) let it through */
 function gridBlocked(x, z){ const i = gridCell(x, z); if(i < 0) return false; const v = WGRID.a[i]; return v === 1 || (v === 2 && !WALK_HOP); }
 function onPath(x, z){ const i = gridCell(x, z); return i >= 0 && WGRID.path[i] === 1; }
-function walkBlocked(x, z){ if(portFenceBlocked(x,z))return true; if(caveBlocked(x, z) || hillBlocked(x, z) || mazeBlocked(x, z)) return true;
+function walkBlocked(x, z){ if(portFenceBlocked(x,z))return true; { const fc = ferrisClimb(x, z); if(fc) return !fc.free; }   /* the wheel stair and the ring round the top are walkable (user, 2026-12-09) */ if(caveBlocked(x, z) || hillBlocked(x, z) || mazeBlocked(x, z)) return true;
   if(Math.hypot(x - CAVE_MOUTH[0], z - CAVE_MOUTH[1]) < 16) return false;   // the eye cave sits on the shore: its mouth is always reachable
   if(onPath(x, z)) return false;   // a path is always walkable (2026-11-02)
   if(gridBlocked(x, z)) return true;
