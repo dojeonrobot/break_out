@@ -3566,8 +3566,8 @@ const mill = new THREE.Group();
   add(blades, CYL(1.2,1.2,1.6,10).rotateX(Math.PI/2), mat(0x7a4a2c));
   islAnim.push(t=>{ blades.rotation.z = t*0.7; });
 }
-place(mill, -255, -135, 0.6); mill.scale.setScalar(0.5);
-pickable(mill, {n:'숲 속 풍차', c:'place', sub:'챕터 4', cx:-255, cz:-135, h:42, r:14,
+place(mill, -266, -131, 0.6); mill.scale.setScalar(0.5);   /* 2026-12-09: stood in the safari pond's edge at (-255,-135) */
+pickable(mill, {n:'숲 속 풍차', c:'place', sub:'챕터 4', cx:-266, cz:-131, h:42, r:14,
   desc:'깊은 숲 속에서 천천히 도는 풍차. 근처 이끼 언덕 아래에는 렌이 쓰던 지하 연구실로 가는 나무 문이 숨어 있습니다.',
   facts:[['등장','챕터 4 · 구름 너머의 진실 (회상)']]});
 const shed = new THREE.Group();
@@ -5435,7 +5435,7 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
   const g = at(-60, 230, 0.5);   // lawn between the boulevard and the harbour path
   add(g, BOX(16, 9, 12), mat(0xf6d3a8)); add(g, CONE(12, 6, 4).rotateY(Math.PI/4), mat(0xb8562a), 0, 9, 0);
   /* 2026-12-09: the giant churro hung off the roof edge with its ridges sliding out of it; it now stands planted in the roof */
-  const big = new THREE.Group(); big.position.set(2, 17, 0); big.rotation.z = 0.35; g.add(big); add(big, new THREE.CylinderGeometry(1.2, 1.2, 12, 8), mat(0xc98a4b));
+  const big = new THREE.Group(); big.position.set(1.3, 14.9, 0); big.rotation.z = 0.35; big.scale.setScalar(0.62);   /* 2026-12-09: the churro was bigger than the house */ g.add(big); add(big, new THREE.CylinderGeometry(1.2, 1.2, 12, 8), mat(0xc98a4b));
   for(let i=0;i<8;i++) add(big, new THREE.BoxGeometry(0.3, 12, 0.3), mat(0xa86a2b), Math.sin(i)*1.25, 0, Math.cos(i)*1.25, false);
   add(g, new THREE.PlaneGeometry(10, 2.4), new THREE.MeshBasicMaterial({map:signTex('츄러스 하우스', {bg:'#ffffff', fg:'#b8562a', size:60, w:384, h:90})}), 0, 6.6, 6.05, false);
   for(let i=0;i<4;i++){ const tg = new THREE.Group(); tg.position.set(-8 + i*5.4, 0, 12); g.add(tg); add(tg, CYL(1.4, 1.4, 2.4, 10), mat(0xffffff)); add(tg, CYL(0.12, 0.12, 6, 4), mat(0xffffff), 0, 2.4, 0); add(tg, new THREE.ConeGeometry(3, 1.4, 8, 1, true).translate(0,0.7,0), new THREE.MeshLambertMaterial({color:[0xe2574c, 0xffd400, 0x5aa0e6, 0x58b368][i], side:THREE.DoubleSide}), 0, 8, 0); }
@@ -6648,10 +6648,10 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
     const centres=habitat[species];
     animals.forEach((g,i)=>{
       const group=i%centres.length,n=Math.floor(i/centres.length),[cx,cz]=centres[group],angle=n*2.399963+group*.71;
-      const spacing=species==='elephant'?6.5:species==='giraffe'?5.9:species==='buffalo'?3.5:3.1;
+      const spacing=species==='elephant'?7.2:species==='giraffe'?6.4:species==='buffalo'?5:species==='zebra'?5.6:4.6;   /* 2026-12-09: the herds stood inside one another (zebra 3.1 apart, 3.3 long) */
       let x,z;
       if(species==='flamingo'){const a=i*2.399963,r=Math.sqrt((i+.5)/animals.length);x=cx+Math.cos(a)*19*r;z=cz+Math.sin(a)*10*r;}
-      else{x=cx+Math.cos(angle)*Math.sqrt(n+.4)*spacing;z=cz+Math.sin(angle)*Math.sqrt(n+.4)*spacing*.65;
+      else{x=cx+Math.cos(angle)*Math.sqrt(n+.4)*spacing;z=cz+Math.sin(angle)*Math.sqrt(n+.4)*spacing*.85;
         const track=Math.hypot(x/47,(z+4)/32.5);if(track>.82&&track<1.23){x*=1.25/track;z=(z+4)*1.25/track-4;}
         const boundary=Math.hypot(x/76,z/62);if(boundary>1){x/=boundary;z/=boundary;}
       }
@@ -10737,7 +10737,46 @@ function tidyEmbedded(){
   const gone = new Set();
   islRoot.children.forEach(o=>{ const k = o.userData.loose; if(k == null || gone.has(k) || !o.isMesh) return; o.getWorldPosition(v); v.y += 0.3; if(solids.some(s=> s.o !== o && inside(v, s))) gone.add(k); });
   islRoot.children.filter(o=> gone.has(o.userData.loose)).forEach(o=> islRoot.remove(o));
-  window.__tidy = {instances:n, sets:gone.size, solids:solids.length, log};
+  /* trees that reach into a barrier arm or an awning: taken out by hand-picked spots [x, z, r] */
+  const CLEAR_TREES = [[441, 114, 7], [358.3, -32.7, 7]]; let cleared = 0;
+  islRoot.traverse(o=>{ if(!o.isInstancedMesh || o.count < 20 || !/^(Cylinder|Cone|Icosahedron)Geometry$/.test(o.geometry.type)) return; const gb = o.geometry.boundingBox, h = gb.max.y - gb.min.y; gb.getCenter(c); let dirty = false;
+    for(let i=0;i<o.count;i++){ o.getMatrixAt(i, m4); const e = m4.elements; if(Math.abs(e[0]) + Math.abs(e[1]) + Math.abs(e[2]) < 1e-6 || h*Math.hypot(e[4], e[5], e[6]) < 3) continue; v.copy(c).applyMatrix4(m4).applyMatrix4(o.matrixWorld);
+      if(CLEAR_TREES.some(([x, z, r])=> Math.hypot(v.x - x, v.z - z) < r)){ o.setMatrixAt(i, zero); dirty = true; cleared++; } }
+    if(dirty) o.instanceMatrix.needsUpdate = true; });
+  /* things standing in the middle of a path (path audit 2026-12-09): a lamp on the crossing at (142,-73), a rock on the lake path at (236,291) */
+  const CLEAR_SPOTS = [[142, -73, 1.6], [236, 291, 3.2]], offPath = [];
+  islRoot.traverse(o=>{ if(!o.geometry) return; const near = p=> CLEAR_SPOTS.some(([x, z, r])=> Math.hypot(p.x - x, p.z - z) < r);
+    if(o.isInstancedMesh){ if(o.userData.visitor || o.userData.rider || /^(Plane|Circle|Ring)Geometry$/.test(o.geometry.type)) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); o.geometry.boundingBox.getCenter(c); let dirty = false;
+      for(let i=0;i<o.count;i++){ o.getMatrixAt(i, m4); const e = m4.elements; if(Math.abs(e[0]) + Math.abs(e[1]) + Math.abs(e[2]) < 1e-6) continue; v.copy(c).applyMatrix4(m4).applyMatrix4(o.matrixWorld); if(v.y > G + .2 && near(v)){ o.setMatrixAt(i, zero); dirty = true; cleared++; } }
+      if(dirty) o.instanceMatrix.needsUpdate = true; }
+    else if(o.isMesh && o.geometry.type === 'IcosahedronGeometry'){ o.getWorldPosition(v); if(near(v)) offPath.push(o); } });
+  offPath.forEach(o=>{ o.parent.remove(o); cleared++; });
+  /* signs drawn on one face of a bare panel vanished from behind (user: 특정 시점에서만 보임). Where nothing stands behind such a panel, a second face is added that reads the right way round from the back. */
+  const blockers = [], signs = [], n3 = new THREE.Matrix3(), nrm = new THREE.Vector3(), from = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+  islRoot.traverse(o=>{ if(!o.isMesh || o.isInstancedMesh || !o.geometry) return; const t = o.geometry.type, m = o.material;
+    if(t === 'PlaneGeometry'){ if(m && !Array.isArray(m) && m.map && m.side === THREE.FrontSide && !(m.transparent && m.opacity < .5) && Math.max(o.geometry.parameters.width, o.geometry.parameters.height) >= 1.2) signs.push(o); return; }
+    if(/^(Circle|Ring|Shape)Geometry$/.test(t)) return; if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const bs = o.geometry.boundingSphere; o.matrixWorld.decompose(v, q, sc);
+    blockers.push({o, c:bs.center.clone().applyMatrix4(o.matrixWorld), r:bs.radius*Math.max(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z))}); });
+  let backs = 0;
+  signs.forEach(o=>{ const na = o.geometry.attributes.normal; if(!na) return; n3.getNormalMatrix(o.matrixWorld); nrm.fromBufferAttribute(na, 0).applyMatrix3(n3).normalize(); if(Math.abs(nrm.y) > .3) return;
+    o.getWorldPosition(c); from.copy(c).addScaledVector(nrm, -1.6); rc.set(from, nrm); rc.far = 1.58; let backed = false;
+    for(const b of blockers){ if(b.c.distanceTo(c) > b.r + 1.7) continue; hit.length = 0; try{ b.o.raycast(rc, hit); }catch(e){} if(hit.length){ backed = true; break; } }
+    if(backed) return; const back = new THREE.Mesh(o.geometry, o.material); back.position.copy(o.position); back.quaternion.copy(o.quaternion); back.scale.copy(o.scale); back.rotateY(Math.PI); back.renderOrder = o.renderOrder; back.name = 'sign-back'; o.parent.add(back); backs++; });
+  /* plain green boxes used as hedges (user: 풀 너무 대충 만든 듯) get the clipped-hedge shape: softened top edges, lumpy faces, flat facets */
+  const hedgeGeos = new Map(), hedgeMats = new Map(), GREENS = new Set([0x4f8a3c, 0x5d9e48, 0x3f7f1f, 0x2f8a57, 0x3f8f4a, 0x4a8a3a, 0x58a04a, 0x62854c]); let hedged = 0;
+  const hk = (x, y, z)=>{ const w = Math.sin(Math.round(x*50)*12.9898 + Math.round(y*50)*78.233 + Math.round(z*50)*37.719)*43758.5453; return w - Math.floor(w); };
+  islRoot.traverse(o=>{ if(!o.isMesh || o.isInstancedMesh || !o.geometry || o.geometry.type !== 'BoxGeometry') return; const m = o.material; if(!m || Array.isArray(m) || m.map || m.transparent || !m.color || !GREENS.has(m.color.getHex())) return;
+    const {width:w, height:h, depth:d} = o.geometry.parameters; if(h < .8 || h > 4.5 || Math.min(w, d) < .5 || Math.min(w, d) > 3.6 || Math.max(w, d) < 2) return;
+    if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); if(Math.abs(o.geometry.boundingBox.min.y) > .01) return;   // only boxes that stand on their base (BOX helper)
+    const key = w + '|' + h + '|' + d; let g = hedgeGeos.get(key);
+    if(!g){ const seg = t=> Math.max(2, Math.min(18, Math.round(t/.95))), b = new THREE.BoxGeometry(w, h, d, seg(w), Math.max(2, Math.min(4, Math.round(h/.6))), seg(d)).translate(0, h/2, 0), p = b.attributes.position;
+      for(let i=0;i<p.count;i++){ let x = p.getX(i), y = p.getY(i), z = p.getZ(i); if(y < .05) continue; const k = hk(x, y, z), ex = Math.abs(x) > w/2 - .001, ez = Math.abs(z) > d/2 - .001, top = y > h - .001;
+        if(top && ex) y -= Math.min(.22, h*.16); if(top && ez) y -= Math.min(.2, h*.14); if(top && !ex && !ez) y += .04 + k*.16; if(ex && ez){ x -= Math.sign(x)*.1; z -= Math.sign(z)*.1; }
+        if(ex && !top && !ez) x += Math.sign(x)*(k - .4)*.13; if(ez && !top && !ex) z += Math.sign(z)*(k - .4)*.13; p.setXYZ(i, x, y, z); }
+      g = b.toNonIndexed(); g.computeVertexNormals(); hedgeGeos.set(key, g); }
+    const hex = m.color.getHex(); let hm = hedgeMats.get(hex); if(!hm){ hm = new THREE.MeshLambertMaterial({color:hex, flatShading:true}); hedgeMats.set(hex, hm); }
+    o.geometry = g; o.material = hm; hedged++; });
+  window.__tidy = {instances:n, sets:gone.size, solids:solids.length, log, cleared, backs, signs:signs.length, hedged};
 }
 try{ tidyEmbedded(); }catch(e){ console.warn('tidy', e); }
 if(!/[?&]nobatch/.test(location.search)) batchIsland();   // ?nobatch=1 keeps every mesh separate (overlap audit)

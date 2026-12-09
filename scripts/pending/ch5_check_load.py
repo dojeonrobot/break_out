@@ -29,7 +29,7 @@ async def main():
                 except Exception: pass
                 await asyncio.sleep(.25)
             await asyncio.sleep(6)
-            print(repr(q), 'renderer', (await pg.evaluate(REN))[:40], 'tidy', await pg.evaluate("window.__tidy ? [window.__tidy.instances, window.__tidy.sets, window.__tidy.solids] : null"), 'adminBtn', await pg.evaluate("(()=>{const b=document.getElementById('adminBtn'),c=getComputedStyle(b),r=b.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return [c.display,c.zIndex,c.visibility,t===b||b.contains(t)]})()"), 'pageerror', errors[:3], 'tidy warn', warns[:2], flush=True)
+            print(repr(q), 'renderer', (await pg.evaluate(REN))[:40], 'tidy', await pg.evaluate("window.__tidy ? [window.__tidy.instances, window.__tidy.sets, window.__tidy.cleared, window.__tidy.backs, window.__tidy.signs, window.__tidy.hedged] : null"), 'adminBtn', await pg.evaluate("(()=>{const b=document.getElementById('adminBtn'),c=getComputedStyle(b),r=b.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return [c.display,c.zIndex,c.visibility,t===b||b.contains(t)]})()"), 'pageerror', errors[:3], 'tidy warn', warns[:2], flush=True)
             await ctx.close()
         await br.close(); await pw.stop()
     finally:
