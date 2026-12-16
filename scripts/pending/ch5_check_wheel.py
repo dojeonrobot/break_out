@@ -56,6 +56,41 @@ window.wheelTest = {
     }
   },
   spray:()=>islRoot.getObjectByName('plaza-spray').visible,
+  gardens:()=>{
+    const {planters,smallFountains}=islRoot.userData;
+    const clear=(r,x,z,margin)=>{
+      const dx=x-r.x,dz=z-r.z;
+      return Math.abs(dx*r.u[0]+dz*r.u[1])>r.w+margin ||
+             Math.abs(dx*r.v[0]+dz*r.v[1])>r.h+margin;
+    };
+    // Sample all four edges of the rotated enclosure, including its corners.
+    const fence=[];
+    for(let s of [-1,1])for(let i=-64;i<=64;i++){
+      for(const [x,z] of [[62*s,52*i/64],[62*i/64,52*s]]){
+        fence.push(course.localToWorld(new THREE.Vector3(x,0,z)));
+      }
+    }
+    const free=planters.beds.every(r=>
+      pathSamples.every(([x,z])=>clear(r,x,z,3)) &&
+      cartSites.every(({x,z})=>clear(r,x,z,3)) &&
+      fence.every(({x,z})=>clear(r,x,z,1)));
+    return {free,beds:planters.beds.length,missing:planters.skipped.length,
+      jets:smallFountains.map(f=>f.arcs.length),sprays:smallFountains.map(f=>f.spray.visible)};
+  },
+  wake:()=>{
+    const fov=camera.fov,hr=flowHour,view=camera.position.clone(),shots=[];
+    let finished=0;
+    POWER_TEAM=TEAM;PARK_HOLD=true;rideSync();
+    parkWake(()=>finished++);
+    for(const end of [1,5.2,7.8,10.6,13]){
+      while(PARK_WAKE && PARK_WAKE.k<end){parkWakeTick(.05);if(PARK_WAKE)parkWakeCam();}
+      shots.push(['dl-harmonia','dl-coaster','dl-ferris'].map(id=>RIDE[id].s));
+    }
+    const restored=finished===1 && fov===camera.fov && hr===flowHour && view.equals(camera.position)
+      && !sceneI.getObjectByName('전원 복구') && !document.body.classList.contains('park-wake')
+      && TRAIN.mode==='run' && Object.values(RIDE).every(r=>r.U.uPow.value===0);
+    return {shots,restored};
+  },
   tips:()=>VK.line.getObjectByName('line-tips').visible,
   facilities:()=>{
     const cascade=islRoot.getObjectByName('cascade');
@@ -81,7 +116,7 @@ window.wheelTest = {
     rebuildIndex();rescan();
   },
   go:()=>startWalk(PAIR), mission:()=>questLive?.id,
-  stop:()=>stopWalk(false), power:()=>{POWER_TEAM=12;rideSync();},
+  stop:()=>stopWalk(false),
   hold:on=>{PARK_HOLD=on;rideSync();},
   summit:()=>{startWalk(PAIR);walk.x=216;walk.z=-196;walk.snap=true;},
   tree:()=>{walk.x=74;walk.z=-98;walk.snap=true;},
@@ -221,6 +256,9 @@ def test(br):
     assert not ev('wheelTest.pavilion()')
     print('OK six bays, moving gate, hill and bench alignment', flush=True)
     until('wheelTest.spray() && !wheelTest.tips()')
+    gardens = ev('wheelTest.gardens()')
+    assert gardens['free'] and gardens['beds'] == 21 and gardens['missing'] == 0, gardens
+    assert gardens['jets'] == [8, 8], gardens
     assert ev('__vik().site')
     ev('wheelTest.viking(true)')
     assert ev('__vik().on && !__vik().site && __vik().swing && __vik().kids===1')
@@ -297,7 +335,11 @@ def test(br):
     ev('wheelTest.go()')
     until("wheelTest.mission()==='q1'")
     until('wheelTest.tips() && !wheelTest.spray()')
-    ev('wheelTest.power()')
+    assert ev('wheelTest.gardens().sprays') == [False, False]
+    wake = ev('wheelTest.wake()')
+    assert wake['restored'], wake
+    assert wake['shots'] == [[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 1, 1]], wake
+    print('OK 21 planters, paired fountains, staged power and camera return', flush=True)
     until("__dbg.rideState()['dl-ferris'].s===1")
     until('!wheelTest.tips() && wheelTest.spray()')
     assert pg.locator('#openWheel').is_hidden() and pg.locator('#walkWheel').is_hidden()
