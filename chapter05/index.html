@@ -517,7 +517,12 @@ body.inside #panel,body.inside #bar,body.inside #info,body.inside #labels,body.i
 #teamPick .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
 #teamPick .grid button{border:1px solid color-mix(in srgb,var(--void-fg) 22%,transparent);background:color-mix(in srgb,var(--void-fg) 6%,transparent);color:var(--void-fg);border-radius:12px;padding:14px 0;font:700 16px var(--sans)}
 #teamPick .grid button:active{transform:scale(.96);background:var(--void-edge)}
-#teamPick .skip{border:0;background:transparent;color:color-mix(in srgb,var(--void-fg) 55%,transparent);font-size:12px;text-decoration:underline}
+#teamPick .skip{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:10px 6px;border-radius:12px;color:#faf7ff;border:1px solid #9785de;background:color-mix(in srgb,var(--void-edge) 24%,transparent);font:700 15px var(--sans)}
+#teamPick .skip span{color:#dccfff;font-size:13px;font-weight:500}
+#teamPick .skip:hover,#teamPick .skip:active{background:color-mix(in srgb,var(--void-edge) 38%,transparent)}
+#teamPick button:focus-visible,#walkTeam:focus-visible{outline:3px solid #d3c8ff;outline-offset:2px}
+#teamPick .in{box-sizing:border-box;max-height:96dvh;overflow:auto}
+@media(max-height:410px){#teamPick .in{padding:12px 16px;gap:8px}#teamPick .grid button{padding:9px 0;min-height:44px}}
 .mk.team{background:var(--panel-solid);color:var(--fg);border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);gap:6px;padding:3px 9px 3px 5px}
 .mk.team i{width:16px;height:16px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:voidPulse 2s ease-in-out infinite}
 .mk.team.me{background:var(--accent);color:var(--accent-fg)} .mk.team.me i{background:#fff}
@@ -684,7 +689,7 @@ button,[role=tab],[role=button],a,select,label,.ms,.brow,.trow{touch-action:mani
 @media (pointer:coarse){#toggle,#bMin,.x,.seg button,.layers button,.tabs button,#adminBtn,#sndBtn,.mini,#vnPrev,#tutPrev,#walkX,#teamSel,#iX,#againBtn,#callPill,#restoreBtn,#simBtn,#meCoord,#screenExit,#bBtn,#worlds button,.ms .form button,.ms input,.ms textarea,.brow,.thumbs button,#cinemaSkip,#vnSkip,#tutSkip{min-height:44px} #toggle,#bMin,.x,.seg button,.layers button,.tabs button,#iX,#walkX,#bBtn,#worlds button{min-width:44px} .lbl,body.island .lbl{font-size:13px} .st,.twin,.subhelp,.unknown,.note,.chip,#board .bh small,#meCoord small,#meCoord span,#walkHud small,#walkHud .hint,#simHud small,.trow .tz em,#adminDlg .ah small,.mini,.team,.rec2 small,.rec2 b,#intro small,#walkPick small,#teamPick small,#simBtn em{font-size:12px} .thumbs button{width:56px;height:56px} .mk em,.mk small{font-size:12px}}
 html.phone .glass,html.phone #adminBtn,html.phone #vn .box,html.phone #miniBox,html.phone #recDone,html.phone #questHud,html.phone #walkHud,html.phone #voidVn .box{backdrop-filter:none;-webkit-backdrop-filter:none}
 html.phone .glass{background:var(--panel-solid)}
-html.aux #lWalk,html.aux #callPill,html.aux #callDlg,html.aux #questHud,html.aux #walkPick,html.aux #againBtn{display:none!important}
+html.aux body:not(.exploring) #lWalk,html.aux #callPill,html.aux #callDlg,html.aux #questHud,html.aux #walkPick,html.aux #againBtn{display:none!important}
 .auxnote{margin:8px 18px 0;padding:8px 10px;border-radius:8px;background:var(--panel-solid);border:1px dashed var(--line);font-size:12.5px;color:var(--muted);line-height:1.5}
 .auxnote[hidden]{display:none}
 #bBtn{display:none}
@@ -791,9 +796,10 @@ body.scenic #stage canvas:active{cursor:grabbing!important}
 #lookout #leaveWheel:hover{background:#ffffff26}
 @media(max-width:520px){#lookout button{padding:0 2.2vw;font-size:12px}}
 @media(max-width:360px){#lookout button{padding:0 1.6vw;font-size:11.5px}}
-@media(max-width:630px){
-  #lookout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(96vw,390px);border-radius:24px;box-sizing:border-box}
-  #lookout button{padding:0 3px;font-size:12px}
+@media(max-width:460px){
+  #lookout{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(96vw,390px);border-radius:24px;box-sizing:border-box}
+  #lookout button{padding:0 3px;font-size:12px;grid-column:span 2}
+  #lookout button:nth-child(n+4){grid-column:span 3}
 }
 
 </style>
@@ -889,7 +895,6 @@ body.scenic #stage canvas:active{cursor:grabbing!important}
   <button type="button" data-view="sunset" aria-pressed="false">관람차 노을</button>
   <button type="button" data-view="ride" aria-pressed="false" title="화면을 끌거나 방향키로 둘러보기">탑승</button>
   <button type="button" data-view="tower" aria-pressed="false">하모니아 야경</button>
-  <button type="button" data-view="whale" aria-pressed="false">별고래</button>
   <button type="button" data-view="pavilion" aria-pressed="false">달빛 정자</button>
   <button type="button" id="leaveWheel">돌아가기</button>
 </nav>
@@ -900,7 +905,7 @@ body.scenic #stage canvas:active{cursor:grabbing!important}
   <button type="button" class="skip" id="wpSkip">나중에</button>
 </div></div>
 <div id="heroPick" role="dialog" aria-modal="true" aria-labelledby="hpT"><div class="in"><h2 id="hpT">누구로 탐험할까요?</h2><div class="who" id="hpWho"></div><div class="view" id="hpView" role="group" aria-label="시점" hidden></div><button type="button" class="go" id="hpGo">시작</button></div></div>
-<section id="walkHud" class="glass" hidden aria-live="polite"><div><small>EXPLORE</small><b id="walkName"></b></div><button type="button" id="walkHelp" aria-label="조작법" title="조작법" aria-expanded="false" aria-controls="walkHint">?</button><span class="hint" id="walkHint" hidden></span><button type="button" id="walkWho" hidden>캐릭터</button><button type="button" id="walkX">나가기</button></section>
+<section id="walkHud" class="glass" hidden aria-live="polite"><div><small>EXPLORE</small><b id="walkName"></b></div><button type="button" id="walkHelp" aria-label="조작법" title="조작법" aria-expanded="false" aria-controls="walkHint">?</button><span class="hint" id="walkHint" hidden></span><button type="button" id="walkWho" hidden>캐릭터</button><button type="button" id="walkTeam" hidden>조 고르기</button><button type="button" id="walkX">나가기</button></section>
 <div id="walkPad" hidden aria-hidden="true"><i></i></div><button type="button" id="walkRun" hidden aria-pressed="false" aria-label="달리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg>RUN</button><button type="button" id="walkJump" hidden aria-label="점프"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>JUMP</button>
 <div id="miniBox" hidden><div class="dots" id="miniDots"></div><button type="button" id="miniGo">찍기</button><button type="button" id="miniDone" class="alt" hidden>완료</button></div><div id="flash"></div>
 <div id="yardDlg" role="dialog" aria-modal="true" aria-labelledby="ydT"><div class="room"><i class="lamp"></i><div class="in"><small>MAINTENANCE · SPARE BREAKER</small><h1 id="ydT">예비 배전선</h1><p id="ydP">칸을 눌러 돌리세요. 발전기에서 모든 칸까지 선이 이어지면 선로에 불이 들어옵니다.</p><div class="board" id="ydBoard"></div><p id="ydSuccess" role="status" hidden><b>전력 복구 완료</b><span>섬 전체의 놀이기구와 조명에 전원이 들어왔어요</span></p><button type="button" class="go" id="ydContinue" hidden>Space ▸ 계속</button><div class="row"><span class="lamps" id="ydLamps"></span><button type="button" class="later" id="ydMix">다시 섞기</button></div></div></div></div><div id="rideDlg" role="dialog" aria-modal="true" aria-labelledby="rdT2"><div class="in"><small class="k">ISLAND EXPRESS · HOW TO</small><h1 id="rdT2">아일랜드 익스프레스에서 네 좌표를 확보해요</h1><ol><li><i>1</i><b>열차가 섬을 한 바퀴 돌아요</b><span>열차를 타고 이동하며 남은 촬영 좌표를 확인해요. 열차는 저절로 달려요.</span></li><li><i>2</i><b>노선의 표시 지점 네 곳을 확인해요</b><span>표시 지점에서 좌표 카드를 받아요. 캠퍼스 두 곳과 섬 두 곳의 좌표예요.</span></li><li><i>3</i><b>열차가 고리 안에 있을 때 「좌표 확인」을 꾹</b><span>버튼이 차면 좌표 확보 완료. 놓쳤다면 다음 바퀴에 다시 확인해요. 실제 기록은 내려서 그 자리에서 찍어요.</span></li></ol><div class="demo" aria-hidden="true"><div class="cap"><span>고리 밖 · 아직 흐려요, 기다리기</span><span>고리 안 · 지금 「좌표 확인」을 꾹!</span><span>좌표 확보 ✓</span></div><div class="rail"></div><div class="ring"></div><div class="tr"></div><div class="btn"><b>좌표 확인</b></div></div><p class="sub">네 좌표를 모두 확보하면 역으로 돌아와요. 좌표만 얻었을 때는 기록 수가 늘지 않아요.</p><button type="button" id="rideGo">출발 · 한 바퀴 돌기</button></div></div>
@@ -917,7 +922,7 @@ body.scenic #stage canvas:active{cursor:grabbing!important}
 <div id="teamPick" role="dialog" aria-modal="true" aria-labelledby="tpT"><div class="in">
   <small>DOROLAND · CHAPTER 5</small><h2 id="tpT">몇 조인가요?</h2>
   <div class="grid" id="tpGrid"></div>
-  <button type="button" class="skip" id="tpSkip">나중에</button>
+  <button type="button" class="skip" id="tpSkip">섬 탐험하기 <span>(미션 진행 X)</span></button>
 </div></div>
 <section id="adminDlg" hidden aria-label="관리자">
   <div class="ah"><div><h2>보이드의 기록 관리자</h2></div><div class="acts" id="adminActs"></div><div class="acts"><button type="button" class="mini danger" data-aact="reset">전체 초기화</button><button type="button" class="mini" data-aact="logout">관리자 종료</button><button type="button" class="x" id="adminX">지도로 돌아가기</button></div></div>
@@ -2231,8 +2236,29 @@ $('tV').onclick=()=>setTab('v'); $('tR').onclick=()=>setTab('r'); $('tB').onclic
 $('adminX').onclick = closeAdmin;
 // team picker (remembered on this device) and the admin entry (password checked by the server)
 const teamSel = $('teamSel'); teamSel.value = TEAM || '';
-function teamLabel(){ $('teamTxt').textContent = TEAM ? TEAM + '조' : ''; $('teamPickBtn').hidden = !!TEAM || SCREEN || LOCAL; }   /* team is fixed once picked (user, 2026-11-26): kids must not hop between teams; 「처음부터」 (teacher password) frees it */
-teamLabel(); $('teamPickBtn').onclick = ()=>{ $('teamPick').dataset.on = '1'; };
+// A visitor walks without joining a team, opening a mission or marking the island restored.
+let visitingIsland=false;
+function guestWalk(){return visitingIsland&&!TEAM&&!SCREEN;}
+function visitIsland(on){
+  visitingIsland=on;
+  document.body.classList.toggle('exploring',on);
+  $('auxNote').hidden=on||!AUX;
+  $('lWalk').textContent=on?'섬 탐험하기':'미션 시작하기';
+  teamLabel();
+}
+function teamLabel(){ $('teamTxt').textContent = TEAM ? TEAM + '조' : ''; $('teamPickBtn').hidden = !!TEAM || SCREEN || (LOCAL&&!guestWalk()); }   /* team is fixed once picked (user, 2026-11-26): kids must not hop between teams; 「처음부터」 (teacher password) frees it */
+teamLabel();
+function chooseTeam(){
+  if(TEAM||SCREEN)return;
+  if(guestWalk()){
+    leaveTour();
+    if(walk)stopWalk(false);
+  }
+  $('teamPick').dataset.on='1';
+  $('tpGrid').querySelector('button').focus({preventScroll:true});
+}
+$('teamPickBtn').onclick=chooseTeam;
+$('walkTeam').onclick=chooseTeam;
 const DEV_KIND = (()=>{ try{ if(!matchMedia('(pointer:coarse)').matches) return 'laptop'; return Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet'; }catch(e){ return 'tablet'; } })();
 function helloTeam(){ if(LOCAL || !TEAM || SCREEN || ADMIN_KEY || AUX) return; api('/quest', {team:TEAM, dev:DEV, kind:DEV_KIND}).then(applyState).catch(()=>{}); }
 teamSel.onchange = ()=>{ TEAM = +teamSel.value || 0; teamLabel(); $('againBtn').hidden = $('syncBtn').hidden = !TEAM || SCREEN || LOCAL || AUX; setTimeout(helloTeam, 300); try{ localStorage.setItem('void-team', TEAM || ''); }catch(e){} rescan(); setTimeout(()=>{ try{ maybeGuide(); actCheck(); }catch(e){} }, 900); if(TEAM && !SCREEN) startGeo(); };
@@ -2240,8 +2266,19 @@ teamSel.onchange = ()=>{ TEAM = +teamSel.value || 0; teamLabel(); $('againBtn').
 var ASK_TEAM = false;
 { const tp = $('teamPick');
   $('tpGrid').innerHTML = Array.from({length:12}, (_,i)=> `<button type="button" data-t="${i+1}">${i+1}조</button>`).join('');
-  $('tpGrid').onclick = e=>{ const b = e.target.closest('[data-t]'); if(!b) return; sfx('tap'); teamSel.value = b.dataset.t; teamSel.onchange(); delete tp.dataset.on; startGeo(); };
-  $('tpSkip').onclick = ()=>{ delete tp.dataset.on; };
+  $('tpGrid').onclick = e=>{ const b = e.target.closest('[data-t]'); if(!b || TEAM) return;
+    if(guestWalk()){
+      visitIsland(false);
+      setWorld('erica',true);
+    }
+    sfx('tap'); teamSel.value = b.dataset.t; teamSel.onchange(); delete tp.dataset.on; startGeo(); };
+  $('tpSkip').onclick=()=>{
+    if(TEAM||SCREEN)return;
+    ASK_TEAM=false;
+    delete tp.dataset.on;
+    visitIsland(true);
+    startWalk(PAIR);
+  };
   // the team question waits until the intro (the map's entrance) has played; endIntro() opens it
   if(!TEAM && !SCREEN && !LOCAL) ASK_TEAM = true; else if(TEAM && !SCREEN) setTimeout(startGeo, 0);
 }
@@ -9361,7 +9398,7 @@ function showTour(mode){
     const j=Math.round((angle-wheel.rotation.z)*ferrisCabins.length/(Math.PI*2));
     tour.seat=ferrisCabins[(j%ferrisCabins.length+ferrisCabins.length)%ferrisCabins.length];
   }
-  tour.hour=mode==='whale'?19.62:mode==='pavilion'?19.48:mode==='tower'?20.75:ride?(walk?+$('hr').value:19.6):19;
+  tour.hour=mode==='pavilion'?19.48:mode==='tower'?20.75:ride?(walk?+$('hr').value:19.6):19;
   for(const btn of lookout.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',btn.dataset.view===mode);
   $('leaveWheel').textContent=ride?'내리기':'돌아가기';
   lookout.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
@@ -9382,20 +9419,16 @@ function leaveTour(){
 }
 function frameTour(){
   const ride=tour.mode==='ride',tower=tour.mode==='tower';
-  const whale=tour.mode==='whale',pavilion=tour.mode==='pavilion';
-  const angle=ride?49:tower?47:whale?54:pavilion?43:50;
-  const wide=whale?1.62:pavilion?1.23:ride||tower?1.12:1.06;
-  const fov=Math.min(whale?111:150,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(angle*.5))*Math.max(1,wide/camera.aspect))));
+  const pavilion=tour.mode==='pavilion';
+  const angle=ride?49:tower?47:pavilion?43:50;
+  const wide=pavilion?1.23:ride||tower?1.12:1.06;
+  const fov=Math.min(150,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(angle*.5))*Math.max(1,wide/camera.aspect))));
   if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
   if(ride){
     tour.seat.getWorldPosition(camera.position);camera.position.y-=6.15;
     sceneryTarget.set(5,37,54);
   }else if(tower){
     camera.position.set(22,17,201);sceneryTarget.set(camera.aspect>1.4?9:0,43,67);
-  }else if(whale){
-    const narrow=THREE.MathUtils.clamp((.56-camera.aspect)/.12,0,1);
-    camera.position.set(134-41*narrow,38+4*narrow,-64+52*narrow);
-    sceneryTarget.set(290+13*narrow,128+18*narrow,-241+12*narrow);
   }else if(pavilion){
     camera.position.set(322,10.4,321);sceneryTarget.set(295,10.6,271);
   }else{
@@ -9976,22 +10009,13 @@ function createParkScenery(){
    combine(pair);
    track(ferrisCabins[i]).add(pair);
 }
-// 야경 전용 장식. 각 장면의 색 면과 후광을 각각 한 번씩 그린다.
-  function nightScenes(){
+  // 달빛 정자의 색 면과 후광을 한 번씩 그린다.
+  function createMoonPavilion(){
     const V=v,B=basic,m=mesh,ring=torus,tex=spotTex;
     const ivory=B(0xffedb5),gold=B(0xffbd4f),rose=B(0xff8760);
-    const clock={value:0},scale={value:1};
-    const wave=`
-      uniform float swim;
-      vec3 bend(vec3 p){
-        float tail=smoothstep(5.,24.,p.x);
-        float fin=smoothstep(6.,13.,-p.y);
-        p.y+=1.64*tail*sin(swim*1.34-p.x*.16)+.75*fin*sin(swim*.84);
-        p.z+=.85*fin*cos(swim*.84);
-        return p;
-      }`;
-    let random=6199;
-const R=()=>((random=Math.imul(1664525,random)+1013904223>>>0)/4294967296);
+    const scale={value:1};
+    let random=431908808;
+    const R=()=>((random=Math.imul(1664525,random)+1013904223>>>0)/4294967296);
     const box=(p,x,y,z,w,h,d,mat)=>m(p,new T.BoxGeometry(w,h,d),mat,x,y,z);
     const ball=(p,x,y,z,rad,col)=>m(p,rad<.36?new T.IcosahedronGeometry(rad,0):new T.SphereGeometry(rad,10,8),col,x,y,z);
     const line=(p,path,rad,col)=>m(p,new T.TubeGeometry(new T.CatmullRomCurve3(path),Math.min(30,Math.max(6,path.length)),rad,5,false),col);
@@ -10007,7 +10031,7 @@ const R=()=>((random=Math.imul(1664525,random)+1013904223>>>0)/4294967296);
       const o=group(p,x,y,z);o.userData.glow={c:C(c).multiplyScalar(a),r};
     }
     function lamp(p,x,y,z,r=.23){ball(p,x,y,z,r,ivory);dot(p,x,y,z,r*17);}
-    function pack(parent,moving=false){
+    function pack(parent){
       parent.updateWorldMatrix(true,true);
       const inv=parent.matrixWorld.clone().invert(),v=V(),world=new T.Matrix4();
       const all=[],colors=[],pos=[],shades=[],rads=[],idx=[];
@@ -10037,23 +10061,19 @@ const R=()=>((random=Math.imul(1664525,random)+1013904223>>>0)/4294967296);
         return g;
       }
       const solid=geo(all,colors);solid.setIndex(idx);
-      const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:!moving});
-      if(moving)mat.onBeforeCompile=shader=>{
-        shader.uniforms.swim=clock;
-        shader.vertexShader=wave+'\n'+shader.vertexShader.replace('#include <begin_vertex>','vec3 transformed = bend(position);');
-      };
+      const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
       mesh(parent,solid,mat);
       const g=geo(pos,shades);g.setAttribute('diameter',new T.Float32BufferAttribute(rads,1));
       const halos=new T.ShaderMaterial({
-        uniforms:{tex:{value:tex},factor:scale,swim:clock},vertexColors:true,depthWrite:false,
+        uniforms:{tex:{value:tex},factor:scale},vertexColors:true,depthWrite:false,
         transparent:true,blending:T.AdditiveBlending,
-        vertexShader:(moving?wave:'vec3 bend(vec3 p){return p;}')+`
+        vertexShader:`
           uniform float factor;
           attribute float diameter;
           varying vec3 c;
           void main(){
             c=pow(color,vec3(.65));
-            vec4 mv=modelViewMatrix*vec4(bend(position),1.);
+            vec4 mv=modelViewMatrix*vec4(position,1.);
             gl_Position=projectionMatrix*mv;
             gl_PointSize=clamp(diameter*length(modelMatrix[0].xyz)*projectionMatrix[1][1]*factor/max(1.,-mv.z),1.,440.);
           }`,
@@ -10061,109 +10081,6 @@ const R=()=>((random=Math.imul(1664525,random)+1013904223>>>0)/4294967296);
           void main(){gl_FragColor=vec4(c,texture2D(tex,gl_PointCoord).a);}`
       });
       const cloud=new T.Points(g,halos);cloud.renderOrder=23;parent.add(cloud);
-    }
-    function starWhale(){
-      const whale=group(root,0,0,0);
-      whale.name='star-whale';
-      // 섬 동북쪽의 고정된 경로를 따라 헤엄친다. 카메라를 돌려도 고래는 따라오지 않는다.
-      const eyePoint=V(134,38,-64);
-      const axis=new T.Matrix4().lookAt(eyePoint,V(290,128,-241),V(0,1,0));
-      const anchor=V(123.54,51.475,-355).applyMatrix4(axis).add(eyePoint);
-      const heading=V(-1,0,0).transformDirection(axis);
-      whale.quaternion.setFromRotationMatrix(axis);
-      whale.scale.setScalar(5.43);
-      const ice=B(0x9fffff),white=B(0xfffef0),blue=B(0x55bdf5),glint=B(0xffcd72),violet=B(0xafa7ff),navy=B(0x0f1740);
-      const col=v=>new T.Color(v);
-      const sections=[[-24,.75,.06,.18],[-23.46,.98,2.4,3],[-21.8,1.18,4.45,5.2],[-18.5,1,6.12,6.7],[-14.1,.48,7.37,7.52],[-9,.25,7.93,8.08],[-3,-.33,7.48,7.1],[2.8,-1.05,6.15,5.95],[8,-1.58,4.57,4.08],[12,-1.44,3.05,2.75],[16,-.29,1.96,1.75],[19,1.93,1.4,1.31],[21,4.53,1.07,1.04],[22.5,6.3,.51,.35]];
-      const spline=new T.CatmullRomCurve3(sections.map(([x,y,ry])=>V(x,y,ry))),depth=new T.CatmullRomCurve3(sections.map(([x,y,ry,rz])=>V(x,y,rz)));
-      function at(t,ang,off=0){
-       const v=spline.getPoint(t),z=depth.getPoint(t).z;
-       return V(v.x,v.y+Math.cos(ang)*(v.z+off),Math.sin(ang)*(z+off))
-      }
-      function surface(n,w,fn){
-       let pos=[],rgb=[],idx=[];
-       for(let i=0;i<=n;i++)for(let j=0;j<=w;j++){
-         const [pt,c]=fn(i/n,j/w);pos.push(...pt.toArray());rgb.push(c.r,c.g,c.b);
-         if(i<n&&j<w){const a=i*(w+1)+j,b=a+w+1;idx.push(a,b,a+1,b,b+1,a+1)}
-       }
-       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);
-       m(whale,g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false}));
-      }
-      const mouth=t=>1.64+.28*Math.sin(t*pi)+.044*Math.sin(4*t*pi);
-      surface(52,32,(t,s)=>{
-       const a=s*tau,v=Math.cos(a),belly=Math.acos(v)>mouth(t);
-       let h=col(0x1e497e).lerp(col(0x262966),.5+.5*Math.sin(t*13+v*4));
-       h.lerp(col(0x338bba),Math.pow(Math.abs(v),2)).lerp(col(0x56daec),Math.max(0,v)**9);
-       if(belly)h=col(0x74c5ea).lerp(col(0xfff0cc),Math.min(1,(-v)**2));
-       return [at(t,a),h.multiplyScalar(.92+.16*R())]
-      });
-      for(let sign of [-1,1]){
-       const arc=(a,b,n,fn)=>Array.from({length:n},(_,i)=>{const t=a+(b-a)*i/(n-1);return at(t,sign*fn(t),.14)});
-       line(whale,arc(.008,.83,64,mouth),.102,ice);
-       line(whale,arc(.014,.14,20,t=>mouth(t)+.08),.074,navy);
-       for(let j=1;j<7;j++)line(whale,arc(.03,.69,40,t=>mouth(t)+j*(.172+.071*Math.sin(t*pi))),.049,blue);
-       for(let j=0;j<3;j++){
-          let v=arc(.032,.90,60,t=>.28+.16*j+.13*Math.sin(13*t));
-          line(whale,v,.037,j===0?ice:blue)
-       }
-       for(let i=0;i<340;i++){
-          let t=.07+R()*.82,a=R()*1.66,v=at(t,a*sign,.108);
-          let size=.019+R()**4*.104;
-          ball(whale,...v.toArray(),size,i%4?ice:ivory);
-          if(i%29===1)dot(whale,...v.toArray(),2.1,0x65f8ff,.68);
-       }
-       for(const poly of [[[.22,1],[.32,.67],[.39,1.1],[.48,.89],[.57,1.44],[.63,1.2],[.70,1.46]],[[.55,.49],[.65,.4],[.68,.85],[.735,.52],[.81,1.25]]]){
-         let prev=null;
-         for(let [t,a] of poly){
-            const v=at(t,a*sign,.21);
-            if(prev)line(whale,Array.from({length:6},(_,i)=>at(prev[0]+(t-prev[0])*i/5,sign*(prev[1]+(a-prev[1])*i/5),.16)),.028,glint);
-            star(whale,...v.toArray(),.27+R()*.37,white);dot(whale,...v.toArray(),2.36,0xffc97c,.8);prev=[t,a]
-         }
-       }
-       const eye=at(.259,sign*1.59,.07);
-       const iris=group(whale,...eye.toArray());iris.rotation.y=sign>0?-.26:pi+.26;
-       ball(iris,0,0,0,.71,gold).scale.z=.3;
-       ball(iris,0,.038,.155,.64,navy).scale.z=.35;
-       ball(iris,-.15,.18,.384,.21,white);
-       ball(iris,.21,-.13,.368,.09,ice);
-      }
-      const fin=(curve1,curve2,bend=0)=>{
-       const a=new T.CatmullRomCurve3(curve1.map(v=>V(...v))),b=new T.CatmullRomCurve3(curve2.map(v=>V(...v)));
-       function atFin(t,s){const v=a.getPoint(t).lerp(b.getPoint(t),s);v.z+=Math.sin(t*pi)*Math.sin(s*pi)*bend;return v}
-       surface(16,6,(t,s)=>[atFin(t,s),col(0x28285a).lerp(col(0x41caef),Math.max(t**3,Math.abs(s-.5)**2*2.5))]);
-       for(let side of [0,1])line(whale,(side?b:a).getPoints(20),.093,ice);
-       for(let j=1;j<5;j++)line(whale,Array.from({length:15},(_,i)=>atFin(.22+.78*i/14,j/5).add(V(0,0,.12))),.04,j%2?blue:violet);
-      };
-      fin([[-5,-1,6],[-6,-5,8],[-3.6,-10.2,9.5],[2,-13,11],[6,-13.7,11]],[[-5,-1,6],[.4,-4.8,7.7],[2,-8,10],[4,-11.4,10.8],[6,-13.7,11]],.88);
-      fin([[-10,-4,-3],[-11,-7,-5],[-10,-10,-7],[-7.7,-11.2,-8]],[[-7,-2,-4],[-8,-7,-6],[-8,-9,-7],[-7.7,-11.2,-8]],.48);
-      fin([[20,3,0],[19.2,6,1],[14.6,10.42,2],[13.7,11.5,3]],[[21.9,4.9,.9],[21.9,8.6,.9],[18.8,10.85,1.4],[13.7,11.5,3]],.67);
-      fin([[19.7,3,-.14],[22.83,3.09,-1],[27.6,4.65,-2],[31,7.2,-3]],[[21.2,5.6,0],[23.5,7.3,-1],[27.5,7.63,-1.7],[31,7.2,-3]],.47);
-      fin([[6,2.1,0],[11,4.1,0],[13,4.38,0]],[[6,2.1,0],[10,1.3,0],[13,4.38,0]],.4);
-      for(let j=0;j<4;j++){
-       let pts=[];for(let i=0;i<=24;i++){let k=i/24,t=10+k*38;pts.push(V(t,-2.4+(j-1.5)*1.14-1.85*Math.sin(k*6+.34*j)+k*5,-2-j))}
-       line(whale,pts,.03+j*.008,j%2?ice:violet)
-      }
-      for(let j=0;j<219;j++){
-       let t=R(),v=V(t*74-27,(R()-.5)*(t<.6?29:16)+1,2-R()*10);
-       if(v.x<9&&Math.abs(v.y)<7.6)continue;
-       if(j%4===0){
-         star(whale,...v.toArray(),.19+R()*.47,j%3?white:ice);dot(whale,...v.toArray(),2+R()*2,j%3?0xffb861:0x78deff,.71)
-       }else ball(whale,...v.toArray(),R()*.112+.027,j%3?white:ice);
-      }
-      pack(whale,true);
-      let start=null;
-      return show=>{
-        if(!show)start=null;
-        whale.visible=show&&camera.position.y<185&&camera.position.distanceToSquared(anchor)>225*225;
-        if(!whale.visible)return;
-        const t=clock.value;
-        if(start===null||t<start)start=t;
-        const glide=1-Math.exp(-(t-start)/27);
-        whale.position.copy(anchor).addScaledVector(heading,52*glide);
-        whale.position.y+=23*glide+4*Math.sin(.36*t);
-        whale.quaternion.setFromRotationMatrix(axis);
-        whale.rotateZ(.033*Math.sin(.43*t));
-      };
     }
     function moonPavilion(){
       const p=group(root,...lake.position.toArray()),sun=B(0xfff9cf),ice=B(0x8affff),pink=B(0xff83a3);
@@ -10244,16 +10161,13 @@ const R=()=>((random=Math.imul(1664525,random)+1013904223>>>0)/4294967296);
         if(!simOn)surface.material=show?nightWater:orig;
       };
     }
-    const whale=starWhale(),pavilion=moonPavilion();
+    const pavilion=moonPavilion();
     return enabled=>{
       scale.value=renderer.domElement.height*.5;
-      clock.value=reduce?0:PARK_T;
-      const view=tour?.mode;
-      whale(enabled&&(view==='whale'||(!view&&!questLive&&!walk?.ride&&!intro&&!STAGED)));
       pavilion(enabled);
     };
   }
-  const updateNight=nightScenes();
+  const updateNight=createMoonPavilion();
   let cockpit=group(root,0,0,0);
   let metal=paint(0x1c2451,0x030512),edge=paint(0xc57834,0x581f0c);
   function glassFrame(w,h,corner,z,col){
@@ -10675,7 +10589,7 @@ function heroApply(){ const w = walk; if(!w || w.name !== PAIR) return; const c 
 $('walkWho').onclick = ()=>{ if(walk && walk.name === PAIR && !vn && !chase && !(mini && mini.kind !== 'chase' && !$('miniBox').hidden)) heroPick(null); };
 function startWalk(name){
   const lead = name === PAIR ? (heroLoad() || '제로') : name, c = CHAR.find(c=> c.n === lead); if(!c || walk) return;
-  if(AUX){ toast('미션은 조 태블릿에서 이어져요'); return; }
+  if(AUX&&!guestWalk()){ toast('미션은 조 태블릿에서 이어져요'); return; }
   if(!walkerOpen(name)){ toast(`${name}의 시점은 ${walkerWhy(name)} 열립니다`); return; }
   delete $('walkPick').dataset.on;
   if(name === PAIR && !HERO) heroSave('제로', true);   /* 2026-11-13 (user): the pair are one explorer, nobody is picked */
@@ -10685,6 +10599,9 @@ function startWalk(name){
   const box = new THREE.Box3().setFromObject(c.g), eye = c.n === '네이티' ? 0.6 : Math.max(1.3, (box.max.y - box.min.y)*0.9);   // 네이티 floats (lift 1.2 in walkTick): 0.6 + lift ≈ a child's eye line (2026-10-29)
   const p = c.g.getWorldPosition(new THREE.Vector3());
   walk = {c, name, mates:[c], fp:name === PAIR && FPV, eye, x:p.x, z:p.z, yaw:c.g.rotation.y, pitch:name === PAIR && FPV ? -0.05 : -0.32, bob:0, last:performance.now(), drag:null, fly:c.n === '네이티', snap:true};
+  if(guestWalk()){
+    walk.x=0;walk.z=330;walk.yaw=Math.PI;walk.pitch=.13;
+  }
   walk.home = walk.mates.map(m=> ({g:m.g, p:m.g.position.clone(), r:m.g.rotation.y}));   // put them back where they stood when the walk ends
   heroHide(walk);   /* the one who was not chosen is not drawn while walking */
   for(let i=0;i<80 && walkBlocked(walk.x, walk.z);i++){ const a = i*0.8, d = 6 + i*3; walk.x = p.x + Math.cos(a)*d; walk.z = p.z + Math.sin(a)*d; }   // characters standing in a fenced lot step out
@@ -10696,7 +10613,11 @@ function startWalk(name){
   $('walkHint').hidden = true; $('walkHelp').setAttribute('aria-expanded', 'false');
   $('walkHud').hidden = false; $('walkPad').hidden = false; markers.forEach(mk=> mk.el.style.display = 'none'); placeQuestHud();
   if(phoneUI()) closePanel();
-  walkTick(performance.now()); questOnWalk(name);
+  if(guestWalk())$('walkName').textContent='자유 탐험';
+  $('walkTeam').hidden=!guestWalk();
+  $('walkX').textContent=guestWalk()?'섬 지도':'나가기';
+  walkTick(performance.now());
+  if(!guestWalk())questOnWalk(name);
 }
 function placeQuestHud(){ $('questHud').style.removeProperty('top'); }
 $('walkHelp').onclick = ()=>{ ctrlCard(true); };   /* the same card as the first walk (user, 2026-11-18) */
@@ -10904,7 +10825,7 @@ const needsBack = q => q.needs.every(id=>{ const m = MISSION_E.find(x=> x.id ===
 const chainOpen = q => { const i = QUESTS.indexOf(q); if(!needsBack(q)) return false; if(i === 0) return true; return questDone(QUESTS[i - 1]) && teamReady(QUESTS[i - 1]) && (q.id !== 'q3' || allBack()); };   // a mission opens once its campus record is back and the previous mission is done; the cave needs all five
 const questOpen = q => chainOpen(q);   // the chain holds for every device, admin-logged ones too (user, 2026-10-28)
 const questFor = name => QUESTS.find(q=> q.who.includes(name) && !questDone(q)) || QUESTS.find(q=> q.who.includes(name));   // the pair walks every mission: the one that is due
-function walkerOpen(name){ if(flowFree()) return true; const q = questFor(name); return !!q && questOpen(q) && !questDone(q); }   // strict order: only the mission that is due; free roaming after the restoration (user, 2026-10-28)
+function walkerOpen(name){ if(guestWalk())return name===PAIR; if(flowFree()) return true; const q = questFor(name); return !!q && questOpen(q) && !questDone(q); }   // strict order: only the mission that is due; free roaming after the restoration (user, 2026-10-28)
 const walkerWhy = name => { const q = questFor(name); if(name === PAIR){ if(!q || questDone(q)) return '환원이 끝난 뒤'; return q.id === 'q1' ? '첫 기록을 찾은 뒤' : q.id === 'q2' ? '섬의 전원을 되살린 뒤' : q.id==='q4' ? '두 번째 캠퍼스 기록을 찾은 뒤' : q.id==='q5' ? '바이킹을 다시 세운 뒤' : '기록을 모두 찾은 뒤'; } return '환원이 끝난 뒤'; };
 const flowFree = ()=> SCREEN || document.body.classList.contains('admin') || RESTORED_LOCAL || !!myEntry().restored || (QDONE.has('q3')&&!QDONE.has('q4')&&!myEntry().story);   // the dashboard and the finished team roam freely
 // which world the next step is in: an open mission → the island; otherwise the next record → the campus; null = no lock
@@ -11025,7 +10946,7 @@ function miniResume(q, cp){ const w = walk; if(!w) return false;
   qPop('미션 이어하기'); voidSay(STEP_LINE[st] || STEP_LINE.found, 6000, 'say', true); return true; }
 // the island pill: the mission that is due, to start or resume without going through 탐험 → 캐릭터 (user, 2026-11-02)
 const dueQuest = ()=> QUESTS.find(q=> chainOpen(q) && !questDone(q)) || null;
-function questPillTick(){ const lw = $('lWalk'); if(lw){ const t = RESTORED_LOCAL || !!myEntry().restored ? '섬 탐험하기' : '미션 시작하기'; if(lw.textContent !== t) lw.textContent = t; }   /* 2026-11-25 (user) */
+function questPillTick(){ const lw = $('lWalk'); if(lw){ const t = guestWalk() || RESTORED_LOCAL || !!myEntry().restored ? '섬 탐험하기' : '미션 시작하기'; if(lw.textContent !== t) lw.textContent = t; }   /* 2026-11-25 (user) */
   const el = $('questPill'); if(!el) return; let q = null;
   try{ if(TEAM && !AUX && !SCREEN && W.id === 'island' && !walk && !actBusy && !intro && !vn && !$('voidVn').dataset.on && !$('teamPick').dataset.on && !$('heroPick').dataset.on && !qRewardEl.dataset.on && !$('callDlg').dataset.on && !$('restoreDlg').dataset.on && $('cinema').hidden && !document.body.classList.contains('admin')){ q = dueQuest(); if(q && actSeen() < q.act) q = null; } }catch(e){ q = null; }
   el.hidden = !q; if(!q) return; const cp = miniLoad(), n = QUESTS.indexOf(q) + 1, resume = cp && cp.q === q.id; el.querySelector('b').textContent = resume ? '미션 이어하기' : '미션 시작하기'; el.querySelector('small').textContent = resume ? `${q.title} · 하던 데서 계속` : q.title; }
@@ -12793,7 +12714,7 @@ function resumeAsk(){ if(RESUME_ASKED || !TEAM || AUX || SCREEN || W.id !== 'eri
   const C = !mid ? {sit:(GO_TO[q.id] || ['', '섬에서 할 일이 남아 있다!'])[1], act:(GO_TO[q.id] ? GO_TO[q.id][0].replace(/가기$/, '가자!') : MCARDS[q.id].act), who:MCARDS[q.id].who} : q.id === 'q5' && ['rail', 'hunt', 'device-return'].includes(cp.step) ? MCARDS.q5rem : q.id === 'q2' && cp.step === 'chase' ? MCARDS.q2chase : q.id === 'q2' && cp.step === 'maze' ? MCARDS.q2maze : MCARDS[q.id];
   missionCard(q, {card:C, label:mid ? `MISSION ${n} · 하던 미션` : '다음 할 일', go:mid ? '이어서 하기' : '섬으로 가기'}).then(async ()=>{ MCARD_SKIP = !mid; await goWorld('island'); await wait(300); if(!walk && !actBusy) startWalk(PAIR); }); }
 // after the entrance: give the map a moment on screen, then ask which team this tablet is
-function askTeamLater(){ if(!ASK_TEAM) return; ASK_TEAM = false; setTimeout(()=>{ if(!TEAM) $('teamPick').dataset.on = '1'; }, 1400); }
+function askTeamLater(){ if(!ASK_TEAM) return; ASK_TEAM = false; setTimeout(()=>{ if(!TEAM&&!guestWalk()) $('teamPick').dataset.on = '1'; }, 1400); }
 const INTRO_HOLD = 3700;
 function startIntro(short){
   if(reduce) return;

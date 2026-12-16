@@ -16,9 +16,11 @@ GPU = ['--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist']
 HOOK = 'const tutWorld = goWorld;'
 PROBE = """
 window.wheelTest = {
+  visiting:()=>guestWalk() && W.id==='island' && !!walk && !questLive && !mini &&
+    !RESTORED_LOCAL && !walkBlocked(walk.x,walk.z) && !localStorage.getItem('void-team'),
   light:()=>parkScenery.root.children.filter(m=>m.isPointLight).map(m=>m.intensity),
   on:()=>parkScenery.root.visible,
-  night:()=>['star-whale','moon-pavilion'].map(name=>parkScenery.root.getObjectByName(name).visible),
+  pavilion:()=>parkScenery.root.getObjectByName('moon-pavilion').visible,
   course:()=>{
     const pb=islRoot.userData.pathBench;
     const a=new THREE.Matrix4(),b=new THREE.Matrix4();
@@ -141,13 +143,32 @@ def test(br):
 
     pg.goto(URL+'chapter05/index.html?world=island&hour=12', wait_until='domcontentloaded', timeout=60000)
     until("!!window.__dbg?.rideState && !document.body.classList.contains('intro')", timeout=45000)
+    until('document.getElementById("teamPick").dataset.on')
+    pg.wait_for_timeout(610)
+    shot('picker')
     tap('#tpSkip')
+    until('wheelTest.visiting()')
+    shot('explore')
+    pos = ev('wheelTest.pos()')
+    pg.keyboard.down('ArrowUp')
+    pg.wait_for_timeout(520)
+    pg.keyboard.up('ArrowUp')
+    assert ev('wheelTest.pos()') != pos and ev('wheelTest.visiting()')
+    tap('#walkTeam')
+    until('document.getElementById("teamPick").dataset.on')
+    tap('#tpSkip')
+    assert ev('wheelTest.visiting()')
+    tap('#walkX')
+    tap('#lWalk')
+    assert ev('wheelTest.visiting()')
+    tap('#walkX')
+    print('OK no-team exploration, movement, team picker and map', flush=True)
     until('!document.querySelector("#openWheel").hidden')
     assert ev("wheelTest.people()") == 250
     facilities = ev('wheelTest.facilities()')
     assert all(facilities.values()), facilities
     assert ev('wheelTest.course()'), 'course gates, slope, parking or bench legs'
-    assert ev('wheelTest.night()') == [False,False]
+    assert not ev('wheelTest.pavilion()')
     print('OK six bays, moving gate, hill and bench alignment', flush=True)
     until('wheelTest.spray() && !wheelTest.tips()')
     assert ev('__vik().site')
@@ -175,31 +196,30 @@ def test(br):
     assert ev('wheelTest.mode()') == 'tower'
     assert min(ev('wheelTest.light()'))>0
     shot('tower')
-    tap('#lookout [data-view=whale]')
-    assert ev('wheelTest.mode()') == 'whale'
-    assert ev('wheelTest.night()[0]')
-    shot('whale')
+    assert ev("[...document.querySelectorAll('#lookout [data-view]')].map(b=>b.dataset.view)") == [
+        'sunset', 'ride', 'tower', 'pavilion'
+    ]
     tap('#lookout [data-view=pavilion]')
     assert ev('wheelTest.mode()') == 'pavilion'
-    assert ev('wheelTest.night()') == [False,True]
+    assert ev('wheelTest.pavilion()')
     shot('pavilion')
     pg.keyboard.press('Escape')
     until('!wheelTest.mode()')
     assert pg.locator('#hr').input_value() == '12'
-    assert ev('wheelTest.night()') == [False,False]
+    assert not ev('wheelTest.pavilion()')
     assert max(abs(x-y) for x,y in zip(origin,ev('__dbg.camera.position.toArray()'))) < .1
     print('OK 250 visitors, flowers, sunset, moving gondola, tower, return', stats, flush=True)
 
     ev("""()=>{const h=document.querySelector('#hr');h.value=20.75;h.dispatchEvent(new Event('input'));wheelTest.hold(true)}""")
     until("wheelTest.light().every(n=>n===0) && __dbg.rideState()['dl-ferris'].s===0")
     until('!wheelTest.spray() && !wheelTest.tips()')
-    assert ev('wheelTest.night()') == [False,False]
+    assert not ev('wheelTest.pavilion()')
     assert pg.locator('#openWheel').is_hidden()
     ev('wheelTest.hold(false)')
     until('!document.querySelector("#openWheel").hidden')
     ev('wheelTest.sim(true)')
     until('!wheelTest.on()')
-    assert ev('wheelTest.night()') == [False,False]
+    assert not ev('wheelTest.pavilion()')
     ev('wheelTest.sim(false)')
     until('wheelTest.on()')
     ev('()=>{wheelTest.free();wheelTest.summit()}')
@@ -222,7 +242,6 @@ def test(br):
     ev('wheelTest.power()')
     until("__dbg.rideState()['dl-ferris'].s===1")
     until('!wheelTest.tips() && wheelTest.spray()')
-    assert not ev('wheelTest.night()[0]')
     assert pg.locator('#openWheel').is_hidden() and pg.locator('#walkWheel').is_hidden()
     print('OK first mission, lights restored, tour stayed closed', flush=True)
     assert not errors, errors
