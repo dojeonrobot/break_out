@@ -18,6 +18,41 @@ PROBE = """
 window.wheelTest = {
   light:()=>parkScenery.root.children.filter(m=>m.isPointLight).map(m=>m.intensity),
   on:()=>parkScenery.root.visible,
+  night:()=>['star-whale','moon-pavilion'].map(name=>parkScenery.root.getObjectByName(name).visible),
+  course:()=>{
+    const pb=islRoot.userData.pathBench;
+    const a=new THREE.Matrix4(),b=new THREE.Matrix4();
+    for(let i=0;i<pb.list.length;i++){
+      pb.seat.getMatrixAt(i,a);
+      for(let k=0;k<2;k++){
+        pb.legs.getMatrixAt(2*i+k,b);
+        const hidden=a.elements[5]===0;
+        if(hidden!==(b.elements[5]===0))return false;
+        if(!hidden&&Math.abs(b.elements[8]-a.elements[8])>.01)return false;
+      }
+    }
+    const car=course.getObjectByName('course-car-0'),gate=course.getObjectByName('course-gate-1');
+    const bays=Array.from({length:6},(_,i)=>course.getObjectByName('course-bay-'+i)?.position.x);
+    if(!car||!gate||bays.includes(undefined)||new Set(bays).size!==6)return false;
+    // Sample one cycle in the isolated test scene and restore the park clock.
+    const drive=u=>islAnim.forEach(f=>{if(f.powered)f(u/.016)});
+    RIDE_PROBE=true;
+    try{
+      drive(.5);
+      if(car.position.y<1.1)return false;
+      drive(.491);
+      if(car.rotation.z<=0)return false;
+      for(const u of [.76,.76-1/3,.76-2/3]){
+        drive(u);
+        if(Math.abs(gate.rotation.z)<1.4)return false;
+      }
+      drive(.87);
+      return Math.abs(gate.rotation.z)<.01;
+    }finally{
+      RIDE_PROBE=false;
+      islAnim.forEach(f=>{if(f.powered)f(PARK_T)});
+    }
+  },
   spray:()=>islRoot.getObjectByName('plaza-spray').visible,
   tips:()=>VK.line.getObjectByName('line-tips').visible,
   facilities:()=>{
@@ -111,6 +146,9 @@ def test(br):
     assert ev("wheelTest.people()") == 250
     facilities = ev('wheelTest.facilities()')
     assert all(facilities.values()), facilities
+    assert ev('wheelTest.course()'), 'course gates, slope, parking or bench legs'
+    assert ev('wheelTest.night()') == [False,False]
+    print('OK six bays, moving gate, hill and bench alignment', flush=True)
     until('wheelTest.spray() && !wheelTest.tips()')
     assert ev('__vik().site')
     ev('wheelTest.viking(true)')
@@ -137,20 +175,31 @@ def test(br):
     assert ev('wheelTest.mode()') == 'tower'
     assert min(ev('wheelTest.light()'))>0
     shot('tower')
+    tap('#lookout [data-view=whale]')
+    assert ev('wheelTest.mode()') == 'whale'
+    assert ev('wheelTest.night()[0]')
+    shot('whale')
+    tap('#lookout [data-view=pavilion]')
+    assert ev('wheelTest.mode()') == 'pavilion'
+    assert ev('wheelTest.night()') == [False,True]
+    shot('pavilion')
     pg.keyboard.press('Escape')
     until('!wheelTest.mode()')
     assert pg.locator('#hr').input_value() == '12'
+    assert ev('wheelTest.night()') == [False,False]
     assert max(abs(x-y) for x,y in zip(origin,ev('__dbg.camera.position.toArray()'))) < .1
     print('OK 250 visitors, flowers, sunset, moving gondola, tower, return', stats, flush=True)
 
     ev("""()=>{const h=document.querySelector('#hr');h.value=20.75;h.dispatchEvent(new Event('input'));wheelTest.hold(true)}""")
     until("wheelTest.light().every(n=>n===0) && __dbg.rideState()['dl-ferris'].s===0")
     until('!wheelTest.spray() && !wheelTest.tips()')
+    assert ev('wheelTest.night()') == [False,False]
     assert pg.locator('#openWheel').is_hidden()
     ev('wheelTest.hold(false)')
     until('!document.querySelector("#openWheel").hidden')
     ev('wheelTest.sim(true)')
     until('!wheelTest.on()')
+    assert ev('wheelTest.night()') == [False,False]
     ev('wheelTest.sim(false)')
     until('wheelTest.on()')
     ev('()=>{wheelTest.free();wheelTest.summit()}')
@@ -173,6 +222,7 @@ def test(br):
     ev('wheelTest.power()')
     until("__dbg.rideState()['dl-ferris'].s===1")
     until('!wheelTest.tips() && wheelTest.spray()')
+    assert not ev('wheelTest.night()[0]')
     assert pg.locator('#openWheel').is_hidden() and pg.locator('#walkWheel').is_hidden()
     print('OK first mission, lights restored, tour stayed closed', flush=True)
     assert not errors, errors
