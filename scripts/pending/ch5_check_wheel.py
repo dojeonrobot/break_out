@@ -1,4 +1,4 @@
-"""관람차 전망, 섬 시설과 전원을 확인한다. 운영 API를 사용하지 않는다.
+"""고목 바람 악기, 관람차 전망, 섬 시설과 전원을 확인한다. 운영 API를 사용하지 않는다.
 Windows에서 python -I -X utf8 scripts/pending/ch5_check_wheel.py [스크린샷 폴더]
 """
 from pathlib import Path
@@ -84,6 +84,20 @@ window.wheelTest = {
   stop:()=>stopWalk(false), power:()=>{POWER_TEAM=12;rideSync();},
   hold:on=>{PARK_HOLD=on;rideSync();},
   summit:()=>{startWalk(PAIR);walk.x=216;walk.z=-196;walk.snap=true;},
+  tree:()=>{walk.x=74;walk.z=-98;walk.snap=true;},
+  card:()=>select(bigTree.userData.i,false),
+  notes:()=>Array.from(chimeHits),
+  audio:()=>SND.on&&SND.ctx?.state==='running',
+  pipes:()=>windPipes.map(({shell})=>{
+    const p=shell.getWorldPosition(new THREE.Vector3()).project(camera);
+    const b=renderer.domElement.getBoundingClientRect();
+    return [b.left+(1+p.x)*b.width/2,b.top+(1-p.y)*b.height/2];
+  }),
+  effects:()=>{
+    let count=0;
+    islRoot.traverseVisible(o=>{if(o.userData.needsPower)count++});
+    return count;
+  },
   mode:()=>tour?.mode, sim:setSim,
   pos:()=>[walk?.x,walk?.z],
   flowers:()=>{
@@ -161,6 +175,42 @@ def test(br):
     tap('#walkX')
     tap('#lWalk')
     assert ev('wheelTest.visiting()')
+    ev('wheelTest.tree()')
+    until('!document.querySelector("#walkChime").hidden')
+    assert ev('wheelTest.visiting()')
+    pos = ev('wheelTest.pos()')
+    shot('walk-tree')
+    tap('#walkChime')
+    assert ev('wheelTest.mode()') == 'wind'
+    assert pg.locator('#lookout').is_hidden()
+    assert pg.locator('#chimeKeys button').count() == 7
+    assert ev('wheelTest.effects()') > 0
+    assert not ev('wheelTest.audio()')
+    tap('#chimeSound')
+    until('wheelTest.audio()')
+    for i,(x,y) in enumerate(ev('wheelTest.pipes()')):
+        pg.touchscreen.tap(x,y)
+        assert ev('wheelTest.notes()')[i] > 0
+    shot('chimes')
+    tap('#chimeSound')
+    before = ev('wheelTest.notes()')
+    pg.keyboard.press('3')
+    assert ev('wheelTest.notes()')[2] > before[2] and not ev('wheelTest.audio()')
+    pg.keyboard.press('Escape')
+    until('!wheelTest.mode()')
+    assert ev('wheelTest.pos()') == pos
+    tap('#walkChime')
+    keys = pg.locator('#chimeKeys')
+    boxes = [k.bounding_box() for k in keys.locator('button').all()]
+    for i,b in enumerate(boxes):
+        pg.mouse.move(b['x']+b['width']/2,b['y']+20,steps=3)
+        if not i:
+            pg.mouse.down()
+    pg.mouse.up()
+    assert min(ev('wheelTest.notes()')) > 0
+    tap('#chimeBack')
+    assert ev('wheelTest.visiting()') and ev('wheelTest.pos()') == pos
+    print('OK wind chimes, sound, touch, drag, hotkeys and return to walk', flush=True)
     tap('#walkX')
     print('OK no-team exploration, movement, team picker and map', flush=True)
     until('!document.querySelector("#openWheel").hidden')
@@ -179,6 +229,12 @@ def test(br):
     print('OK paths, cascade, level of detail, trims and Viking site', flush=True)
     stats = ev('wheelTest.flowers()')
     assert stats['n']>200 and stats['bad']==0, stats
+    ev('wheelTest.card()')
+    tap('#iIsl [data-view="wind"]')
+    assert ev('wheelTest.mode()') == 'wind'
+    tap('#chimeBack')
+    tap('#iX')
+    pg.wait_for_timeout(380)
     origin = ev('__dbg.camera.position.toArray()')
     tap('#openWheel')
     assert ev('wheelTest.mode()') == 'sunset'
@@ -213,12 +269,14 @@ def test(br):
     ev("""()=>{const h=document.querySelector('#hr');h.value=20.75;h.dispatchEvent(new Event('input'));wheelTest.hold(true)}""")
     until("wheelTest.light().every(n=>n===0) && __dbg.rideState()['dl-ferris'].s===0")
     until('!wheelTest.spray() && !wheelTest.tips()')
+    until('!wheelTest.effects()')
     assert not ev('wheelTest.pavilion()')
     assert pg.locator('#openWheel').is_hidden()
     ev('wheelTest.hold(false)')
     until('!document.querySelector("#openWheel").hidden')
     ev('wheelTest.sim(true)')
     until('!wheelTest.on()')
+    until('!wheelTest.effects()')
     assert not ev('wheelTest.pavilion()')
     ev('wheelTest.sim(false)')
     until('wheelTest.on()')
@@ -243,6 +301,9 @@ def test(br):
     until("__dbg.rideState()['dl-ferris'].s===1")
     until('!wheelTest.tips() && wheelTest.spray()')
     assert pg.locator('#openWheel').is_hidden() and pg.locator('#walkWheel').is_hidden()
+    ev('wheelTest.tree()')
+    pg.wait_for_timeout(250)
+    assert pg.locator('#walkChime').is_hidden() and pg.locator('#chimeDeck').is_hidden()
     print('OK first mission, lights restored, tour stayed closed', flush=True)
     assert not errors, errors
     ctx.close()
