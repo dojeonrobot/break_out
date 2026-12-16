@@ -1,4 +1,4 @@
-"""관람차 전망과 섬 전원을 확인한다. 운영 API를 사용하지 않는다.
+"""관람차 전망, 섬 시설과 전원을 확인한다. 운영 API를 사용하지 않는다.
 Windows에서 python -I -X utf8 scripts/pending/ch5_check_wheel.py [스크린샷 폴더]
 """
 from pathlib import Path
@@ -18,6 +18,24 @@ PROBE = """
 window.wheelTest = {
   light:()=>parkScenery.root.children.filter(m=>m.isPointLight).map(m=>m.intensity),
   on:()=>parkScenery.root.visible,
+  spray:()=>islRoot.getObjectByName('plaza-spray').visible,
+  tips:()=>VK.line.getObjectByName('line-tips').visible,
+  facilities:()=>{
+    const cascade=islRoot.getObjectByName('cascade');
+    const trim=name=>parkScenery.root.getObjectByName(name);
+    const pathOpen=[[0,394],[155,375],[155,378],CAVE_MOUTH].every(([x,z])=>!walkBlocked(x,z));
+    const terrainClear=pathSamples.every(([x,z])=>Math.hypot(x-128,z+348)>40);
+    const flow=cascade.children.some(o=>o.isMesh && o.material.isShaderMaterial);
+    const bad=[];
+    sceneI.traverse(o=>{
+      if(o.geometry?.boundingSphere && !Number.isFinite(o.geometry.boundingSphere.radius))bad.push(o.name||o.type);
+    });
+    const visitor=islRoot.getObjectByName('park-visitors-body');
+    const hedges=islRoot.getObjectByName('connected-path-hedges');
+    const restored=[visitor,hedges].every(o=>o.userData.overview && o.geometry!==o.userData.overview);
+    return {pathOpen,terrainClear,flow,restored,trim:!!trim('gate-trim')&&!!trim('carousel-trim'),finite:!bad.length};
+  },
+  viking:on=>vikSet(on,on?new THREE.Group():null,false),
   people:()=>islRoot.getObjectByName('park-visitors-body').count,
   free:()=>{RESTORED_LOCAL=true;},
   setup:()=>{
@@ -91,6 +109,15 @@ def test(br):
     tap('#tpSkip')
     until('!document.querySelector("#openWheel").hidden')
     assert ev("wheelTest.people()") == 250
+    facilities = ev('wheelTest.facilities()')
+    assert all(facilities.values()), facilities
+    until('wheelTest.spray() && !wheelTest.tips()')
+    assert ev('__vik().site')
+    ev('wheelTest.viking(true)')
+    assert ev('__vik().on && !__vik().site && __vik().swing && __vik().kids===1')
+    ev('wheelTest.viking(false)')
+    assert ev('__vik().site && !__vik().swing && !__vik().kids')
+    print('OK paths, cascade, level of detail, trims and Viking site', flush=True)
     stats = ev('wheelTest.flowers()')
     assert stats['n']>200 and stats['bad']==0, stats
     origin = ev('__dbg.camera.position.toArray()')
@@ -118,6 +145,7 @@ def test(br):
 
     ev("""()=>{const h=document.querySelector('#hr');h.value=20.75;h.dispatchEvent(new Event('input'));wheelTest.hold(true)}""")
     until("wheelTest.light().every(n=>n===0) && __dbg.rideState()['dl-ferris'].s===0")
+    until('!wheelTest.spray() && !wheelTest.tips()')
     assert pg.locator('#openWheel').is_hidden()
     ev('wheelTest.hold(false)')
     until('!document.querySelector("#openWheel").hidden')
@@ -141,8 +169,10 @@ def test(br):
     until("__dbg.rideState()['dl-ferris'].s===0")
     ev('wheelTest.go()')
     until("wheelTest.mission()==='q1'")
+    until('wheelTest.tips() && !wheelTest.spray()')
     ev('wheelTest.power()')
     until("__dbg.rideState()['dl-ferris'].s===1")
+    until('!wheelTest.tips() && wheelTest.spray()')
     assert pg.locator('#openWheel').is_hidden() and pg.locator('#walkWheel').is_hidden()
     print('OK first mission, lights restored, tour stayed closed', flush=True)
     assert not errors, errors
