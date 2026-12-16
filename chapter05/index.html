@@ -775,6 +775,23 @@ body.island #panel,body.sim #panel{display:none}
 @media(max-width:650px){#deviceDlg{padding:18px}#deviceDlg .fitting{width:44px;height:44px}#labDlg #lbMons{grid-template-columns:1fr;gap:14px}#lbMons .flow-analysis,#lbMons .previous-trials{padding:16px}#labDlg .room{padding:20px 12px}}@media(max-height:500px){#deviceDlg .diagram{max-width:490px;margin:auto}#deviceDlg{padding:16px}}
 @media(prefers-reduced-motion:reduce){#deviceDlg svg .flow{animation:none}}
 /* notion scan break 8·9 (2026-11-25) */@media (min-height:481px){#vn[data-speaker="보이드"] img{bottom:calc(118px - .28*min(74vh,620px));clip-path:inset(0 0 28% 0)}}#board .bh .x{white-space:nowrap}#board .bh h2{word-break:keep-all}#board .bh>div:first-child{min-width:0}#board .bh .acts{flex-shrink:0}#board.closed{width:max-content;max-width:calc(100vw - 32px)}#board.closed .bh h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 자유 탐험 중의 관람차와 하모니아 전망 */
+body.scenic :is(#worlds,#labels,#panel,#board,#bar,#credit,#info,#islandActions,#walkHud,#walkPad,#walkJump,#walkRun,#questHud,#sndBtn,#adminBtn,#simBtn,#restoreBtn,#meCoord,#walkWheel){display:none!important}
+body.scenic #stage canvas{cursor:grab!important;touch-action:none}
+body.scenic #stage canvas:active{cursor:grabbing!important}
+#lookout,#walkWheel{position:fixed;z-index:64;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));white-space:nowrap}
+#walkWheel{padding:12px 20px;border-radius:24px;min-height:44px;color:var(--fg)}
+#lookout{display:flex;gap:2px;background:rgba(15,21,44,.92);border:1px solid #ffffff36;border-radius:28px;padding:4px;box-shadow:0 4px 24px #14142c33}
+#lookout[hidden],#walkWheel[hidden],#openWheel[hidden]{display:none}
+#lookout button{color:#fff3dd;border:0;background:transparent;border-radius:22px;min-height:44px;font-size:13px;font-weight:650;padding:0 16px;touch-action:manipulation}
+#lookout button:hover{background:#ffffff22}
+#lookout button[aria-pressed=true]{color:#261828;background:#ffe1ae}
+#lookout button:focus-visible,#walkWheel:focus-visible,#openWheel:focus-visible{outline:3px solid #58baff;outline-offset:2px}
+#lookout #leaveWheel{color:white}
+#lookout #leaveWheel:hover{background:#ffffff26}
+@media(max-width:520px){#lookout button{padding:0 2.2vw;font-size:12px}}
+@media(max-width:360px){#lookout button{padding:0 1.6vw;font-size:11.5px}}
+
 </style>
 
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('intro');</script>
@@ -857,11 +874,20 @@ body.island #panel,body.sim #panel{display:none}
     <button type="button" data-nav="free" aria-pressed="false">시점 고정</button>
   </div>
   <div class="layers" role="group">
+    <button id="openWheel" type="button" hidden>관람차</button>
     <button id="lWalk" class="island-only" type="button" hidden>미션 시작하기</button>
     <button id="bBtn" class="erica-only" type="button" aria-pressed="false">현황</button>
     <button id="lFull" type="button" aria-pressed="false">전체 화면</button>
   </div>
 </div>
+<button id="walkWheel" class="glass" type="button" hidden>관람차 타기</button>
+<nav id="lookout" aria-label="섬 전망" hidden>
+  <button type="button" data-view="sunset" aria-pressed="false">관람차 노을</button>
+  <button type="button" data-view="ride" aria-pressed="false" title="화면을 끌거나 방향키로 둘러보기">탑승</button>
+  <button type="button" data-view="tower" aria-pressed="false">하모니아 야경</button>
+  <button type="button" id="leaveWheel">돌아가기</button>
+</nav>
+
 <div id="walkPick" role="dialog" aria-modal="true" aria-labelledby="wpT"><div class="in">
   <small>DOROLAND · EXPLORE</small><h2 id="wpT">누구의 시점으로 탐험할까요?</h2>
   <div class="grid" id="wpGrid"></div>
@@ -1614,9 +1640,10 @@ function sunDir0(hour){
   const az = Math.atan2(Math.sin(H), Math.cos(H)*Math.sin(lat)-Math.tan(dec)*Math.cos(lat)) + Math.PI;
   return {el, v:new THREE.Vector3(Math.cos(el)*Math.sin(az), Math.sin(el), -Math.cos(el)*Math.cos(az))};
 }
+var parkScenery;
 function updateSun(){
   const onCampus = typeof W !== 'undefined' && W && W.id === 'erica';
-  const h = onCampus ? 16.5 : +$('hr').value, s = sunDir(h);   // the campus is a map, not a clock: a fixed 16:30 sun. The real clock fell back to 14시 after 18시 and a high sun washes the ground pale (user, 2026-10-30 18시 "전체 색상 다시 돌려놔"); 16:30 is the late-afternoon look the campus has had in every session
+  const h = onCampus ? 16.5 : (parkScenery && tour ? tour.hour : +$('hr').value), s = sunDir(h);   // the campus is a map, not a clock: a fixed 16:30 sun. The real clock fell back to 14시 after 18시 and a high sun washes the ground pale (user, 2026-10-30 18시 "전체 색상 다시 돌려놔"); 16:30 is the late-afternoon look the campus has had in every session
   const hh = Math.floor(h), mm = Math.round((h-hh)*60);
   $('hrO').textContent = String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
   const up = Math.max(Math.sin(s.el),0), k = Math.min(up*2.2,1);
@@ -1636,6 +1663,7 @@ function updateSun(){
     sun.position.copy(hi.multiplyScalar(2400)).add(tgt); }
   else { fill.visible = false; sun.position.copy(s.v.clone().multiplyScalar(2400)).add(tgt); }
   sun.target.position.copy(tgt);
+  parkScenery?.illuminate(h,s.v);
 }
 
 // ---------- panel ----------
@@ -2345,7 +2373,7 @@ renderer.domElement.addEventListener('pointermove', e=>{
 });
 
 // ---------- bar ----------
-// the day runs on its own: 1 real minute = 20 island minutes (a 6:00–21:00 day in 45 minutes), starting from the real clock.
+// the day runs on its own: 1 real minute = 20 island minutes (a 6:00–21:00 day in 45 minutes), starting at noon.
 // Dragging the slider sets the time and the day keeps flowing from there; ?hour=N freezes it.
 const flowing = !QS.get('hour');
 let flowHour = QS.get('hour') ? +QS.get('hour') : 12;   /* the island opens at its brightest (user, 2026-11-19); it used to open at the real clock, so an afternoon class began in a dim park */
@@ -3886,6 +3914,7 @@ mission(safari, 'dl-safari', {n:'사파리', sub:'챕터 1', cx:-300/K, cz:-200/
 
 // chapter 2 · Harmonia: the music machine at the island's heart
 const _rk_harmonia = islAnim.length;   // ride clock: every animation built from here to place() below runs on RIDE['dl-harmonia'].tau
+const harmoniaGears=[];
 const harmonia = new THREE.Group();
 {
   const LAV = 0xc4b0ec, LAV2 = 0x9d85d6, LAVL = 0xe9e0fb;   // lavender family (user, 2026-10-28)
@@ -3909,6 +3938,7 @@ const harmonia = new THREE.Group();
   }
   const g1 = gear(9, 14, C.gold), g2 = gear(6, 10, 0xc98b3a), g3 = gear(5, 9, C.gold);
   g1.position.set(-4, 42, 15.5); g2.position.set(9.5, 33, 15.5); g3.position.set(-7, 22, 15.5); harmonia.add(g1, g2, g3);
+  harmoniaGears.push(g1,g2,g3);
   const helix = new THREE.CatmullRomCurve3(Array.from({length:80}, (_,i)=>{ const u = i/79, a = u*Math.PI*2*3; return new THREE.Vector3(Math.cos(a)*20, 52 - u*46, Math.sin(a)*20); }));
   add(harmonia, new THREE.TubeGeometry(helix, 300, 0.9, 6, false), mat(0xe8a0b4));
   const balls = []; for(let i=0;i<7;i++) balls.push(add(harmonia, SPH(1.5,12,10), mat([0x5aa0e6,0xf7c948,0xb79ce0,0x58b368,0xe2574c][i%5])));
@@ -4034,6 +4064,7 @@ const ferrisHill = new THREE.Group();
 }
 place(ferrisHill, FERRIS_X, FERRIS_Z);
 const _rk_ferris = islAnim.length;   // ride clock: every animation built from here to place() below runs on RIDE['dl-ferris'].tau
+const ferrisCabins=[],cabinShells=[];
 const ferris = new THREE.Group();
 {
   add(ferris, CYL(40, 41, 1.6, 40), mat(0xe9e4f2));
@@ -4048,23 +4079,23 @@ const ferris = new THREE.Group();
   for(let i=0;i<12;i++){ const a = i/12*Math.PI*2; add(wheel, new THREE.BoxGeometry(0.5, 0.5, 8), mat(0xffd400), Math.cos(a)*46, Math.sin(a)*46, 0, false); }
   add(wheel, new THREE.CylinderGeometry(4.2, 4.2, 10, 20).rotateX(Math.PI/2), mat(0xffd400));
   for(let i=0;i<8;i++){ const a = i/8*Math.PI*2; const pt = add(wheel, new THREE.ConeGeometry(1.4, 5, 4), mat(0xffffff), Math.cos(a)*6, Math.sin(a)*6, 5.4, false); pt.rotation.z = a - Math.PI/2; }
-  const bulbs = [];
-  for(let i=0;i<40;i++){ const a = i/40*Math.PI*2; [-4.9, 4.9].forEach(z=> bulbs.push(add(wheel, SPH(0.55, 6, 5), glowMat(0xfff0a0), Math.cos(a)*47.2, Math.sin(a)*47.2, z, false))); }
-  const gond = [], GC = [0xf7c948, 0x8fc3f0, 0xf3a6c4, 0xa8e6c1];
+  // Bulbs share their material so the static parts of the rim can be batched.
+  const rimBulb=glowMat(0xfff0a0);
+  for(let i=0;i<40;i++){ const a = i/40*Math.PI*2; [-4.9, 4.9].forEach(z=> add(wheel, SPH(0.55, 6, 5), rimBulb, Math.cos(a)*47.2, Math.sin(a)*47.2, z, false)); }
+  const gond = ferrisCabins, GC = [0xf7c948, 0x8fc3f0, 0xf3a6c4, 0xa8e6c1];
   for(let i=0;i<12;i++){
     const a = i/12*Math.PI*2, gg = new THREE.Group(); gg.position.set(Math.cos(a)*46, Math.sin(a)*46, 0); wheel.add(gg);
-    add(gg, BOX(0.4, 3, 0.4), mat(0x555555), 0, -3, 0);
-    add(gg, new THREE.CylinderGeometry(3.2, 3, 4.4, 14), mat(GC[i%4]), 0, -7.6, 0);
-    add(gg, new THREE.CylinderGeometry(3.25, 3.25, 1.6, 14), mat(0x2b3a5a), 0, -6.8, 0, false);
-    add(gg, new THREE.SphereGeometry(3.3, 14, 8, 0, Math.PI*2, 0, Math.PI/2), mat(0xffffff), 0, -5.4, 0);
-    [[-1.3,0.8],[1.3,0.8],[0,-1.5]].forEach(([x,z],k)=>{ if((i+k)%4) rider(gg, x, -9.6, z, i+k, 0.75, Math.atan2(x, z)); });
+    const shell=new THREE.Group();shell.userData.dynamic=true;gg.add(shell);cabinShells.push(shell);
+    add(shell, BOX(0.4, 3, 0.4), mat(0x555555), 0, -3, 0);
+    add(shell, new THREE.CylinderGeometry(3.2, 3, 4.4, 14), mat(GC[i%4]), 0, -7.6, 0);
+    add(shell, new THREE.CylinderGeometry(3.25, 3.25, 1.6, 14), mat(0x2b3a5a), 0, -6.8, 0, false);
+    add(shell, new THREE.SphereGeometry(3.3, 14, 8, 0, Math.PI*2, 0, Math.PI/2), mat(0xffffff), 0, -5.4, 0);
+    [[-1.3,0.8],[1.3,0.8],[0,-1.5]].forEach(([x,z],k)=>{ if((i+k)%4) rider(shell, x, -9.6, z, i+k, 0.75, Math.atan2(x, z)); });
     gond.push(gg);
   }
   const booth = add(ferris, BOX(8, 7, 6), mat(0xf3a6c4), 22, 1.6, 26); add(ferris, CONE(6, 3, 4).rotateY(Math.PI/4), mat(0x7b6ad8), 22, 8.6, 26);
   islAnim.push(t=>{
     wheel.rotation.z = t*0.07; gond.forEach(g=> g.rotation.z = -t*0.07);
-    const k = Math.floor(t*6) % 6;
-    bulbs.forEach((b,i)=> (b.userData.mat||b.material).color.setHSL(((i>>1) % 6 === k) ? 0.12 : 0.13, 1, ((i>>1) % 6 === k) ? 0.85 : 0.6));
   });
 }
 rideClock('dl-ferris', _rk_ferris);
@@ -4886,6 +4917,7 @@ place(food, 330, -50, -0.6); food.scale.setScalar(0.6);
 pickable(food, {n:'푸드코트', c:'shop', sub:'식당', cx:330, cz:-50, h:14, r:20, desc:'직원 숙소 옆 푸드코트. 파라솔 아래에서 도로치킨과 츄러스를 먹으며 쉬어 갈 수 있습니다.', facts:[['위치','직원 숙소 남쪽']]});
 
 // sky cable car from the plaza up to the ferris-wheel hill
+const cableCars=[];
 const cable = new THREE.Group();
 {
   const A = new THREE.Vector3(95, 0, 11), Bv = new THREE.Vector3(FERRIS_X*K - 16, FERRIS_BASE, FERRIS_Z*K + 36);
@@ -4903,7 +4935,7 @@ const cable = new THREE.Group();
   [0.33, 0.66].forEach(u=>{ const q = p0.clone().lerp(p1, u); add(cable, BOX(1.4, q.y + 4, 1.4), mat(0x9aa0aa), q.x, 0, q.z); add(cable, BOX(1, 1, 8), mat(0x9aa0aa), q.x, q.y + 3, q.z).rotation.y = rot; });
   const lines = [1, -1].map(s=>{ const a = p0.clone().addScaledVector(side, s), b = p1.clone().addScaledVector(side, s); const mid = a.clone().lerp(b, 0.5); mid.y -= 4;
     const c = new THREE.QuadraticBezierCurve3(a, mid, b); cable.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(30)), new THREE.LineBasicMaterial({color:0x333333}))); return c; });
-  const cabins = [];
+  const cabins = cableCars;
   for(let i=0;i<8;i++){ const g = new THREE.Group(); add(g, BOX(0.25, 3, 0.25), mat(0x555555), 0, -1.5, 0, false); add(g, BOX(3.6, 3.2, 3.6), mat([0xe2574c, 0xffd400, 0x5aa0e6, 0x58b368][i%4]), 0, -6.2, 0); add(g, BOX(3.7, 1.2, 3.7), mat(0x2b3a5a), 0, -4.6, 0, false); g.scale.setScalar(0.65); cable.add(g); cabins.push(g); }
   poweredAnim(t=> cabins.forEach((g,i)=>{ const line = lines[i%2], u = ((t*0.02 + Math.floor(i/2)*0.25) % 1), uu = i%2 ? 1 - u : u; g.position.copy(line.getPoint(uu)); }));
 }
@@ -4974,14 +5006,20 @@ function visitorBatch(parent,count,prefix){
     part('hand'+side,SPH(.17,6,4).translate(0,-1.1,0),{paint:t=>t.skin});
   }
   const root=new THREE.Object3D(),local=new THREE.Object3D(),m=new THREE.Matrix4();root.rotation.order='YXZ';
+  const faceParts=['eyes','cheeks','collar'];
+  let faces=0;
   function set(i,x,y,z,yaw,time,moving,scale=.4){
     const T=traits[i],phase=time*T.cadence+i,stride=moving?Math.sin(phase)*(T.kid?.5:.43):0,size=scale*T.size;
     // Walkers rise a little on each step and lean into it; waiting guests sway and look around.
     root.position.set(x,y+(moving?Math.abs(Math.cos(phase))*.16*size:0),z);root.rotation.set(moving?.05:0,yaw,moving?Math.sin(phase)*.035:Math.sin(time*.8+i)*.012);root.scale.setScalar(size);root.updateMatrix();
-    const put=(k,px=0,py=0,pz=0,rx=0,ry=0,rz=0,s=1)=>{local.position.set(px,py,pz);local.rotation.set(rx,ry,rz);local.scale.setScalar(s);local.updateMatrix();m.multiplyMatrices(root.matrix,local.matrix);parts[k].setMatrixAt(slots[k][i],m);};
-    put('body');put('collar');if(T.skirt)put('skirt');
+    const put=(k,px=0,py=0,pz=0,rx=0,ry=0,rz=0,s=1)=>{local.position.set(px,py,pz);local.rotation.set(rx,ry,rz);local.scale.setScalar(s);local.updateMatrix();m.multiplyMatrices(root.matrix,local.matrix);parts[k].setMatrixAt(faceParts.includes(k)?faces:slots[k][i],m);};
+    put('body');if(T.skirt)put('skirt');
     const look=moving?Math.sin(time*.9+i*1.7)*.16:Math.sin(time*.45+i*2.3)*.5,hy=3*(1-T.head);
-    for(const k of ['head','eyes','cheeks',T.style==='long'?'hairLong':'hair'])put(k,0,hy,0,0,look,0,T.head);
+    for(const k of ['head',T.style==='long'?'hairLong':'hair'])put(k,0,hy,0,0,look,0,T.head);
+    const p=camera.position;
+    if((p.x-x)**2+(p.y-y)**2+(p.z-z)**2<95*95){
+      put('eyes',0,hy,0,0,look,0,T.head);put('cheeks',0,hy,0,0,look,0,T.head);put('collar');faces++;
+    }
     if(T.style==='bun')put('bun',0,hy,0,0,look,0,T.head);else if(T.style==='cap')put('cap',0,hy,0,0,look,0,T.head);
     for(const [side,sign] of [['L',-1],['R',1]]){const a=stride*sign,hold=T.balloon&&sign>0,b=hold?-.5:-a*.9;
       // The supporting foot stays on the pavement; only the trailing foot lifts.
@@ -4991,7 +5029,7 @@ function visitorBatch(parent,count,prefix){
       if(hold)put('balloon',sign*.66+.14,2.8-Math.cos(b)*1.1,-Math.sin(b)*1.1,moving?-.16:0,0,Math.sin(time*1.3+i)*.07);
     }
   }
-  return {body:parts.body,head:parts.head,parts,traits,group,set,flush:()=>Object.values(parts).forEach(m=>m.instanceMatrix.needsUpdate=true)};
+  return {body:parts.body,head:parts.head,parts,traits,group,set,flush:()=>{for(const key of faceParts)parts[key].count=faces;faces=0;Object.values(parts).forEach(m=>m.instanceMatrix.needsUpdate=true);}};
 }
 // Visitors share the final path network, with width-aware lanes and connected junctions.
 {
@@ -5477,7 +5515,7 @@ pickable(village, {n:'트리하우스 빌리지', c:'place', sub:'숲 속', cx:-
     const cone = add(d, new THREE.ConeGeometry(14, 60, 20, 1, true).translate(0, -30, 0), new THREE.MeshBasicMaterial({color:0x7fd7ff, transparent:true, opacity:0.08, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending}), 0, -1, 0, false);
     sceneI.add(d); drones.push(d); SIM_DIM.push(d);
   }
-  islAnim.push(t=> drones.forEach((d,i)=>{ d.scale.setScalar(parkPowerOn() ? 1 : 0); const a = t*0.05 + i*Math.PI/2, r = 160 + (i%2)*170; d.position.set(Math.cos(a)*r, 92 + Math.sin(t*0.7 + i)*6, 40 + Math.sin(a)*r*0.9); d.rotation.y = -a; d.rotation.z = Math.sin(t + i)*0.08; }));
+  islAnim.push(t=> drones.forEach((d,i)=>{ d.scale.setScalar(!tour && parkPowerOn() ? 1 : 0); const a = t*0.05 + i*Math.PI/2, r = 160 + (i%2)*170; d.position.set(Math.cos(a)*r, 92 + Math.sin(t*0.7 + i)*6, 40 + Math.sin(a)*r*0.9); d.rotation.y = -a; d.rotation.z = Math.sin(t + i)*0.08; }));
 }
 // ---------- more attractions in the open lawns ----------
 function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); g.rotation.y = rot; islRoot.add(g); return g; }
@@ -7445,7 +7483,7 @@ const simBed = (()=>{ const N = 160, pos = [], nor = [], idx = [], rows = [[G - 
   const proj = new THREE.Mesh(new THREE.CircleGeometry(1000, 96).rotateX(-Math.PI/2), projMat); proj.position.y = G - BED_D - 150; proj.renderOrder = 2; m.add(proj);
   return m; })();
 const sparkTex = (()=>{ const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32,32,0,32,32,32); r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(0.3,'rgba(190,245,255,0.9)'); r.addColorStop(1,'rgba(120,200,255,0)'); g.fillStyle = r; g.fillRect(0,0,64,64); const t = new THREE.CanvasTexture(c); return t; })();
-const HOLO_SKIP = ()=> new Set([simRoot, simBed, simGrid, water, caveEye]);
+const HOLO_SKIP = ()=> new Set([simRoot, simBed, simGrid, water, caveEye, parkScenery?.root]);
 const holoSwap = on=>{ const skip = HOLO_SKIP(); sceneI.traverse(o=>{ if(skip.has(o)) return; let q = o.parent, under = false; while(q){ if(skip.has(q)){ under = true; break; } q = q.parent; } if(under) return;   // the whole island scene (pier, boats, sea rocks too), not only islRoot
   if(!(o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine)) return;
   if(on){ if(o.userData.mat0 === undefined){ o.userData.mat0 = o.material; o.userData.vis0 = o.visible; } if(o.isInstancedMesh || o.isPoints || o.isLine) o.visible = false; else o.material = HOLO; }
@@ -8028,6 +8066,7 @@ function simHud(){
     $('simGlyph').innerHTML = glyphSVG(GLYPH_ZONES.map(z=> z.id), 150); $('simDone').dataset.on = '1'; sfx('success'); try{ sessionStorage.setItem(`void-simdone-${progTeam()}`, '1'); }catch(e){} }, REVEALS.length ? (endT + 2.0)*1000 : 400);
 }
 function setSim(on){
+  if(on)leaveTour();
   SWEEPS.forEach(s=> s.end()); if(on !== simOn) sfx(on ? 'power' : 'powerdown');
   simOn = on; simRoot.visible = on; document.body.classList.toggle('sim', on); $('simBtn').setAttribute('aria-pressed', on); $('simBtn').querySelector('em').textContent = on ? 'ON' : 'OFF';
   flowU.uDim.value = on ? 0.1 : 1;
@@ -8505,6 +8544,589 @@ MI.forEach((m,k)=>{
 });
 const namedI = IB.map((b,i)=>i).filter(i=>!IB[i].mission && IB[i].c!=='char');
 const lblI = namedI.map(i=>{ const d = document.createElement('div'); d.className = 'lbl'; d.textContent = IB[i].label; d.style.display = 'none'; LBL.appendChild(d); return d; });
+// 관람차 전망은 시점만 빌린다. 미션용 walk.ride와 시간 설정, 기구의 시계는 건드리지 않는다.
+let tour=null;
+const lookout=$('lookout'), openWheel=$('openWheel'), walkWheel=$('walkWheel');
+const sceneryTarget=new THREE.Vector3(), scenicAngles=new THREE.Euler(0,0,0,'YXZ');
+function canTour(){
+  return W.id==='island' && (!TEAM||flowFree()) && !intro && !simOn && !CINE_HOLD &&
+    !inside && !STAGED && !actBusy && !vn && !questLive && !walk?.ride && !mini && !CTRL &&
+    !$('voidVn').dataset.on && !$('teamPick').dataset.on && !$('walkPick').dataset.on &&
+    !$('heroPick').dataset.on && !$('restoreDlg').dataset.on && $('cinema').hidden &&
+    PARK_ON && !PARK_WAKE && RIDE['dl-ferris'].s>.99;
+}
+function showTour(mode){
+  if(!canTour())return;
+  if(!tour){
+    tour={pos:camera.position.clone(),target:controls.target.clone(),near:camera.near,fov:camera.fov,
+      enabled:controls.enabled,wheel:ferris.visible,focus:document.activeElement};
+    fly=null;controls.enabled=false;down=null;hovered=-1;
+    if(walk){
+      walk.drag=null;walkPad.dx=walkPad.dz=0;walkPad.id=null;
+      $('walkPad').querySelector('i').style.transform='';
+      for(const k in WALK_KEYS)delete WALK_KEYS[k];
+    }
+    document.body.classList.add('scenic');
+    lookout.hidden=false;
+  }
+  const ride=mode==='ride';
+  Object.assign(tour,{mode,yaw:0,pitch:0,drag:null});
+  ferris.visible=!ride&&tour.wheel;
+  if(ride){
+    // 지도에서는 정상에 가까워지는 칸, 걸어 왔을 때는 승강장 앞의 칸을 탄다.
+    const angle=reduce?Math.PI/2:walk?-Math.PI/2:Math.PI*.32;
+    const wheel=ferrisCabins[0].parent;
+    const j=Math.round((angle-wheel.rotation.z)*ferrisCabins.length/(Math.PI*2));
+    tour.seat=ferrisCabins[(j%ferrisCabins.length+ferrisCabins.length)%ferrisCabins.length];
+  }
+  tour.hour=mode==='tower'?20.75:ride?(walk?+$('hr').value:19.6):19;
+  for(const btn of lookout.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',btn.dataset.view===mode);
+  $('leaveWheel').textContent=ride?'내리기':'돌아가기';
+  lookout.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  camera.near=.2;frameTour();updateSun();shadowDirty=true;
+}
+function leaveTour(){
+  if(!tour)return;
+  const prev=tour;tour=null;
+  lookout.hidden=true;document.body.classList.remove('scenic');
+  ferris.visible=prev.wheel;
+  controls.target.copy(prev.target);controls.enabled=prev.enabled;
+  camera.position.copy(prev.pos);camera.lookAt(controls.target);
+  camera.near=prev.near;camera.fov=walk?prev.fov:mapFov();camera.updateProjectionMatrix();
+  if(walk){walk.last=performance.now();walk.snap=true;}
+  updateSun();shadowDirty=labelsDirty=true;
+  if(walk)walkWheel.hidden=false;
+  if(prev.focus?.isConnected)prev.focus.focus({preventScroll:true});
+}
+function frameTour(){
+  const ride=tour.mode==='ride',tower=tour.mode==='tower';
+  const fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad((ride?49:tower?47:50)*.5))*Math.max(1,(ride?1.12:tower?1.12:1.06)/camera.aspect)));
+  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
+  if(ride){
+    tour.seat.getWorldPosition(camera.position);camera.position.y-=6.15;
+    sceneryTarget.set(5,37,54);
+  }else if(tower){
+    camera.position.set(22,17,201);sceneryTarget.set(camera.aspect>1.4?9:0,43,67);
+  }else{
+    camera.position.set(148,63,-78);sceneryTarget.set(220,76,-243);
+  }
+  controls.target.copy(sceneryTarget);camera.lookAt(sceneryTarget);
+  scenicAngles.setFromQuaternion(camera.quaternion,'YXZ');
+  scenicAngles.y+=tour.yaw;scenicAngles.x+=tour.pitch;
+  camera.quaternion.setFromEuler(scenicAngles);
+}
+function turnTour(x,y){
+  tour.yaw=THREE.MathUtils.clamp(tour.yaw+x,-1.25,1.25);
+  tour.pitch=THREE.MathUtils.clamp(tour.pitch+y,-.53,.53);
+}
+function updateTour(){
+  const ok=canTour();
+  if(tour&&!ok)leaveTour();
+  const near=ok&&walk&&Math.hypot(walk.x-ferris.position.x,walk.z-ferris.position.z)<56;
+  const hideMap=!ok||!!walk, hideWalk=!near||!!tour;
+  if(openWheel.hidden!==hideMap)openWheel.hidden=hideMap;
+  if(walkWheel.hidden!==hideWalk)walkWheel.hidden=hideWalk;
+  if(tour)frameTour();
+}
+openWheel.onclick=()=>showTour('sunset');
+walkWheel.onclick=()=>showTour('ride');
+$('leaveWheel').onclick=leaveTour;
+lookout.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showTour(b.dataset.view));
+$('iIsl').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)showTour(b.dataset.view);});
+for(const ev of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']){
+  renderer.domElement.addEventListener(ev,e=>{
+    if(!tour)return;
+    e.stopImmediatePropagation();
+    if(ev==='pointerdown'&&!tour.drag){
+      renderer.domElement.setPointerCapture(e.pointerId);
+      tour.drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    }else if(tour.drag?.id===e.pointerId){
+      if(ev==='pointermove'){
+        turnTour((tour.drag.x-e.clientX)*.004,(tour.drag.y-e.clientY)*.003);
+        tour.drag.x=e.clientX;tour.drag.y=e.clientY;
+      }else tour.drag=null;
+    }
+  },true);
+}
+addEventListener('keydown',e=>{
+  if(!tour)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();leaveTour();return;}
+  if(e.key.startsWith('Arrow')){
+    e.preventDefault();turnTour(({ArrowLeft:.06,ArrowRight:-.06})[e.key]||0,({ArrowUp:.05,ArrowDown:-.05})[e.key]||0);
+  }
+  if(e.key!=='Tab')e.stopImmediatePropagation();
+},true);
+
+
+// 섬의 하루와 관람차 전망. 원래 물과 하늘은 환원 장면에서 그대로 사용한다.
+function createParkScenery(){
+  const T=THREE;
+  const v=(...a)=>new T.Vector3(...a),C=c=>new T.Color(c),pi=Math.PI,tau=Math.PI*2;
+  let seed=187; function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+  const canvas=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  let A=canvas(96,96),a=A.getContext('2d');
+  let f=a.createRadialGradient(48,48,0,48,48,48);[0,.08,.15,.28,.54,.78,1].forEach((s,i)=>f.addColorStop(s,'rgba(255,255,255,'+[1,.95,.62,.31,.10,.03,0][i]+')'));a.fillStyle=f;a.fillRect(0,0,96,96);
+  const spotTex=new T.CanvasTexture(A);
+  const group=(p,x,y,z)=>{const o=new T.Group();p.add(o);o.position.set(x,y,z);return o};
+  const basic=c=>new T.MeshBasicMaterial({color:c});
+  const paint=c=>new T.MeshLambertMaterial({color:c});
+  function mesh(p,g,m,x=0,y=0,z=0){let o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o}
+  function tube(p,vs,rad,m){let curve=new T.CatmullRomCurve3(vs);return mesh(p,new T.TubeGeometry(curve,Math.max(12,2*vs.length),rad,6,false),m)}
+  function rod(p,A,B,rad,m){let d=B.clone().sub(A),o=mesh(p,new T.CylinderGeometry(rad,rad,d.length(),7),m);o.position.lerpVectors(A,B,.5);o.quaternion.setFromUnitVectors(v(0,1,0),d.normalize());return o}
+  function torus(p,x,y,z,rad,th,m,flat=false){const o=mesh(p,new T.TorusGeometry(rad,th,5,rad<6?28:80),m,x,y,z); if(flat)o.rotation.x=pi/2;return o}
+  function cyl(p,x,y,z,rt,rb,h,m,n=28){return mesh(p,new T.CylinderGeometry(rt,rb,h,n),m,x,y,z)}
+  // 모형의 움직이는 축만 추적한다. 효과는 보행 충돌·레이캐스트·환원 시뮬레이터에서 분리한다.
+  const root=group(sceneI,0,0,0), anchors=new Map(), points=new Map();
+  root.name='island-evening';
+  function track(parent){
+   if(!anchors.has(parent)){
+     const a=group(root,0,0,0);
+     a.matrixAutoUpdate=false;
+     anchors.set(parent,a);
+   }
+   return anchors.get(parent);
+}
+  // 작은 조각은 축마다 한 번만 합치고, 유리와 금속은 색을 정점에 저장한다.
+  function combine(node){
+   const buckets=new Map();
+   node.updateWorldMatrix(true,true);
+   const inv=node.matrixWorld.clone().invert(), rel=new T.Matrix4();
+   node.traverse(o=>{
+     if(!o.isMesh||o.material.transparent)return;
+     const kind=o.material.isMeshBasicMaterial?'glass':'solid';
+     if(!buckets.has(kind))buckets.set(kind,[]);
+     buckets.get(kind).push(o);
+   });
+   for(const [kind,list] of buckets){
+     const geos=list.map(o=>{
+       const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+       g.clearGroups();g.deleteAttribute('uv');
+       g.applyMatrix4(rel.multiplyMatrices(inv,o.matrixWorld));
+       const color=new Float32Array(g.attributes.position.count*3);
+       for(let i=0;i<color.length;i+=3)o.material.color.toArray(color,i);
+       g.setAttribute('color',new T.BufferAttribute(color,3));
+       return g;
+     });
+     const m=kind==='glass'?glazing:metalwork;
+     const combined=mergeGeometries(geos,false);
+     if(!combined)continue;
+     list.forEach(o=>o.removeFromParent());
+     geos.forEach(g=>g.dispose());
+     mesh(node,combined,m);
+   }
+}
+  const glazing=new T.MeshBasicMaterial({vertexColors:true});
+  const metalwork=new T.MeshLambertMaterial({vertexColors:true});
+  const effects=track(islRoot), wheel=track(ferrisCabins[0].parent), base=track(ferris), tower=track(harmonia);
+  const legacyWater={material:water.material,geometry:water.geometry};
+  const uniforms={day:{value:1},d:{value:0},u:{value:v()},time:{value:0}};
+
+  const skyMat=new T.ShaderMaterial({uniforms,depthWrite:false,side:T.BackSide,
+  vertexShader:`varying vec3 D;void main(){D=position;gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww;}`,
+  fragmentShader:`uniform vec3 u;uniform float d,day,time; varying vec3 D;
+  float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+  float noise(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
+  float fb(vec2 p){return .52*noise(p)+.25*noise(2.1*p)+.135*noise(4.4*p)+.067*noise(9.3*p)+.028*noise(18.7*p);}
+  void main(){
+   vec3 w=normalize(D); float h=max(w.y,0.),q=distance(w,u);
+   vec3 base=mix(vec3(1.,.66,.41),vec3(.86,.4,.49),smoothstep(0.,.195,h));
+   base=mix(base,vec3(.235,.232,.518),smoothstep(.07,.42,h));
+   base=mix(base,vec3(.039,.104,.275),smoothstep(.28,.9,h));
+   vec3 blue=mix(vec3(.415,.34,.594),vec3(.08,.16,.406),smoothstep(0.,.19,h));
+   blue=mix(blue,vec3(.024,.047,.198),smoothstep(.13,.46,h));
+   blue=mix(blue,vec3(.012,.023,.097),smoothstep(.38,1.,h));
+   vec3 noon=mix(vec3(.95,.95,.90),vec3(.39,.73,.94),smoothstep(0.,.41,h));
+   noon=mix(noon,vec3(.13,.43,.84),smoothstep(.27,1.,h));
+   vec3 col=mix(mix(base,blue,d),noon,day);
+   float s=1.-smoothstep(.023,.0249,q);
+   col+=mix(vec3(1.,.56,.17),vec3(.24,.32,.39),d)*(1.-.7*day)*(.46*exp(-4.*q)+.45*exp(-15.*q)+.25*exp(-30.*q));
+   vec2 uv=w.xz/(max(h,.001)+.055);float ff=fb(uv*vec2(.94,1.21)+vec2(1.+time*.0018,4.));
+   float cov=smoothstep(.50,.69,ff)*smoothstep(.02,.13,h)*(1.-smoothstep(.27,.65,h));
+   col=mix(col,mix(vec3(1.,.607,.47),vec3(.425,.31,.536),smoothstep(.55,.83,ff)),cov*.8*(1.-d*.78));
+   col=mix(col,mix(noon,vec3(1.),.56*cov),day*.75*(1.-s));
+   col=mix(col,vec3(1.,.99,.855),s);
+   if(day<.999){
+   vec2 star=vec2(atan(w.z,w.x),asin(w.y))*120.;
+   vec2 id=floor(star);float seed=hash(id);
+   float dist=length(fract(star)-.2-.6*vec2(hash(id+9.),hash(id+24.)));
+   float k=smoothstep(.963,1.,seed)*smoothstep(.035,.30,h)*(.45+.55*d);
+   col+=k*(1.-day)*vec3(.98,.96,1.)*(1.-smoothstep(.00,.106,dist)+.24*exp(-dist*9.));
+   }
+   col+=(hash(gl_FragCoord.xy)-.5)*.005;
+   gl_FragColor=vec4(col,1.);
+  }`});
+  const sky=mesh(root,new T.SphereGeometry(4900,40,28),skyMat);
+  sky.renderOrder=900;
+  const seaMat=new T.ShaderMaterial({uniforms,vertexShader:`
+   varying vec3 P;void main(){P=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`varying vec3 P;uniform vec3 u;uniform float d,day,time;
+   float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+   float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
+   void main(){vec3 w=normalize(P-cameraPosition);vec2 f=normalize(u.xz);vec2 b=vec2(dot(f,P.xz),dot(vec2(-f.y,f.x),P.xz));
+   float n=noise(b*vec2(.43,.067)+time*vec2(.084,.21))*.67+noise(b*vec2(1.1,.21)-time*vec2(.14,.32))*.33;
+   float a=atan(P.z,P.x);float edge=length(P.xz)-1.35*(400.+40.*sin(3.*a+1.)+25.*sin(5.*a+2.)+15.*sin(9.*a));
+   float h=max(-w.y,0.);vec3 hz=mix(vec3(.99,.615,.446),vec3(.396,.32,.571),d);
+   vec3 col=mix(mix(vec3(.081,.195,.377),vec3(.05,.41,.49),1.-smoothstep(0.,190.,edge)),vec3(.023,.08,.205),.87*d);
+   hz=mix(hz,vec3(.90,.94,.96),day);
+   col=mix(col,mix(vec3(.38,.83,.82),vec3(.14,.49,.75),smoothstep(0.,220.,edge)),day);
+   col=mix(col,hz,.84*exp(-h*9.)); col+=vec3(.29,.27,.39)*(n-.45)*(.6-.34*d-.38*day);
+   float t=distance(normalize(w.xz),f);float spec=exp(-t*t*75.)*exp(-h*3.);
+   col+=spec*(1.-.92*day)*mix(vec3(1.,.426,.125),vec3(.23,.36,.59),d)*(.55+1.75*smoothstep(.43,.70,n));
+   col=mix(col,vec3(.84,.795,.823),.32*(1.-smoothstep(0.,9.,abs(edge-4.*n))));
+   col=mix(col,hz,smoothstep(1300.,3780.,distance(P,cameraPosition)));
+   gl_FragColor=vec4(col,1.);}`});
+  const seaGeo=new T.PlaneGeometry(15500,15500).rotateX(-pi/2);
+  function dot(P,c,size,brightness=1){lamp(effects,P.x,P.y,P.z,c,size,brightness)}
+  function lamp(parent,x,y,z,c,size,brightness=1){
+   if(!points.has(parent))points.set(parent,{pos:[],tint:[],rad:[]});
+   const b=points.get(parent);
+   b.pos.push(x,y,z);b.tint.push(...C(c).multiplyScalar(brightness).toArray());b.rad.push(size);
+}
+  let lampMaterial=new T.ShaderMaterial({depthWrite:false,transparent:true,blending:T.AdditiveBlending,uniforms:{scale:{value:1},amount:{value:1}},
+  vertexShader:`attribute float rad; attribute vec3 tint; uniform float scale; varying vec3 cc;void main(){vec4 p=modelViewMatrix*vec4(position,1.);float s=scale*rad/max(1.,-p.z);
+   gl_Position=projectionMatrix*p;gl_Position.z-=.000002*gl_Position.w;gl_PointSize=clamp(s,4.,200.);cc=tint*min(1.,s*.15);}`,
+  fragmentShader:`varying vec3 cc;uniform float amount;void main(){vec2 st=2.*gl_PointCoord-1.;float r=length(st);float a=.72*exp(-4.65*r)+.63*exp(-19.*r)+1.45*(1.-smoothstep(.028,.119,r));a+=.15*exp(-min(abs(st.x),abs(st.y))*55.-r*4.4);
+   gl_FragColor=vec4(cc*amount,a*(1.-smoothstep(.7,1.,r)));}`});
+  function lights(){
+   for(const [parent,b] of points){
+     const g=new T.BufferGeometry();
+     g.setAttribute('position',new T.Float32BufferAttribute(b.pos,3));
+     g.setAttribute('tint',new T.Float32BufferAttribute(b.tint,3));
+     g.setAttribute('rad',new T.Float32BufferAttribute(b.rad,1));
+     const o=new T.Points(g,lampMaterial);o.renderOrder=12;parent.add(o);glows.push(o);
+   }
+   points.clear();
+}
+  const glows=[];
+  const amber=0xffab48,lemon=0xffd987,ice=0x69cbff,coral=0xff617d;
+  const copper=paint(0xe49742),navy=paint(0x31417d),ivory=paint(0xf9c984);
+  const gold=basic(0xffda75),pink=basic(0xff9074),milk=basic(0xffefb0);
+  const bodyMats=[paint(0xffae4c),paint(0x4cc8f5),paint(0xff8087),paint(0x61d5be)];
+  const silhouettes=[];
+  for(const [i,hinge] of ferrisCabins.entries()){
+   const cab=track(hinge);
+   cyl(cab,0,-1.5,0,.23,.23,3,navy);cyl(cab,0,-3,0,.58,.58,.4,copper);
+   let glass=basic(0xffbd5f);
+   cyl(cab,0,-5.99,0,3.17,3.10,2.90,glass,20);
+   cyl(cab,0,-7.90,0,3.33,2.83,1.74,bodyMats[i%4],20);
+   cyl(cab,0,-8.89,0,2.87,2.26,.41,navy);
+   cyl(cab,0,-4.22,0,1.34,3.47,1.84,bodyMats[i%4],20);
+   for(const [y,rad,th,m] of [[-5.11,3.51,.135,milk],[-7.12,3.36,.12,navy],[-8.48,2.94,.095,gold],[-4.89,3.47,.20,navy],[-3.48,1.86,.11,ivory]])torus(cab,0,y,0,rad,th,m,true);
+   for(let k=0;k<10;k++){const an=k*tau/10; cyl(cab,3.14*Math.cos(an),-6.09,3.14*Math.sin(an),.126,.128,2.12,navy,6)}
+   const pair=group(cab,0,0,0);silhouettes.push(pair);
+   for(let k=-1;k<=1;k+=2){mesh(pair,new T.SphereGeometry(.42,10,8),navy,k*.91,-6.43,3.04);cyl(pair,k*.91,-6.96,3,.38,.68,.60,navy,8)}
+   lamp(cab,0,-6.25,3.4,amber,15,.47);
+}
+  for(let z of [-5.14,5.14]){
+   for(let [rr,th,m] of [[44.9,.23,gold],[47.25,.13,pink],[16,.22,milk],[16.8,.122,gold],[4.5,.24,milk]])torus(wheel,0,0,z,rr,th,m);
+   for(let i=0;i<120;i++){const a=i*tau/120,x=Math.cos(a),y=Math.sin(a);
+   lamp(wheel,x*47.26,y*47.26,z,i%3===0?lemon:amber,i%3===0?8.6:4.5,.93);
+   if(i%3===0)lamp(wheel,x*16.1,y*16.1,z,lemon,6,.9);
+   if(i%5===0){
+     rod(wheel,v(x*7,y*7,z),v(x*44.8,y*44.8,z),.11,i%10?pink:gold);
+     for(let j=0;j<4;j++)lamp(wheel,x*(20+j*6),y*(20+j*6),z,amber,3.1,.8)
+   }
+   }
+}
+  for(let k of [-1,1]){const x=24*k;rod(base,v(x,1.6,7.2),v(0,60,7.2),.28,gold)}
+  let face=group(wheel,0,0,7.7);cyl(face,0,0,0,5.4,5.4,.65,navy,36).rotation.x=pi/2;
+  torus(face,0,0,.4,5.3,.25,milk);lamp(face,0,0,1,amber,32,.53);
+  for(let i=0;i<8;i++){let z=i*pi/4;rod(face,v(0,0,.56),v(4.1*Math.cos(z),4.1*Math.sin(z),.56),i%2 ? .18 : .34,milk)}
+  for(let i=0;i<=64;i+=2){
+   const a=pi*.55+i/64*pi*1.7,y=30*i/64,rad=(y<16?78-y:62-(y-16)*10/14)+5.15;
+   dot(v(216+rad*Math.cos(a),y+6.24,-243+rad*Math.sin(a)),lemon,5.7,.88);
+   if(i%8===4)dot(v(216+rad*Math.cos(a),y+9.7,-243+rad*Math.sin(a)),amber,16,1.14);
+}
+  for(let i=0;i<82;i++){
+   const a=tau*i/82;lamp(base,50.8*Math.cos(a),2.22,50.8*Math.sin(a),amber,6.5,.84)
+}
+  for(const [x,z,xx,y,zz] of islRoot.userData.lamps||[])dot(v(xx??x,y??10,zz??z),amber,17,1.08);
+  for(let [i,pts] of PATHS.entries()){
+   let p=new T.CatmullRomCurve3(pts.map(([x,z])=>v(x,4.36,z))),len=p.getLength();
+   for(let k=2;k<len;k+=7.5){const u=k/len,pt=p.getPointAt(u),d=p.getTangentAt(u);
+   for(let s of [-1,1]){let dist=s*(pathHalfWidth(i)+.12);dot(v(pt.x+d.z*dist,pt.y,pt.z-d.x*dist),lemon,6.8,.69)}}
+}
+  for(let [y,rad] of [[2.25,37],[12.6,25],[60,21]]){torus(tower,0,y,0,rad,.21,milk,true);
+  for(let i=0;i<64;i++){const a=tau*i/64;lamp(tower,rad*Math.cos(a),y,rad*Math.sin(a),i%4===0?ice:amber,10,1.1)}}
+  for(let x of [-13,13])for(let z of [-13,13]){
+   cyl(tower,x,30,z,1.94,1.94,52,paint(0xffddb6));
+   for(let k=0;k<12;k++)lamp(tower,x,5+4.5*k,z+(z<0?-2:2),lemon,9,.88);
+}
+  for(let i=0;i<12;i++){
+   let a=i*tau/12;
+   tube(tower,Array.from({length:18},(_,k)=>{let b=k/17*pi*.5;return v(Math.cos(a)*21*Math.cos(b),60+21*Math.sin(b),Math.sin(a)*21*Math.cos(b))}),.145,milk);
+}
+  lamp(tower,0,84.8,0,lemon,38,1.25);
+  for(const [i,R] of [9,6,5].entries()){
+   const wh=track(harmoniaGears[i]);
+   torus(wh,0,0,1.11,R*.9,.14,gold);
+   torus(wh,0,0,1.49,R*.33,.15,ivory);
+   mesh(wh,new T.CylinderGeometry(.86,.86,.2,20).rotateX(pi*.5),gold,0,0,1.5);
+   for(let k=0;k<8;k++){
+   const co=Math.cos(k*tau/8),si=Math.sin(k*tau/8);
+   rod(wh,v(.33*R*co,.33*R*si,1.18),v(.89*R*co,.89*R*si,1.18),.21,copper);
+   lamp(wh,co*R*.78,si*R*.78,1.43,amber,2.7,.69);
+   }}
+  for(let item of IB){if(!item?.mesh||!['ride','shop','place'].includes(item.c)||item.label==='관람차')continue;
+   const R=Math.min(Math.max(item.r||6,6),38);
+   for(let i=0;i<32;i++){
+   let a=tau*i/32;dot(v(item.cx+Math.cos(a)*R,5.4,item.cz+Math.sin(a)*R),i%3?amber:i%2?coral:ice,7,.75);
+   }}
+  let pools=[],xLights=[[216,34.98,-243,106,0xff6627,.54],[0,5.28,67,165,0xff8751,.62]];
+  for(let [x,y,z,w,color,amount] of xLights){
+   let o=mesh(effects,new T.PlaneGeometry(w,w).rotateX(-pi/2),new T.MeshBasicMaterial({map:spotTex,color,transparent:true,opacity:amount,blending:T.AdditiveBlending,depthWrite:false}),x,y,z);pools.push(o)
+}
+  const hill=group(effects,216,4,-243);
+  const olive=[0x35533a,0x387256,0x194441,0x476843,0x738637,0x587347].map(c=>paint(c,0x03121b));
+  const stone=[0x706384,0x56425e,0x806480,0x6a596b,0xa3716d].map(c=>paint(c,0x070822));
+  const rock=new T.DodecahedronGeometry(1,0), bush=new T.IcosahedronGeometry(1,0);
+  function tuft(a,y,d,r,kind){
+   let x=Math.cos(a)*d,z=Math.sin(a)*d;
+   let o=mesh(hill,kind?bush:rock,(kind?olive:stone)[Math.floor(5*rnd())],x,y,z);
+   o.scale.set(r*(1+rnd()*.6),r*(kind ? .76 : .99),r);o.rotation.set(.3*rnd(),rnd()*tau,rnd()*.39);
+}
+  for(let i=0;i<420;i++){
+   const a=rnd()*2.67+.25,y=1+rnd()*27, rel=(a-.55*pi+tau)%tau;
+   if(rel<pi*1.7 && Math.abs(y-rel/(pi*1.7)*30)<6.1)continue;
+   const R=y<16?78-y:62-(y-16)*10/14;
+   const s=1.4+rnd()*3.2;
+   tuft(a,y,R-.55,s,0);
+   if(rnd()<.90)tuft(a,y+s*.62,R+.3,1.2+rnd()*2.6,1);
+   if(i%5===1)dot(v(216+Math.cos(a)*(R+s*1.22),4+y+s*.44,-243+Math.sin(a)*(R+s*1.22)),amber,6.9,.89);
+}
+  for(let i=0;i<70;i++){
+   const a=.46+rnd()*2.29,y=6+rnd()*20,rel=(a-.55*pi+tau)%tau;
+   if(rel<pi*1.7&&Math.abs(y-rel/(pi*1.7)*30)<7.2)continue;
+   if(Math.abs(a-1.99)<.22)continue;
+   const R=y<16?78-y:62-(y-16)*10/14,h=6+11*rnd(),x=Math.cos(a)*R,z=Math.sin(a)*R;
+   cyl(hill,x,y+h*.25,z,.29,.59,h*.86,navy,6);
+   for(let j=0;j<3;j++)cyl(hill,x,y+h*(.50+.19*j),z,0,h*(.279-.048*j),h*.64,olive[(i+j)%4],7);
+}
+  for(let i=0;i<180;i++){
+   const a=.7+rnd()*2.2,y=22+rnd()*6,r=62-(y-16)*10/14;
+   dot(v(216+Math.cos(a)*(r+4),5+y,-243+Math.sin(a)*(r+4)),i%4===0?coral:lemon,2.9,.85)
+}
+  const hut=group(base,22,1.62,26);
+  for(let x of [-1.6,0,1.6])mesh(hut,new T.BoxGeometry(1.2,2,.2),milk,x,3.8,3.06);
+  mesh(hut,new T.BoxGeometry(6,.35,.8),gold,0,5.58,3.2);lamp(hut,0,4,3.42,amber,13,.61);
+  let station=group(effects,200,34,-207);
+  station.rotation.y=-Math.atan2(105,218);
+  for(let z of [-5.1,5.1]){
+   mesh(station,new T.BoxGeometry(12.3,.18,.24),milk,0,8.8,z);
+   for(let x of [-4.7,4.7]){mesh(station,new T.BoxGeometry(.85,2.75,.21),gold,x,5.17,z);lamp(station,x,5.17,z*1.1,amber,14,.65)}
+}
+  for(const car of cableCars){
+   const o=track(car);
+   mesh(o,new T.BoxGeometry(3.75,1.18,3.75),gold,0,-4.82,0);
+   lamp(o,0,-4.82,2,amber,10,.6)
+}
+  // 땅에 닿는 불빛은 투명한 면 두 장으로 한정한다.
+  lights();
+  for(const pair of silhouettes)pair.removeFromParent();
+  for(const a of anchors.values())combine(a);
+  for(const [i,pair] of silhouettes.entries()){
+   combine(pair);
+   track(ferrisCabins[i]).add(pair);
+}
+  let cockpit=group(root,0,0,0);
+  let metal=paint(0x1c2451,0x030512),edge=paint(0xc57834,0x581f0c);
+  function glassFrame(w,h,corner,z,col){
+   let panel=new T.Shape();
+   panel.moveTo(-3,-2);panel.lineTo(3,-2);panel.lineTo(3,2);panel.lineTo(-3,2);panel.closePath();
+   let cut=new T.Path(),x=w-corner,y=h-corner;
+   cut.moveTo(-x,h);cut.lineTo(x,h);cut.absarc(x,y,corner,pi/2,0,true);cut.lineTo(w,-y);cut.absarc(x,-y,corner,0,-pi/2,true);cut.lineTo(-x,-h);cut.absarc(-x,-y,corner,-pi/2,-pi,true);cut.lineTo(-w,y);cut.absarc(-x,y,corner,pi,pi*.5,true);cut.closePath();
+   panel.holes.push(cut);
+   mesh(cockpit,new T.ShapeGeometry(panel,32),basic(col),0,0,z);
+}
+  glassFrame(1.405,.769,.284,-2,0x2d213c);
+  glassFrame(1.415,.779,.291,-1.996,0xb5724d);
+  glassFrame(1.43,.794,.298,-1.99,0x48304b);
+  glassFrame(1.455,.815,.315,-1.984,0x0c112d);
+  for(let s of [-1,1]){
+   rod(cockpit,v(1.48*s,-1,-1.9),v(1.48*s,1,-1.9),.027,edge);
+   for(let j=-2;j<=2;j++)mesh(cockpit,new T.SphereGeometry(.015,8,6),ivory,1.485*s,j*.296,-1.95);
+}
+  rod(cockpit,v(-2,-.73,-1.747),v(2,-.73,-1.747),.049,metal);
+  rod(cockpit,v(-2,-.69,-1.741),v(2,-.69,-1.741),.009,edge);
+  cockpit.visible=false;
+  const fog=new T.FogExp2(0xe9f3f6,.0001);
+
+  const tint=C(0);
+  let day=1,dusk=0,active=false;
+  const mix=(out,a,b,k)=>out.setHex(a).lerp(tint.setHex(b),k);
+  // 시간 설정과 기존의 태양 갱신을 함께 사용한다. 캠퍼스나 특수 연출에는 남지 않는다.
+  function illuminate(h,dir){
+   hemi.color.setHex(0xffffff);hemi.groundColor.setHex(0x8899aa);
+   if(W.id!=='island'||simOn||CINE_HOLD)return;
+   const step=T.MathUtils.smoothstep;
+   day=step(h,6,8.35)*(1-step(h,16.4,18.95));
+   dusk=step(h,18.48,20.9);
+   uniforms.day.value=day;uniforms.d.value=dusk;
+   const evening=uniforms.u.value;
+   const a=h<12 ? -1.02 : (tour&&camera.aspect<1.45 ? .78-.55*dusk:.83-.50*dusk);
+   evening.set(Math.sin(a),.042+.306*dusk,-Math.cos(a));
+   if(tour?.mode==='ride')evening.set(-.335,.064+.39*Math.max(0,dusk-.57),.942);
+   evening.normalize().lerp(dir,day).normalize();
+   const k=1-day;
+   if(k<=0)return;
+   mix(hemi.color,0xffcbdb,0x8ea3ff,dusk).lerp(tint.setHex(0xffffff),day);
+   mix(hemi.groundColor,0x974e77,0x56408c,dusk).lerp(tint.setHex(0x8899aa),day);
+   hemi.intensity=hemi.intensity*day+(.59-.21*dusk)*k;
+   sun.intensity=sun.intensity*day+(1.12-.70*dusk)*k;
+   const saved=sun.color.clone();
+   mix(sun.color,0xffad69,0x88b5ff,dusk).lerp(saved,day);
+   sun.position.copy(evening).multiplyScalar(2400).add(sun.target.position);
+}
+  // 기존 렌더러의 채우기 광원을 유지해 시간대를 넘을 때 셰이더를 다시 만들지 않는다.
+  const bounce=new T.DirectionalLight(0xff9b75,0);
+  bounce.position.set(-350,430,90);root.add(bounce);
+  // 전구마다 광원을 만들지 않고, 탑 정면과 언덕에만 그림자 없는 광원을 둔다.
+  const towerLight=new T.PointLight(0xffba71,0,79,1.55);
+  towerLight.position.set(0,36,115);
+  const wheelLight=new T.PointLight(0xff995b,0,77,1.55);
+  wheelLight.position.set(209,57,-222);
+  root.add(towerLight,wheelLight);
+  function update(){
+   const on=!simOn&&!CINE_HOLD;
+   root.visible=on;
+   if(on!==active){
+     active=on;
+     water.material=on?seaMat:legacyWater.material;
+     water.geometry=on?seaGeo:legacyWater.geometry;
+     for(const body of cabinShells)body.visible=!on;
+     if(!on&&!simOn&&sceneI.fog===fog)sceneI.fog=new T.Fog(0xcc8073,1700,4600);
+   }
+   if(!on)return;
+   const seat=tour?.mode==='ride';
+   const k=1-day, power=PARK_ON?(PARK_WAKE?T.MathUtils.smoothstep(PARK_WAKE.k,1.4,3):1):0;
+   const intensity=k*power;
+   towerLight.intensity=1.58*intensity;
+   wheelLight.intensity=1.66*intensity;
+   const cameraHeight=Math.max(0,camera.position.y-160);
+   sceneI.fog=fog;
+   mix(fog.color,0xec8984,0x5163ae,dusk).lerp(tint.setHex(0xe9f3f6),day);
+   fog.density=(.000115*day+(.00158-dusk*.00026)*k)/(1+cameraHeight*.0043);
+   sky.position.copy(camera.position);
+   stars.visible=false;
+   for(const c of clouds){ c.g.visible=day>.01;c.g.scale.multiplyScalar(day); }
+   uniforms.time.value=waterU.uTime.value;
+   mix(bounce.color,0xff9b75,0x8d98fe,dusk);
+   bounce.intensity=(.26-.14*dusk)*k;
+   glazing.color.setScalar(.16+.84*power);
+   metalwork.emissive.setRGB(.074*intensity,.046*intensity,.058*intensity);
+   lampMaterial.uniforms.scale.value=renderer.domElement.height*.5/Math.tan(camera.fov*pi/360);
+   lampMaterial.uniforms.amount.value=intensity*(.96+dusk*.25);
+   for(const o of glows)o.visible=intensity>.015;
+   pools.forEach((o,i)=>{o.visible=intensity>.015;o.material.opacity=xLights[i][5]*intensity;});
+   for(const p of silhouettes)p.visible=power>.5;
+   for(const [parent,a] of anchors){
+     a.visible=true;
+     for(let p=parent;p;p=p.parent)if(!p.visible){a.visible=false;break;}
+     if(!a.visible)continue;
+     parent.updateWorldMatrix(true,false);
+     a.matrix.copy(parent.matrixWorld);a.matrixWorldNeedsUpdate=true;
+   }
+   cockpit.visible=seat;
+   if(seat){
+     cockpit.position.copy(camera.position);cockpit.quaternion.copy(camera.quaternion);
+     const h=Math.tan(camera.fov*pi/360);
+     cockpit.scale.set(h*camera.aspect/.862,h/.456,1);
+   }
+}
+  return {root,illuminate,update};
+}
+
+
+// 화단은 길 정리 후 위치가 고정된다. 가까운 꽃만 원래의 꽃잎과 잎맥을 그린다.
+// 원본 인스턴스의 순서와 줄기는 유지하고 카메라가 10m 움직일 때만 두 묶음을 갱신한다.
+function prepareFlowerDetail(){
+  const data=islRoot.userData.flowerClusters;
+  if(!data?.extra || data.extra.length!==4)return ()=>{};
+  const [[stems],[centre],[short],[leaves]]=data.extra;
+  const blossom=new THREE.IcosahedronGeometry(1,0).scale(1.12,.34,1.12);
+  const foliage=mergeGeometries(Array.from({length:3},(_,i)=>
+    new THREE.OctahedronGeometry(.5).scale(1,.22,.42).rotateZ(.32)
+      .translate(.5,.2,0).rotateY(i*Math.PI*2/3+.5)),false);
+  const previous=new THREE.Vector3(1e6,0,0), near=new Uint8Array(data.mesh.count);
+  const tiers=[[data.mesh,blossom,1],[short,blossom,1],[centre,new THREE.OctahedronGeometry(.26),2],[leaves,foliage,2]]
+    .map(([src,coarse,stride])=>{
+      const batches=[coarse,src.geometry].map(g=>{
+        const m=new THREE.InstancedMesh(g,src.material,src.count);
+        if(src.instanceColor)m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(src.count*3),3);
+        m.frustumCulled=false;m.visible=false;m.castShadow=src.castShadow;m.receiveShadow=src.receiveShadow;
+        parkScenery.root.add(m);
+        return m;
+      });
+      return {src,batches,stride};
+    });
+  const matrix=new THREE.Matrix4(), color=new THREE.Color();
+  return (skipped,shown)=>{
+    if(previous.distanceToSquared(camera.position)>100){
+      previous.copy(camera.position);
+      const xyz=stems.instanceMatrix.array;
+      for(let i=0;i<near.length;i++){
+        const j=32*i+12;
+        const d2=(xyz[j]-previous.x)**2+(xyz[j+1]-previous.y)**2+(xyz[j+2]-previous.z)**2;
+        near[i]=d2<(near[i]?120:100)**2;
+      }
+      for(const {src,batches,stride} of tiers){
+        for(const m of batches)m.count=0;
+        for(let i=0;i<src.count;i++){
+          src.getMatrixAt(i,matrix);
+          if(matrix.elements[5]===0)continue; // 길을 비우려고 미리 제거한 꽃
+          const m=batches[near[Math.floor(i/stride)]];
+          m.setMatrixAt(m.count,matrix);
+          if(src.instanceColor){src.getColorAt(i,color);m.setColorAt(m.count,color);}
+          m.count++;
+        }
+        for(const m of batches){
+          m.instanceMatrix.needsUpdate=true;
+          if(m.instanceColor)m.instanceColor.needsUpdate=true;
+        }
+      }
+    }
+    for(const {src,batches} of tiers){
+      if(!src.visible)continue;
+      src.visible=false;skipped.push(src);
+      for(const m of batches)if(m.count){m.visible=true;shown.push(m);}
+    }
+  };
+}
+
+// 화면에서 몇 픽셀뿐인 부품은 그리기 한 번만 생략한다. 원래 가시성은 직후 돌려놓는다.
+function prepareIslandDetail(){
+  const flowers=prepareFlowerDetail();
+  const parts=[], skipped=[], shown=[], centre=new THREE.Vector3();
+  islRoot.traverse(o=>{
+    if(!o.isMesh||o.children.length||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||
+       o.material.map||o.material.transparent||!o.frustumCulled)return;
+    const g=o.geometry;
+    if((g.index?.count||g.attributes.position.count)>900)return;
+    if(!g.boundingSphere)g.computeBoundingSphere();
+    if(g.boundingSphere.radius<=14)parts.push(o);
+  });
+  sceneI.onBeforeRender=(r,scene,cam)=>{
+    if(cam!==camera||simOn||CINE_HOLD||STAGED||intro)return;
+    flowers(skipped,shown);
+    const scale=innerHeight/(Math.tan(camera.fov*Math.PI/360)*(perfTier>=1?7:6));
+    for(const o of parts){
+      if(!o.visible||!o.parent)continue;
+      const bs=o.geometry.boundingSphere;
+      if(!bs)continue;
+      const d2=centre.copy(bs.center).applyMatrix4(o.matrixWorld).distanceToSquared(camera.position);
+      if(d2<160*160)continue;
+      const r=bs.radius*o.matrixWorld.getMaxScaleOnAxis();
+      if(d2>(r*(scale+1))**2){o.visible=false;skipped.push(o);}
+    }
+  };
+  sceneI.onAfterRender=()=>{
+    for(const o of skipped)o.visible=true;
+    for(const o of shown)o.visible=false;
+    skipped.length=shown.length=0;
+  };
+}
+
+
 const HOME_I = {pos:new THREE.Vector3(-560, 780, 1120), tgt:new THREE.Vector3(-110, 0, 40)};
 
 function islandTheme(){
@@ -8568,6 +9190,12 @@ function infoI(i, move){
   $('iDl').hidden = true; $('iNote').hidden = true; $('iIsl').hidden = false;
   $('iIsl').innerHTML = (INTERIORS[b.label] ? `<button class="enter" data-enter="${esc(b.label)}">안으로 들어가기</button>` : '') + (b.c==='char' && walkerOf(b.label) && !walk ? (walkerOpen(walkerOf(b.label)) ? `<button class="enter" data-walk="${esc(walkerOf(b.label))}">${esc(walkerOf(b.label))}의 시점으로 탐험</button>` : `<p class="desc" style="opacity:.7">${esc(walkerOf(b.label))}의 시점은 ${esc(walkerWhy(walkerOf(b.label)))} 열립니다.</p>`) : '') + `<p class="desc">${esc(b.desc||'')}</p>` + (b.facts ? `<dl class="facts">${b.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '');
   if(b.mesh === viking) $('iIsl').insertAdjacentHTML('beforeend', vikCardHTML());
+  if(canTour() && (b.mesh===ferris || b.mesh===harmonia)){
+    const btn=document.createElement('button');btn.type='button';btn.className='enter';
+    btn.dataset.view=b.mesh===ferris?'sunset':'tower';
+    btn.textContent=b.mesh===ferris?'관람차 노을 보기':'하모니아 야경 보기';
+    $('iIsl').append(btn);
+  }
   if(move){
     const tgt = new THREE.Vector3(b.cx, b.y0 + b.h*0.45, b.cz);
     const dir = camera.position.clone().sub(controls.target).normalize();
@@ -8732,7 +9360,7 @@ function startWalk(name){
 function placeQuestHud(){ $('questHud').style.removeProperty('top'); }
 $('walkHelp').onclick = ()=>{ ctrlCard(true); };   /* the same card as the first walk (user, 2026-11-18) */
 addEventListener('resize', placeQuestHud);
-function stopWalk(byUser){ if(MAZE) MAZE.clip.constant = 1e6; document.body.classList.remove('inmaze'); const left = walk && questLive && !questDone(questLive) ? questLive : null; if(left) try{ miniSavePos(); }catch(e){}
+function stopWalk(byUser){ leaveTour(); if(MAZE) MAZE.clip.constant = 1e6; document.body.classList.remove('inmaze'); const left = walk && questLive && !questDone(questLive) ? questLive : null; if(left) try{ miniSavePos(); }catch(e){}
   if(typeof mini !== 'undefined' && mini) miniClear();
   if(!walk) return;
   if(left && byUser) setTimeout(()=>{ try{ voidSay('미션 진행은 저장해 뒀어. 왼쪽 아래 「미션 이어하기」를 누르면 하던 데서 다시 시작해.', 7000, 'say'); }catch(e){} }, 400);
@@ -10779,7 +11407,7 @@ function perfTick(now){ if(perfTier >= 3 || navigator.webdriver || document.hidd
 if(perfTier > 0) perfApply();   // the starting tier must actually be applied (2026-11-02: phones and tablets started at tier 1 on paper but kept the 4096 shadow map)
 window.__activity = ()=>({count:recordCount(),records:['q1','q2'].filter(id=>islandRecord(id)),help:dueQuest()?activityHelp(dueQuest()):'',phase:mini?.phase});
 window.__perf = ()=> ({tier:perfTier, pr:renderer.getPixelRatio(), shadow:sun.shadow.mapSize.x});
-function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h); camera.aspect=w/h; if(!walk && !inside) camera.fov=mapFov(); camera.updateProjectionMatrix(); if(composer){ composer.setSize(w,h); bloomPass.resolution.set(Math.round(w/2), Math.round(h/2)); } }
+function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h); camera.aspect=w/h; if(!walk && !inside) camera.fov=mapFov(); camera.updateProjectionMatrix(); if(parkScenery&&tour) updateSun(); if(composer){ composer.setSize(w,h); bloomPass.resolution.set(Math.round(w/2), Math.round(h/2)); } }
 addEventListener('resize', resize); resize();
 const ease = t=>1-Math.pow(1-t,3);
 const easeIO = t=> t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
@@ -10850,6 +11478,7 @@ const WORLDS = [
 W = WORLDS[0];
 function setWorld(id, instant){
   const w = WORLDS.find(x=>x.id===id); if(!w || w===W) return; sfx('whoosh');
+  leaveTour();openWheel.hidden=walkWheel.hidden=true;
   if(walk) stopWalk();
   if(!$('viewer').hidden) closeScan();
   if(intro) endIntro();
@@ -10922,22 +11551,22 @@ function tick(now){
     g.userData.guide.material.opacity = zoneK;
   });
   if(W.update) W.update(reduce ? 0 : now, zoneK);
-  if(walk) walkTick(now); else controls.update();
+  if(W.id==='island')updateTour();
+  if(!tour){if(walk) walkTick(now); else controls.update();}
   if(lastT.distanceToSquared(controls.target)>400){ lastT.copy(controls.target); updateSun(); shadowDirty = true; }
   if(!renderer.shadowMap.autoUpdate){ shadowFrame++; if(shadowDirty || shadowFrame % (walk ? 2 : 20) === 0){ renderer.shadowMap.needsUpdate = true; shadowDirty = false; } }
   { /* while a line is up during a walk, the picture slides up so the person spoken to stands above the dialogue box, not behind it (user, 2026-11-25: on the tablet 자일로 hid under the box) */
     const want = walk && !walk.fly && (vn || $('voidVn').dataset.on) ? Math.round(innerHeight*0.14) : 0; VIEW_UP += (want - VIEW_UP)*0.15; if(Math.abs(want - VIEW_UP) < 0.5) VIEW_UP = want;
     if(VIEW_UP > 0.5) camera.setViewOffset(innerWidth, innerHeight, 0, VIEW_UP, innerWidth, innerHeight); else if(camera.view && camera.view.enabled) camera.clearViewOffset(); }
+  if(W.id==='island')parkScenery?.update();
   if(simOn && composer) composer.render(); else renderer.render(scene, camera);
-  if((shadowFrame & 1) === 0 || labelsDirty){ placeLabels(); labelsDirty = false; }   // labels every other frame: each placement is a layout pass
+  if(!tour && ((shadowFrame & 1) === 0 || labelsDirty)){ placeLabels(); labelsDirty = false; }   // labels every other frame: each placement is a layout pass
 }
 
 const mq = matchMedia('(prefers-color-scheme: dark)');
 mq.addEventListener('change', ()=>{ applyTheme(); syncThemeBtns(); });
 new MutationObserver(applyTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 
-const h0 = today.getHours()+today.getMinutes()/60;
-if(h0>=7 && h0<=18) $('hr').value = Math.round(h0*4)/4;
 try{ window.__signPosts(); }catch(e){ console.warn('signposts', e); }
 /* 2026-12-09: scattered decorations (flowers, bushes, trees, picnic sets) whose centre landed inside a building, a dome or a mound
    poked through the walls. They are taken out once, before batching. Only instanced scatter and tagged picnic sets are touched. */
@@ -11006,6 +11635,7 @@ function tidyEmbedded(){
 try{ tidyEmbedded(); }catch(e){ console.warn('tidy', e); }
 if(!/[?&]nobatch/.test(location.search)) batchIsland();   // ?nobatch=1 keeps every mesh separate (overlap audit)
 rideInit();   // after batching: the bulb shader goes on the merged materials
+parkScenery=createParkScenery();prepareIslandDetail();
 if(!PHONE) setTimeout(loadCharModels, 6000);   // tablets and PCs: the character models arrive in the background while the campus is on screen
 let startWorld = QS.get('world') === 'island' ? 'island' : 'erica';   // every visit opens on the campus so the first record is where the child stands (user, 2026-10-28); ?world=island only for checks
 if(startWorld==='island') setWorld('island', true);
@@ -11080,6 +11710,7 @@ lastSig = pairSig();
 syncState(); setInterval(syncState, SCREEN ? 8000 : 15000); document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) syncState(); });
 /* 2026-11-25 (user): the first trip to the island froze ~1 s while its shaders, meshes and textures went up to the GPU (2nd trip: no freeze). Draw the island once
    now, behind the opening cover, with the island's light set and every mesh unculled, so that upload is already done. The next frame draws the campus again */
+parkScenery.update();
 (function islandPrewarm(){ if(scene === sceneI) return; const culled = [];
   try{ const fv = fill.visible; sceneI.add(sun, sun.target, hemi, fill, fill.target); fill.visible = false;
     sceneI.traverse(o=>{ if(o.frustumCulled){ culled.push(o); o.frustumCulled = false; } });

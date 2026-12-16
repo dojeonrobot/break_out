@@ -1,0 +1,162 @@
+"""관람차 전망과 섬 전원을 확인한다. 운영 API를 사용하지 않는다.
+Windows에서 python -I -X utf8 scripts/pending/ch5_check_wheel.py [스크린샷 폴더]
+"""
+from pathlib import Path
+import mimetypes
+import subprocess
+import sys
+from urllib.parse import unquote, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+URL = 'http://127.0.0.1:18763/'
+GPU = ['--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist']
+HOOK = 'const tutWorld = goWorld;'
+PROBE = """
+window.wheelTest = {
+  light:()=>parkScenery.root.children.filter(m=>m.isPointLight).map(m=>m.intensity),
+  on:()=>parkScenery.root.visible,
+  people:()=>islRoot.getObjectByName('park-visitors-body').count,
+  free:()=>{RESTORED_LOCAL=true;},
+  setup:()=>{
+    RESTORED_LOCAL=false;TEAM=12;rideSync();
+    SCANS.push({id:'test-z1',mission:'z1',team:12,caption:'',author:'',captured:Date.now(),url:'',thumb:'',file:''});
+    rebuildIndex();rescan();
+  },
+  go:()=>startWalk(PAIR), mission:()=>questLive?.id,
+  stop:()=>stopWalk(false), power:()=>{POWER_TEAM=12;rideSync();},
+  hold:on=>{PARK_HOLD=on;rideSync();},
+  summit:()=>{startWalk(PAIR);walk.x=216;walk.z=-196;walk.snap=true;},
+  mode:()=>tour?.mode, sim:setSim,
+  pos:()=>[walk?.x,walk?.z],
+  flowers:()=>{
+    const f=islRoot.userData.flowerClusters;
+    const m=new THREE.Matrix4(),stems=f.extra[0][0];
+    let n=0,bad=0;
+    for(let i=0;i<stems.count;i++){
+      stems.getMatrixAt(i,m);
+      if(!m.elements[5])continue;
+      if(Math.abs(m.elements[13]-G)>.05)bad++;
+      n++;
+    }
+    return {n,bad};
+  }
+};
+"""
+HTML = (ROOT/'chapter05/index.html').read_text('utf-8')
+assert HTML.count(HOOK) == 1
+HTML = HTML.replace(HOOK, HOOK + PROBE)
+
+
+def serve(route):
+    path = unquote(urlsplit(route.request.url).path).lstrip('/')
+    if path.startswith('api/'):
+        return route.abort()
+    if path == 'chapter05/index.html':
+        return route.fulfill(body=HTML, content_type='text/html; charset=utf-8')
+    f = (ROOT/path).resolve()
+    if not f.is_relative_to(ROOT) or not f.is_file():
+        return route.fulfill(status=404, body='missing')
+    return route.fulfill(path=f, content_type=mimetypes.guess_type(f.name)[0] or 'application/octet-stream')
+
+
+def test(br):
+    ctx = br.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True)
+    ctx.route(URL+'**', serve)
+    ctx.add_init_script("localStorage.setItem('void-sound','0');localStorage.setItem('void-reset','9999999999999')")
+    pg = ctx.new_page()
+    errors = []
+    pg.on('pageerror', lambda e: errors.append(str(e)))
+    pg.on('console', lambda m: errors.append(m.text[:300]) if 'Shader Error' in m.text else None)
+    pg.set_default_timeout(9000)
+    ev, until = pg.evaluate, pg.wait_for_function
+    gpu = ev("""()=>{const gl=document.createElement('canvas').getContext('webgl');
+      const e=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(e.UNMASKED_RENDERER_WEBGL)}""")
+    print(gpu, flush=True)
+    assert 'SwiftShader' not in gpu and 'Microsoft Basic Render' not in gpu
+
+    def shot(name):
+        if OUT:
+            OUT.mkdir(parents=True, exist_ok=True)
+            pg.screenshot(path=OUT/(name+'.jpg'), quality=89, scale='css')
+
+    def tap(selector):
+        pg.locator(selector).tap()
+        pg.wait_for_timeout(350)
+
+    pg.goto(URL+'chapter05/index.html?world=island&hour=12', wait_until='domcontentloaded', timeout=60000)
+    until("!!window.__dbg?.rideState && !document.body.classList.contains('intro')", timeout=45000)
+    tap('#tpSkip')
+    until('!document.querySelector("#openWheel").hidden')
+    assert ev("wheelTest.people()") == 250
+    stats = ev('wheelTest.flowers()')
+    assert stats['n']>200 and stats['bad']==0, stats
+    origin = ev('__dbg.camera.position.toArray()')
+    tap('#openWheel')
+    assert ev('wheelTest.mode()') == 'sunset'
+    shot('sunset')
+    tap('#lookout [data-view=ride]')
+    xyz = ev('__dbg.camera.position.toArray()')
+    pg.wait_for_timeout(680)
+    assert ev('__dbg.camera.position.toArray()') != xyz
+    q = ev('__dbg.camera.quaternion.toArray()')
+    pg.keyboard.press('ArrowRight')
+    pg.wait_for_timeout(150)
+    assert ev('__dbg.camera.quaternion.toArray()') != q
+    shot('ride')
+    tap('#lookout [data-view=tower]')
+    assert ev('wheelTest.mode()') == 'tower'
+    assert min(ev('wheelTest.light()'))>0
+    shot('tower')
+    pg.keyboard.press('Escape')
+    until('!wheelTest.mode()')
+    assert pg.locator('#hr').input_value() == '12'
+    assert max(abs(x-y) for x,y in zip(origin,ev('__dbg.camera.position.toArray()'))) < .1
+    print('OK 250 visitors, flowers, sunset, moving gondola, tower, return', stats, flush=True)
+
+    ev("""()=>{const h=document.querySelector('#hr');h.value=20.75;h.dispatchEvent(new Event('input'));wheelTest.hold(true)}""")
+    until("wheelTest.light().every(n=>n===0) && __dbg.rideState()['dl-ferris'].s===0")
+    assert pg.locator('#openWheel').is_hidden()
+    ev('wheelTest.hold(false)')
+    until('!document.querySelector("#openWheel").hidden')
+    ev('wheelTest.sim(true)')
+    until('!wheelTest.on()')
+    ev('wheelTest.sim(false)')
+    until('wheelTest.on()')
+    ev('()=>{wheelTest.free();wheelTest.summit()}')
+    until('!document.querySelector("#walkWheel").hidden')
+    pos = ev('wheelTest.pos()')
+    tap('#walkWheel')
+    assert ev('wheelTest.mode()') == 'ride'
+    tap('#leaveWheel')
+    assert ev('wheelTest.pos()') == pos
+    assert pg.locator('#hr').input_value() == '20.75'
+    ev('()=>{wheelTest.stop();__dbg.setWorld("erica",true)}')
+    assert pg.locator('#openWheel').is_hidden()
+    assert ev('__dbg.hemi.color.getHex()') == 0xffffff
+    print('OK blackout, simulator, summit, disembarkation and campus', flush=True)
+    ev('()=>{wheelTest.setup();__dbg.setWorld("island",true)}')
+    until("__dbg.rideState()['dl-ferris'].s===0")
+    ev('wheelTest.go()')
+    until("wheelTest.mission()==='q1'")
+    ev('wheelTest.power()')
+    until("__dbg.rideState()['dl-ferris'].s===1")
+    assert pg.locator('#openWheel').is_hidden() and pg.locator('#walkWheel').is_hidden()
+    print('OK first mission, lights restored, tour stayed closed', flush=True)
+    assert not errors, errors
+    ctx.close()
+
+
+if __name__ == '__main__':
+    for name in ('chrome-headless-shell', 'ffmpeg'):
+        jobs = subprocess.check_output(['tasklist', '/FI', 'IMAGENAME eq '+name+'.exe', '/NH'])
+        if name.encode() in jobs:
+            sys.exit('busy '+name)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(args=GPU)
+        try:
+            test(browser)
+        finally:
+            browser.close()
