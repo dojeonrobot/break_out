@@ -21,6 +21,29 @@ window.wheelTest = {
   light:()=>parkScenery.root.children.filter(m=>m.isPointLight).map(m=>m.intensity),
   on:()=>parkScenery.root.visible,
   pavilion:()=>parkScenery.root.getObjectByName('moon-pavilion').visible,
+  paving:()=>{
+    const edge=islRoot.getObjectByName('walk-borders');
+    const paths=islRoot.children.filter(o=>o.material?.map===parkPaving.stone);
+    // prepGroup clones pickable materials, retaining the shared texture.
+    const turf=course.children.find(o=>o.material?.map===lawnMap);
+    if(!edge || !paths.length || !turf || !edge.geometry.index.count)return false;
+    // Both sides of a junction must address the same point on the paving texture.
+    for(const path of paths){
+      const {position:p,uv}=path.geometry.attributes;
+      for(let i=0;i<p.count;i++){
+        if(!(Math.abs(24*uv.getX(i)-p.getX(i))<.001 && Math.abs(24*uv.getY(i)+p.getZ(i))<.001))return false;
+      }
+    }
+    const {position:p,uv}=turf.geometry.attributes;
+    const pt=new THREE.Vector3();
+    for(let i=0;i<p.count;i++){
+      const {x,z}=pt.fromBufferAttribute(p,i).applyMatrix4(course.matrix);
+      if(!(Math.abs(54*uv.getX(i)-.8*x-.6*z)<.001 && Math.abs(54*uv.getY(i)-.8*z+.6*x)<.001))return false;
+    }
+    const normals=edge.geometry.attributes.normal;
+    for(let i=0;i<normals.count;i++)if(!(normals.getY(i)>.99))return false;
+    return true;
+  },
   course:()=>{
     const pb=islRoot.userData.pathBench;
     const a=new THREE.Matrix4(),b=new THREE.Matrix4();
@@ -195,6 +218,8 @@ def test(br):
     until('document.getElementById("teamPick").dataset.on')
     pg.wait_for_timeout(610)
     shot('picker')
+    assert ev('wheelTest.paving()'), 'path joints, edging or driving course grass'
+    print('OK continuous paving and lawn coordinates, upward-facing borders', flush=True)
     tap('#tpSkip')
     until('wheelTest.visiting()')
     shot('explore')
