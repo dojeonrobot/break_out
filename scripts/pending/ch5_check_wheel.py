@@ -79,6 +79,29 @@ window.wheelTest = {
     }
   },
   spray:()=>islRoot.getObjectByName('plaza-spray').visible,
+  parade:()=>{
+    const {floats,band,loop,speed,march}=parade.userData.testRoute;
+    const lead=floats[0],robot=lead.getObjectByName('parade-void');
+    if(!robot || robot.parent!==lead || floats.length!==4 || band.length!==12)return false;
+    if(!floats.every(f=>f.userData.dynamic && f.parent===parade))return false;
+    const base=robot.position.clone();
+    let north=Infinity,south=-Infinity;
+    try{
+      march(0);
+      const start=lead.position.clone(),prev=start.clone(),n=Math.ceil(loop);
+      for(let i=1;i<=n;i++){
+        march(i*loop/(n*speed));
+        const p=lead.position;
+        if(!(p.distanceTo(prev)<1.01) || walkBlocked(p.x,p.z) || !robot.position.equals(base))return false;
+        north=Math.min(north,p.z);south=Math.max(south,p.z);
+        prev.copy(p);
+      }
+      return north < -19 && south > 322 && start.distanceTo(prev)<.001 &&
+        walkBlocked(court.x,court.z) && courtLinks.every(([a,b])=>
+          Array.from({length:51},(_,i)=>i/50).every(u=>
+            !walkBlocked(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u)));
+    }finally{march(PARK_ON?PARK_T:0)}
+  },
   gardens:()=>{
     const {planters,smallFountains}=islRoot.userData;
     const clear=(r,x,z,margin)=>{
@@ -173,6 +196,8 @@ window.wheelTest = {
 };
 """
 HTML = (ROOT/'chapter05/index.html').read_text('utf-8')
+assert HTML.count('  march(0);') == 1
+HTML = HTML.replace('  march(0);', '  parade.userData.testRoute={floats,band,loop,speed,march}; march(0);')
 assert HTML.count(HOOK) == 1
 HTML = HTML.replace(HOOK, HOOK + PROBE)
 
@@ -278,11 +303,13 @@ def test(br):
     facilities = ev('wheelTest.facilities()')
     assert all(facilities.values()), facilities
     assert ev('wheelTest.course()'), 'course gates, slope, parking or bench legs'
+    assert ev('wheelTest.parade()'), 'parade loop, mascot or fountain paths'
+    print('OK full Harmonia circuit, four floats, Void and both fountain paths', flush=True)
     assert not ev('wheelTest.pavilion()')
     print('OK six bays, moving gate, hill and bench alignment', flush=True)
     until('wheelTest.spray() && !wheelTest.tips()')
     gardens = ev('wheelTest.gardens()')
-    assert gardens['free'] and gardens['beds'] == 21 and gardens['missing'] == 0, gardens
+    assert gardens['free'] and gardens['beds'] == 23 and gardens['missing'] == 0, gardens
     assert gardens['jets'] == [8, 8], gardens
     assert ev('__vik().site')
     ev('wheelTest.viking(true)')
@@ -364,7 +391,7 @@ def test(br):
     wake = ev('wheelTest.wake()')
     assert wake['restored'], wake
     assert wake['shots'] == [[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 1, 1]], wake
-    print('OK 21 planters, paired fountains, staged power and camera return', flush=True)
+    print('OK 23 planters, paired fountains, staged power and camera return', flush=True)
     until("__dbg.rideState()['dl-ferris'].s===1")
     until('!wheelTest.tips() && wheelTest.spray()')
     assert pg.locator('#openWheel').is_hidden() and pg.locator('#walkWheel').is_hidden()
