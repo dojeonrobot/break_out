@@ -906,7 +906,7 @@ body.scenic #stage canvas:active{cursor:grabbing!important}
 <div id="bar" class="glass">
   <div class="time island-only" hidden>
     <label for="hr">시간 설정</label>
-    <input id="hr" type="range" min="6" max="21" step="0.25" value="14">
+    <input id="hr" type="range" min="6" max="24" step="0.25" value="14">
     <output id="hrO" for="hr">14:00</output>
   </div>
   <div class="seg erica-only" role="group" aria-label="화면 모드">
@@ -2843,19 +2843,22 @@ renderer.domElement.addEventListener('pointermove', e=>{
 });
 
 // ---------- bar ----------
-// The day opens at noon. 19:00 to 21:00 lasts 12 minutes at normal playback.
+// The slider and automatic clock share an inclusive upper limit. Show 24:00 for one tick.
 // Dragging the slider sets the time and the day keeps flowing from there; ?hour=N freezes it.
 const flowing = !QS.get('hour');
 let flowHour = QS.get('hour') ? +QS.get('hour') : 12;   /* the island opens at its brightest (user, 2026-11-19); it used to open at the real clock, so an afternoon class began in a dim park */
-if(flowHour < 6 || flowHour > 21) flowHour = 6;
+const islandDawn=+$('hr').min, islandMidnight=+$('hr').max;
+if(!Number.isFinite(flowHour) || flowHour<islandDawn || flowHour>islandMidnight)flowHour=islandDawn;
 $('hr').step = 'any'; $('hr').value = flowHour;
 $('hr').addEventListener('input', ()=>{ flowHour = +$('hr').value; updateSun(); });
 function advanceIslandClock(){
   if(!flowing || PARK_WAKE || (typeof CINE_HOLD !== 'undefined' && CINE_HOLD))return;
-  if(flowHour>=19){
-    // One game minute per three 2-second ticks. Avoid an extra tick from floating-point drift.
-    flowHour+=1/180;
-    if(flowHour>=21-1e-9)flowHour=6;
+  if(flowHour>=islandMidnight){
+    flowHour=islandDawn;
+  }else if(flowHour>=19){
+    // Original night speed: 108 two-second ticks per game hour. Snap the final tick to midnight.
+    const next=flowHour+1/108;
+    flowHour=next>=islandMidnight-1e-9 ? islandMidnight : next;
   }else{
     const rate=flowHour>=7.5&&flowHour<17.5 ? .5 : 2.5;
     flowHour=Math.min(19,flowHour+rate/90);
