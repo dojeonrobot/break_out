@@ -3038,10 +3038,79 @@ function pickable(group, info){
 }
 function place(group, x, z, rotY=0){ group.position.set(x*K, G, z*K); group.rotation.y = rotY; islRoot.add(group); return group; }
 
+// One shared dusk curve, no extra point lights. Materials survive the scenery merge.
+const parkLights=(()=>{
+  const all=[];
+  function tint(color,r,g,b){
+    const m=new THREE.MeshLambertMaterial({color});m.userData.keep=true;
+    all.push({m,r,g,b});return m;
+  }
+  return {
+    warm:tint(0x91bccc,.83,.41,.103),
+    dim:tint(0x586977,.39,.21,.085),
+    bulb:tint(0xffe09f,1,.72,.34),
+    amber:tint(0xfcbc5a,.98,.404,.066),
+    cream:tint(0xffe4ac,.46,.299,.147),
+    oak:tint(0xe4a870,.161,.092,.037),
+    update(){
+      const h=PARK_WAKE?.hour??tour?.hour??+$('hr').value;
+      const k=PARK_ON&&!simOn?Math.max(THREE.MathUtils.smoothstep(h,17.25,18.95),1-THREE.MathUtils.smoothstep(h,5,6.7)):0;
+      for(const {m,r,g,b} of all)m.emissive.setRGB(k*r,k*g,k*b);
+    }
+  }
+})();
+function dormMark(g,n,h){
+  parkTrim(g,0,5.88,8.35,2.36,1.24,.19,0xeab968);
+  parkBoard(g,0,5.88,8.47,2.17,1.07,String(n)+'동','#344861');
+  const right=n%2?1:-1;
+  const y=n%3?h*.68+1.5:3.51;
+  parkTrim(g,right*5,y,6.272,2.51,2.92,.039,parkLights.dim);
+  parkTrim(g,right*5,y,6.326,.115,2.93,.07,0xffeac7);
+  if(!(n%2))parkTrim(g,-right*5,h*.68+1.5,-6.29,2.54,2.92,.05,parkLights.dim);
+}
+// Park fittings use local coordinates. These helpers share the same materials as the rides.
+const parkInks=new Map();
+function parkInlay(color){
+  if(!parkInks.has(color))parkInks.set(color,new THREE.MeshLambertMaterial({color,polygonOffset:true,polygonOffsetFactor:-9,polygonOffsetUnits:-10}));
+  return parkInks.get(color);
+}
+function parkNode(parent,x=0,y=0,z=0,yaw=0){
+  const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=yaw;parent.add(g);return g;
+}
+function parkBeam(parent,a,b,r,color){
+  const dir=new THREE.Vector3().subVectors(b,a);
+  const m=add(parent,new THREE.CylinderGeometry(r,r,dir.length(),6),color,0,0,0,false);
+  m.position.lerpVectors(a,b,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+  return m;
+}
+function parkBoard(parent,x,y,z,w,h,text,bg='#164e50',fg='#fff4d9',yaw=0){
+  const H=Math.max(64,Math.min(512,Math.round(512*h/w)));
+  const map=signTex(text,{w:512,h:H,bg,fg,size:Math.floor(H*.74)});
+  const face=add(parent,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map}),x,y,z,false);
+  face.rotation.y=yaw;return face;
+}
+function parkWindow(parent,x,y,z,w,h,paint=0x174353,glass=0x79b2c5){
+  parkTrim(parent,x,y,z,w,h,.25,paint);
+  parkTrim(parent,x,y,z+.139,w-.27,h-.27,.06,glass);
+  parkTrim(parent,x,y-h*.5,z+.16,w+.26,.16,.55,paint);
+}
+function parkSteps(parent,x,y,z,w,rise,run,n,color){
+  for(let j=0;j<n;j++){
+    const h=rise*(1-j/n);
+    parkTrim(parent,x,y+h*.5,z+(j+.5)*run/n,w,h,run/n,color);
+    parkTrim(parent,x,y+h-.025,z+(j+1)*run/n,w,.057,.07,0xefcf90);
+  }
+}
 // Riders share facial details, clothing and articulated arms across the attractions.
 const RC = [0xe2574c, 0xffd400, 0x5aa0e6, 0x58b368, 0xff9fcf, 0xffffff, 0x6a4bc4];
+function parkAudience(parent){
+  const group=parkNode(parent);
+  group.userData.dynamic=true;group.userData.audience=true;
+  (window.__RIDERS||(window.__RIDERS=[])).push(group);
+  return group;
+}
 function rideSeat(parent,x,y,z,i,s=1,rot=0){return rider(parent,x,y-.698*s,z,i,s,rot,true);}
-function rider(parent,x,y,z,i,s=1,rot=0,seated=false){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rot;g.scale.setScalar(s);parent.add(g);g.userData.dynamic=true;(window.__RIDERS||(window.__RIDERS=[])).push(g);   /* kept apart from the merged scenery: nobody sits on a ride during the blackout (user, 2026-11-13) */
+function rider(parent,x,y,z,i,s=1,rot=0,seated=false){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rot;g.scale.setScalar(s);parent.add(g);if(!parent.userData.audience){g.userData.dynamic=true;(window.__RIDERS||(window.__RIDERS=[])).push(g);}   /* kept apart from the merged scenery: nobody sits on a ride during the blackout (user, 2026-11-13) */
   const shirt=mat(RC[i%RC.length]),skin=mat([0xf2cdb0,0xddac88,0xbc8864][i%3]),trousers=mat(i%2?0x3d5065:0x625a51),hair=mat([0x3a2b24,0x6b412c,0x272631,0x9c6c3b][i%4]);
   add(g,new THREE.CylinderGeometry(.35,.43,.82,10),shirt,0,1.12,0);
   add(g,new THREE.TorusGeometry(.18,.055,4,10).rotateX(Math.PI/2),mat(0xefe4d1),0,1.55,0);
@@ -3049,6 +3118,12 @@ function rider(parent,x,y,z,i,s=1,rot=0,seated=false){const g=new THREE.Group();
   add(g,new THREE.SphereGeometry(.48,12,7,0,Math.PI*2,0,Math.PI*.55),hair,0,2.14,-.02);
   [-1,1].forEach(side=>{add(g,SPH(.11,7,5),skin,side*.44,2.02,0);add(g,SPH(.07,6,5),mat(0x25272b),side*.17,2.05,.415).scale.set(.9,1.3,.45);add(g,SPH(.085,6,4),mat(0xf2a39c),side*.29,1.9,.335).scale.set(1,.62,.3);
     const arm=new THREE.Group();arm.position.set(side*.48,1.48,0);arm.rotation.x=-.6;g.add(arm);g.userData[side<0?"armL":"armR"]=arm;add(arm,CYL(.12,.14,.61,7),shirt,0,-.61,0);add(arm,SPH(.13,7,5),skin,0,-.68,0);
+    if(seated==='bridge'){
+      const shin=add(g,new THREE.CylinderGeometry(.146,.154,1,7),trousers);
+      const shoe=add(g,SPH(.19,8,6),0x333a43);shoe.scale.set(1,.69,1.57);
+      (g.userData.feet ||= []).push({shoe,shin});
+      return;
+    }
     if(seated==='saddle'){
       // The stirrups sit outside the horse's flanks. Both hands meet the brass pole.
       const down=new THREE.Vector3(0,-1,0);
@@ -3799,7 +3874,19 @@ add(cave, ICO(7, 0), flat(C.rock), -14, 1, -14).rotation.set(0.4, 1.1, 0); add(c
   [-1, 1].forEach(sx=>{ add(cave, BOX(3.4, 14, 3.4), flat(0x8d8577), sx*18.5, 0, 7); add(cave, BOX(4.6, 1.3, 4.6), flat(0x6f675b), sx*18.5, 14, 7); add(cave, BOX(4.2, 1.1, 4.2), flat(0x6f675b), sx*18.5, 0, 7);
     add(cave, new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({map:eyeTex('#ffd84a'), transparent:true, depthWrite:false}), sx*18.5, 9.5, 8.76, false);
     add(cave, CYL(0.5, 0.8, 1.4, 8), flat(0x4b443c), sx*18.5, 15.3, 7); add(cave, CONE(0.9, 2.6, 7), glowMat(0xffa53b), sx*18.5, 16.5, 7, false); add(cave, SPH(1.5, 10, 8), glowMat(0xffc46b, 0.22, true), sx*18.5, 17.4, 7, false); });
-  for(let i = 0; i < 9; i++){ const a = Math.PI*(0.14 + i*0.09), h = 3.5 + ((i*37) % 5)*1.1; add(cave, BOX(0.35, h, 0.35), mat(0x4f9a52), Math.cos(a)*15.5, Math.sin(a)*15.5 - h, 3.9, false); if(i % 2) add(cave, SPH(0.55, 6, 5), mat(0x6cbf63), Math.cos(a)*15.5, Math.sin(a)*15.5 - h, 3.9, false); }
+  for(const [r,t,z,c] of [[11.29,2.72,.42,0x504a4b],[9.51,2.14,.02,0x312f36]]){
+    add(cave,new THREE.TorusGeometry(r,t,7,19,Math.PI),flat(c),0,0,z);
+  }
+  for(let i=0;i<9;i++){
+    const a=Math.PI*(.141+i*.09),x=Math.cos(a)*14.41,y=Math.sin(a)*14.41;
+    const sign=i%2===0?1:-1,h=Math.min(y-.55,[5.48,8.6,4.17,5.39,3.7,6.43,4.4,7.6,4.27][i]);
+    const end=x+sign*.84,stem=0x39794b;
+    parkCord(cave,[[x,y,3.18],[x-.23*sign,y-.68,4.37],[x+.2*sign,y-h*.44,4.72],[end,y-h*.74,4.26],[end,y-h,4.08]],i%2?.16:.113,stem,11);
+    for(let j=0;j<4;j++){
+      const side=j%2?1:-1,t=.16+j*.201;
+      parkPebble(cave,x+(t*1.55-.16)*sign+side*.42,y-t*h,4.54,.41,.81,.246,j%2?0x56934d:0x2d7048).rotation.z=side*.67;
+    }
+  }
   [[-13, 16, 1], [13.5, 18, 0.8], [-14, 28, 0.9], [14.5, 30, 1.1]].forEach(([x, z, k], i)=>{ const st = add(cave, ICO(2.4*k, 0), flat(0x7d766a), x, 3.2*k, z); st.scale.set(0.8, 1.9, 0.7); st.rotation.y = i*1.3; add(cave, SPH(0.42, 8, 6), glowMat(0xffd84a), x + (x < 0 ? 1.6 : -1.6)*k, 3.6*k, z + 0.3, false); }); }
 place(cave, -31, -391, 0.35);
 // Lock the emblem to a stone set into the arch, leaving the dark opening clear.
@@ -3829,6 +3916,18 @@ for(let i=0;i<14000 && treeSpotsI.length<420;i++){
   treeSpotsI.push([x, z, rr()]);
 }
 if(PHONE) for(let i=treeSpotsI.length-1;i>0;i-=2) treeSpotsI.splice(i,1);   /* phone: every other tree, same seed so the rest stays put */
+// Leave two viewing lanes through the wetland and the jeep loop clear.
+let bankIndex=0;
+function clearSafariPond(list){
+  const bank=[[-22,-19],[14,-16],[-35,-9],[17,10],[-30,11],[2,-19]];
+  for(const point of list){
+    const x=(point[0]+300)/1.55,z=(point[1]+200)/1.55;
+    if(Math.hypot((x+8)/29.4,(z-4)/21.8)>1)continue;
+    const [u,v]=bank[bankIndex++%bank.length];
+    point[0]=-300+1.55*u;point[1]=-200+1.55*v;
+  }
+}
+clearSafariPond(treeSpotsI);
 // Preserve the forest and the random sequence. Trim only crowns close to the rail.
 const crownClearance=(x,z)=>.64+.36*THREE.MathUtils.smoothstep(Math.abs(Math.hypot(x,z)-trackR(Math.atan2(z,x))),10,29);
 const pineSpots = treeSpotsI.filter(s=>s[2] < 0.38), roundSpots = treeSpotsI.filter(s=>s[2] >= 0.38);
@@ -4143,7 +4242,6 @@ const harbour = new THREE.Group();
     add(harbour, CYL(0.12, 0.12, 5, 5), mat(0xffffff), 32, 17.6, 0); add(harbour, BOX(2.6, 1.6, 0.1), mat(0xe2574c), 33.4, 20.8, 0, false);
   }
   add(harbour, new THREE.CylinderGeometry(0.1, 15, 7, 4, 1).rotateY(Math.PI/4), mat(0x5a6b8a), 32, 11, 0).scale.set(1, 1, 0.8);
-  for(let i=0;i<5;i++) add(harbour, BOX(4,4,4), mat(i%2 ? 0xc98a4b : 0x9a6b45), 18 + (i%3)*4.5, -2.8 + Math.floor(i/3)*4, -4 + (i%2)*5);
   const b1 = boat(0xf7f7f2, C.teal); b1.position.set(-40, -4, 18); b1.rotation.y = 0.05; harbour.add(b1); boats.push(b1);
   const b2 = boat(0xffffff, C.red); b2.position.set(-20, -4, -20); b2.rotation.y = Math.PI; harbour.add(b2); boats.push(b2);
 }
@@ -4157,6 +4255,17 @@ islAnim.push(t=> boats.forEach((b,i)=>{ b.userData.waterline ??= (b.parent===sce
 const lighthouse = new THREE.Group();
 {
   add(lighthouse, CYL(14,16,4,10), flat(C.rock));
+  parkTrim(lighthouse,0,4.056,10.18,4.48,.162,7.57,0xb0a08b);
+  parkSteps(lighthouse,0,-1.83,13.88,4.67,5.99,8.56,9,0x8e877c);
+  let lastRail=null;
+  for(let i=-3;i<=3;i++){
+    const a=i*.34,x=Math.cos(a)*13.49,z=Math.sin(a)*13.49;
+    add(lighthouse,CYL(.14,.19,1.72,7),0x304958,x,4,z);
+    const v=new THREE.Vector3(x,5.63,z);
+    if(lastRail)parkBeam(lighthouse,lastRail,v,.142,0xf2ead7);
+    lastRail=v;
+    add(lighthouse,ICO(2,0),flat(i%2?0x7a7167:0x90877b),x*1.07,.12,z*1.07).scale.set(1.23,1.32,.94);
+  }
   for(let i=0;i<6;i++) add(lighthouse, CYL(6.2-i*0.45, 6.6-i*0.45, 7, 18), mat(i%2 ? C.red : 0xffffff), 0, 4+i*7, 0);
   add(lighthouse, CYL(5,5,0.8,18), mat(C.dark), 0, 46, 0);
   const lens=add(lighthouse,CYL(3.2,3.2,5,12),new THREE.MeshLambertMaterial({color:0x81b8ca,emissive:0xffdb83,emissiveIntensity:0}),0,46.8,0,false);
@@ -4218,7 +4327,19 @@ const castle = new THREE.Group();
   add(castle, CYL(5, 5.4, 26, 10), mat(Wd), 15, 0, 3); add(castle, CONE(6.4, 14, 10), mat(R), 15, 26, 3); add(castle, CYL(0.15, 0.15, 4, 4), mat(T), 15, 40, 3);
   add(castle, BOX(12, 4, 0.4), mat(T), -3, 4.4, 4.6); for(let i=0;i<4;i++) add(castle, CYL(0.35, 0.4, 4.4, 8), mat(0xd9d0c4), -8 + i*3.4, 0, 4.4);
   add(castle, BOX(3, 4.4, 0.3), mat(0x5a1a1a), -3, 0, 3.1);
-  for(let i=0;i<3;i++) add(castle, BOX(9, 0.4, 1.2), mat(0x6a6258), -3, i*0.4, 5.4 + i*1.1);
+  for(let j=0;j<3;j++){
+    const h=1.31-j*.39;
+    parkTrim(castle,-3,h*.5,5.4+j*1.1,8.36,h,1.16,0x655862);
+    parkTrim(castle,-3,h,5.93+j*1.1,6.92,.084,.104,parkLights.cream);
+  }
+  for(let j=0;j<14;j++){
+    const z=9.1+j*1.985,x=-3+3*(j/13)**2;
+    const flag=parkNode(castle,x,.133,z,.018*j);
+    for(const s of [-1,1]){
+      parkTrim(flag,s*1.53,0,0,2.98,.24,1.91,(j+s)%3?0x767386:0x696b80);
+      parkTrim(flag,s*1.55,.129,.819,2.87,.03,.059,0xb2b6cb);
+    }
+  }
   const wins = [];
   [[-11,8],[-6,8],[0,8],[6,8],[11,8],[-11,2.4],[6,2.4],[11,2.4]].forEach(([x,y],i)=>{
     const wm = new THREE.MeshBasicMaterial({color:i%3 ? 0xffb347 : 0x9dffb0});
@@ -4313,7 +4434,8 @@ const shop = new THREE.Group();
   const roofR = add(shop, BOX(24,1.2,10), mat(0x7a4a2c), 0, 13, 4); roofR.rotation.x = -0.55;
   add(shop, CONE(2,6,10).rotateX(Math.PI), mat(0xe6b07a), 0, 24, 0); add(shop, CYL(0.35, 0.35, 3.6, 8), mat(0x7a4a2c), 0, 15, 0);   /* 2026-12-09: a post under the cone (it hung above the ridge) */
   add(shop, SPH(2.6,12,10), mat(0xffc4dc), 0, 25, 0);
-  add(shop, new THREE.PlaneGeometry(14, 3.4), new THREE.MeshBasicMaterial({map:signTex('ICE CREAM', {bg:'#fff7d6', fg:'#8a5a36', size:62, w:512, h:128})}), 0, 9, 7.1, false);
+  parkTrim(shop,0,8.77,7.15,14.88,3.07,.46,0xc16370);
+  parkBoard(shop,0,8.77,7.4,14.48,2.78,'스위트 스쿱','#fff4d2','#753734');
   // café corner in front: striped awning, three umbrella tables with guests, a chalk menu board and a short queue at the window
   add(shop, BOX(22, 0.4, 6), new THREE.MeshLambertMaterial({map:stripeTexI('#ff9fcf', '#ffffff', 8)}), 0, 11.8, 9.6).rotation.x = 0.35;
   [[-14, 16, 0xff9fcf],[0, 20, 0xffd400],[14, 16, 0x7fd7ff]].forEach(([x,z,c],i)=>{ add(shop, CYL(0.3, 0.3, 7, 6), mat(0xffffff), x, 0, z); add(shop, CONE(4.2, 1.8, 10), mat(c), x, 7, z); add(shop,CYL(2.6,2.6,.24,16),0xfff4d7,x,1.83,z);
@@ -4324,7 +4446,21 @@ const shop = new THREE.Group();
       if(k<2)rideSeat(shop,px,.86,pz,i*2+k,1.13,-a-Math.PI/2);
     }
   });
-  { const mb = new THREE.Group(); mb.position.set(-10, 0, 8.6); mb.rotation.y = 0.35; shop.add(mb); add(mb, BOX(4, 5, 0.4), mat(0x2b2420)); add(mb, new THREE.PlaneGeometry(3.4, 3.8), new THREE.MeshBasicMaterial({map:signTex('MENU', {bg:'#2b2420', fg:'#fff7d6', size:60, w:256, h:256})}), 0, 2.6, 0.25, false); }
+  function scoopMenu(parent,x,y,z,size){
+    const menu=parkNode(parent,x,y,z);menu.scale.setScalar(size);
+    parkTrim(menu,0,0,0,3.97,4.92,.25,0x653e29);
+    parkTrim(menu,0,0,.14,3.67,4.61,.16,0x244447);
+    parkBoard(menu,0,1.46,.24,3.56,1.19,'ICE CREAM','#244447');
+    [0xffc4dc,0xfff0a8,0xbfe6c8].forEach((c,j)=>{
+      const x=(j-1)*1.15;
+      add(menu,CYL(.38,.04,1.36,8),0xffc581,x,-1.51,.29,false);
+      add(menu,SPH(.485,9,6),c,x,-.02,.33,false);
+      parkTrim(menu,x,-1.89,.28,.87,.083,.11,c);
+    });
+    return menu;
+  }
+  scoopMenu(shop,7.94,5.88,7.5,.88);
+  const mb=scoopMenu(shop,-10,2.83,8.6,1.12);mb.rotation.y=.35;
   for(let i=0;i<4;i++) rider(shop, 3 + i*1.6, 0, 9.5 + i*1.3, i + 4, 0.95, Math.PI);
 }
 { /* detail pass 2026-12-09: the cabin's sides and back were bare boxes */
@@ -4342,7 +4478,6 @@ const shop = new THREE.Group();
     parkTrim(shop,x,4.4,8.55,.92,.4,.1,0xfff8e5);
   }
   parkTrim(shop,7.94,5.88,7.33,3.5,4.6,.28,0x264442);
-  for(let i=0;i<4;i++)parkTrim(shop,7.86,7.28-i*.89,7.5,2.43-i%2*.67,.21,.09,0xffedc8);
   add(shop, new THREE.CylinderGeometry(0.5, 0.5, 24.4, 8).rotateZ(Math.PI/2), mat(DK), 0, 15.8, 0);
 }
 place(shop, 240, -175, 0.9); shop.scale.setScalar(0.55);
@@ -4492,6 +4627,12 @@ const SAFARI_GATE_A = 0.339;   // the entrance path reaches the fence at this an
   // watering hole ringed with stones
   const pond = add(safari, new THREE.CircleGeometry(17, 28).rotateX(-Math.PI/2), new THREE.MeshLambertMaterial({color:0x5fb6d6, polygonOffset:true, polygonOffsetFactor:-6, polygonOffsetUnits:-6}), -8, 0.3, 4, false);
   pond.scale.set(1.4, 1, 1); pond.userData.keepReal = true; safari.userData.pond=pond;
+  for(const a of [-.9,.14,.31,2.3,3.74]){
+    for(let k=-2;k<=2;k++){
+      const stalk=add(safari,CYL(.067,.095,1.4+.31*Math.cos(k*3),5),0x879741,-8+23*Math.cos(a+k*.034),.14,4+16.7*Math.sin(a+k*.034),false);
+      stalk.rotation.z=k*.109;
+    }
+  }
   for(let i=0;i<32;i++){
     const a=i*Math.PI/16,x=-8+Math.cos(a)*23.4,z=4+Math.sin(a)*16.9;
     if(Math.abs(Math.hypot(x/46,(z+4)/32)-1)<.2)continue;
@@ -4652,17 +4793,58 @@ const SAFARI_GATE_A = 0.339;   // the entrance path reaches the fence at this an
   add(jeep, BOX(4.4, 1, 6.2), mat(J), 4, 4.8, 0);
   for(let i=0;i<6;i++) [-1, 1].forEach(sd=>{ const st = add(jeep, BOX(0.7, 3.4, 0.1), mat(D), -4.6 + i*1.9, 1.5, sd*3.22, false); st.rotation.z = 0.35; });
   for(let i=0;i<3;i++){ const st = add(jeep, BOX(0.6, 0.1, 6.3), mat(D), 2.8 + i*1.4, 5.81, 0, false); st.rotation.y = 0.3; }
-  add(jeep, BOX(0.3, 3.4, 6), mat(0x2b3a4a), 1.7, 4.8, 0).rotation.z = 0.25;
+  add(jeep, BOX(0.3, 3.4, 6), new THREE.MeshLambertMaterial({color:0xa6d6e3,transparent:true,opacity:.38,depthWrite:false}), 1.7, 4.8, 0).rotation.z = 0.25;
   add(jeep, new THREE.TorusGeometry(3, 0.25, 6, 14, Math.PI).rotateY(Math.PI/2), mat(0x333333), -2, 4.8, 0);
-  [-1, 0.9].forEach(x=> add(jeep, BOX(2, 2, 5), mat(0x6b4a2c), x*2 - 2.4, 4.8, 0));
+  [-1, 0.9].forEach(x=> add(jeep, BOX(1.93, .89, 5), mat(0x6b4a2c), x*2 - 2.4, 4.8, 0));
   add(jeep, BOX(1.6, 1.4, 1.6), mat(0x333333), -2, 8.2, 0); add(jeep, CYL(0.5, 0.5, 1, 8).rotateZ(Math.PI/2), mat(0x111111), -1, 8.9, 0);
   add(jeep, new THREE.CylinderGeometry(1.6, 1.6, 1, 14).rotateZ(Math.PI/2), mat(D), -6.5, 3.4, 0);
   add(jeep, BOX(0.6, 1.2, 6.8), mat(0x444444), 6.2, 1.2, 0);
   [-2.2, 2.2].forEach(z=> add(jeep, SPH(0.5, 8, 6), glowMat(0xfff4c2), 6.1, 3, z, false));
-  [[-3.8,-3.3],[3.8,-3.3],[-3.8,3.3],[3.8,3.3]].forEach(([a,b])=>{ add(jeep, new THREE.CylinderGeometry(1.6, 1.6, 1.1, 14).rotateX(Math.PI/2), mat(D), a, 1.6, b); add(jeep, new THREE.CylinderGeometry(0.7, 0.7, 1.2, 10).rotateX(Math.PI/2), mat(0xcfcfcf), a, 1.6, b); });
-  jeep.scale.setScalar(0.67); safari.add(jeep);
+  const wheels=[];
+  for(const x of [-3.8,3.8])for(const s of [-1,1]){
+    const wheel=parkNode(jeep,x,1.6,s*3.3);
+    wheel.userData.dynamic=true;wheels.push(wheel);
+    add(wheel,new THREE.CylinderGeometry(1.6,1.6,1.1,14).rotateX(Math.PI/2),D);
+    add(wheel,new THREE.CylinderGeometry(.81,.81,1.21,12).rotateX(Math.PI/2),0xd5a34d);
+    parkHoop(wheel,0,0,s*.556,1.21,.12,0x161d28);
+    for(let j=0;j<6;j++){
+      const a=j*Math.PI/3;
+      parkPebble(wheel,Math.sin(a)*.53,Math.cos(a)*.53,s*.634,.12,.12,.08,0xfeefcb);
+    }
+    parkPebble(wheel,0,0,s*.65,.36,.36,.178,0x404036);
+  }
+  // Walk the ellipse at its original pace. Roll the wheels by the measured arc distance.
+  const wheelLengths=[0],samples=256;
+  for(let i=0;i<samples;i++){
+    const a=(i+.5)*Math.PI*2/samples;
+    wheelLengths.push(wheelLengths[i]+Math.hypot(46*Math.sin(a),32*Math.cos(a))*Math.PI*2/samples);
+  }
+  const driver=rideSeat(jeep,-.38,5.71,-1.29,5,1.25,Math.PI/2);
+  add(driver,CYL(.58,.58,.12,10),0x246963,0,2.45,.074,false);
+  add(driver,CYL(.43,.49,.28,10),0xd5ad61,0,2.51,0,false);
+  parkHoop(jeep,.43,6.36,-1.29,.58,.083,0x292b26).rotation.y=Math.PI/2;
+  parkTrim(jeep,1.01,6.33,-1.29,1.19,.109,.11,0x344140);
+  const passenger=rideSeat(jeep,-4.39,5.71,1.18,4,1.29,Math.PI/2);
+  const gaze=parkNode(passenger,0,1.55,0);gaze.userData.dynamic=true;
+  for(const m of passenger.children.slice())if(m.isMesh&&m!==gaze&&m.position.y>1.58){
+    m.position.y-=1.55;gaze.add(m);
+  }
+  for(const z of [-1.27,1.27])parkTrim(jeep,-2.97,6.21,z,.15,.13,2.44,0xf8b654);
+  jeep.scale.setScalar(.67);safari.add(jeep);
   parkParts.jeep=jeep;
-  islAnim.push(t=>{ const a = t*0.25; jeep.position.set(Math.cos(a)*46, 0, Math.sin(a)*32 - 4); jeep.rotation.y = -a - Math.PI/2; fl.rotation.y = Math.sin(t*3)*0.2; });
+  islAnim.push(t=>{
+    const a=t*.25,s=Math.sin(a),c=Math.cos(a),v=Math.hypot(46*s,32*c);
+    jeep.position.set(46*c,0,32*s-4);
+    jeep.rotation.y=Math.atan2(-32*c,-46*s);
+    const u=a/(2*Math.PI),cycle=Math.floor(u),index=(u-cycle)*samples,k=Math.floor(index);
+    const length=cycle*wheelLengths[samples]+wheelLengths[k]+(wheelLengths[k+1]-wheelLengths[k])*(index-k);
+    wheels.forEach((w,j)=>{
+      w.rotation.order='YXZ';w.rotation.y=j<2?0:-Math.atan(5.092*46*32/(v*v*v));
+      w.rotation.z=-length/(1.6*.67);
+    });
+    gaze.rotation.y=-1.05*THREE.MathUtils.smoothstep(Math.cos(2*a),-.07,.91);
+    fl.rotation.y=Math.sin(t*3)*.2;
+  });
   // keep the track clear: anything standing in the dirt ring (ellipse 43–52 × 29.5–36, centred z −4) is nudged outward past it
   safari.children.forEach(o=>{ if(!o.isGroup || o === jeep || o === arch || o === tower) return; const rx = o.position.x/47, rz = (o.position.z + 4)/32.5, r = Math.hypot(rx, rz); if(r < 0.86 || r > 1.18) return;
     const k = 1.26/r; o.position.x = rx*k*47; o.position.z = rz*k*32.5 - 4; });
@@ -6104,6 +6286,7 @@ const dorm = new THREE.Group();
       for(let w=0;w<3;w++) add(g, BOX(2.6, 3, 0.3), mat(GL), -5 + w*5, h*0.68, -6.1, false); [-5, 5].forEach(x=> add(g, BOX(2.6, 3, 0.3), mat(GL), x, 2, -6.1, false));
       add(g, BOX(1.8, 5.5, 1.8), mat(0xb5654a), 4.6, h + 1.2, -2); add(g, BOX(2.2, 0.5, 2.2), mat(0x6e4a3a), 4.6, h + 6.7, -2);
       add(g, BOX(5.4, 0.5, 2.2), mat(0xd9d4c8), 0, 0, 7.1); add(g, BOX(5.3+(k%3)*.48, 0.48, 2.45), mat(TR), 0, 5.5, 6.9); add(g, SPH(0.22, 6, 5), mat(C.gold), 1.1, 2.5, 6.4, false);
+      dormMark(g,k+1,h);
       [-5, 5].forEach(x=>{ add(g, BOX(3, 0.6, 0.7), mat(0x8a5a36), x, 1.4, 6.5); for(let k=0;k<3;k++) add(g, SPH(0.4, 6, 5), mat([0xff7fa8, 0xffd400, 0xffffff][(k + (x > 0 ? 1 : 0))%3]), x - 0.9 + k*0.9, 2.1, 6.55, false); });
       add(g, BOX(16.6, 0.5, 12.6), mat(0xcfc6b4), 0, -0.1, 0); }
   });
@@ -6120,16 +6303,27 @@ pickable(dorm, {n:'직원 숙소', c:'place', sub:'명소', cx:400/K, cz:-150/K,
   facts:[['위치','섬 북동쪽 숲'],['시설','코티지 · 본관 · 식당']]});
 
 // four-seasons flower garden just inside the gate: striped beds, low hedges and topiary
+const gardenColors=[0xffa9c9,0x98dcff,0xfff8ee,0x9e65de,0xff942f];
+function gardenTone(x,z,patch){
+  const zone=(x>0?2:0)+(z>360?1:0),u=Math.abs(x);
+  const p=patch??Math.sin(u*.37+zone*3)+Math.cos(z*.62+u*.13);
+  // Both the distant flowers and the close meshes follow the same four beds.
+  const edge=u<20.1||u>56.5;
+  if(edge&&p<-.52)return [3,0,1,4][zone];
+  if(zone===1)return p>.045?3:2;
+  if(p>1.45)return 2;
+  return [0,3,4,1][zone];
+}
 const garden = new THREE.Group();
 {
-  const spots = [], FC = [0xe2574c, 0xffd400, 0xff9fcf, 0xb07ad8, 0xffffff, 0xf39a3b].map(c=>new THREE.Color(c));
+  const spots = [], FC = gardenColors.map(c=>new THREE.Color(c));
   [-1, 1].forEach(side=>{
     for(let x=16; x<=60; x+=2.1) for(let z=348; z<=383; z+=2.1){ if(Math.abs(z - 360) < 5.6) continue;   /* the lane: the maze path and the coaster path run along z = 360 */
       const season=(side>0?2:0)+(z>360?1:0);
       const patch=Math.sin(x*.37+season*3)+Math.cos(z*.62+x*.13);
       if(Math.hypot(Math.abs(x)-38, z-375) < 6) continue;
-      const palette=[[2,4,5],[1,5,4],[0,5,1],[3,4,2]][season];
-      spots.push([side*(x+.26*Math.sin(z*2)),z+.31*Math.sin(x*1.4),FC[palette[patch<-.48?0:patch<.86?1:2]],.93+.14*patch]);
+      const tone=gardenTone(side*x,z,patch);
+      spots.push([side*(x+.26*Math.sin(z*2)),z+.31*Math.sin(x*1.4),FC[tone],.93+.14*patch]);
     }
     [346, 354.4, 365.6, 385].forEach(z=> add(garden, BOX(48, 1.6, 1.4), mat(0x4f8a3c), side*38, 0, z));
     [14, 62].forEach(x=>{ add(garden, BOX(1.4, 1.6, 8.4), mat(0x4f8a3c), side*x, 0, 350.2); add(garden, BOX(1.4, 1.6, 19.4), mat(0x4f8a3c), side*x, 0, 375.3); });
@@ -6461,7 +6655,14 @@ const carpetRide = new THREE.Group();
   add(carpetRide, new THREE.CylinderGeometry(0.6,0.6,21,12).rotateZ(Math.PI/2), mat(0x8a93a3), 0, PH, 0);
   // the arms (two per side) carry the carpet; the carpet hangs level under them
   const swing = new THREE.Group(); swing.position.y = PH; carpetRide.add(swing);
-  [-1, 1].forEach(sx=>{ [-1, 1].forEach(k=>{ add(swing, BOX(0.5, ARM, 0.7), mat(0xffd400), sx*9.4 + k*0.9, -ARM/2, 0); }); add(swing, new THREE.CylinderGeometry(.9,.9,1.9,12).rotateZ(Math.PI/2), mat(0xe2574c), sx*9.4, 0, 0); });
+  // BOX is base-anchored. The fork spans the entire drop from the axle to the rug.
+  for(const s of [-1,1]){
+    for(const k of [-1,1])add(swing,BOX(.24,ARM,.56),0xffcb44,s*9.39+k*.2,-ARM,0);
+    for(const y of [-ARM,0]){
+      add(swing,new THREE.CylinderGeometry(.53,.53,1.46,12).rotateZ(Math.PI/2),0xd05a53,s*9.12,y,0);
+      add(swing,new THREE.CylinderGeometry(.34,.34,1.58,12).rotateZ(Math.PI/2),0xffcc56,s*9.12,y,0);
+    }
+  }
   const carpet = new THREE.Group(); carpet.position.y = -ARM; swing.add(carpet);
   parkParts.carpet=carpet;
   add(carpet, BOX(17, 0.6, 5.2), mat(0x6a4bc4), 0, 0, 0);
@@ -6478,6 +6679,20 @@ const carpetRide = new THREE.Group();
     // Curl the fabric outside the seat row, below the end guard.
     parkTrim(carpet,s*8.43,.55,0,.72,.45,5.2,0xae3968).rotation.z=s*.47;
     add(carpet,new THREE.CylinderGeometry(.32,.32,5.4,10).rotateX(Math.PI/2),0xffdc7b,s*8.62,1.58,0,false);
+    const curl=parkNode(carpet,s*8.41,1.31,0);
+    for(let j=0;j<6;j++){
+      const a=j*.51;
+      const edge=parkTrim(curl,s*.472*Math.sin(a),.394-.47*Math.cos(a),0,.31,.19,4.91,j%2?0xdb5e75:0xaa3861);
+      edge.rotation.z=s*a;
+    }
+    for(const z of [-2.45,2.45])parkHoop(curl,0,.4,z,.49,.089,0xffd578,2.89).rotation.z=-1.52;
+    if(s>0)for(let i=0;i<6;i++){
+      const x=-6.5+i*2.6;
+      parkTrim(carpet,x,1.92,2.36,2.04,1.22,.094,0xb33b68);
+      for(const d of [-1,1])parkTrim(carpet,x+d*.74,1.92,2.42,.25,.25,.08,0xffd683).rotation.z=.785;
+      parkTrim(carpet,x,1.92,2.42,.72,.72,.09,0xffcf76).rotation.z=.785;
+      parkTrim(carpet,x,1.92,2.48,.46,.46,.085,0x1e868b).rotation.z=.785;
+    }
   }
   for(let r=0;r<2;r++) for(let i=0;i<6;i++){ const x = -6.5 + i*2.6, z = r ? 1.3 : -1.3;
     add(carpet, BOX(2.0, 0.5, 1.9), mat(0xffffff), x, 0.55, z); add(carpet, BOX(2.0, 1.4, 0.35), mat(0xffffff), x, 1.1, z + 0.85);
@@ -6513,10 +6728,10 @@ const swingRide = new THREE.Group();
   Object.assign(parkParts,{top,chairs});
   for(let i=0;i<16;i++){
     const a = i/16*Math.PI*2, arm = new THREE.Group(); arm.position.set(Math.cos(a)*14.5, 0, Math.sin(a)*14.5); arm.rotation.y = -a; top.add(arm);
-    const ch = new THREE.Group(); arm.add(ch);
-    add(ch, new THREE.BoxGeometry(0.15, 13, 0.15).translate(0,-6.5,0), mat(0x666666), 0, 0, -0.6, false); add(ch, new THREE.BoxGeometry(0.15, 13, 0.15).translate(0,-6.5,0), mat(0x666666), 0, 0, 0.6, false);
-    for(const z of [-.6,.6]){
-      parkHoop(arm,0,-.24,z,.38,.13,0xe7b658);
+    const hinge=parkNode(arm),ch=parkNode(hinge,0,0,0,Math.PI/2);
+    add(ch, new THREE.BoxGeometry(0.15, 13, 0.15).translate(0,-6.5,0), mat(0x666666), 0, 0, -0.68, false); add(ch, new THREE.BoxGeometry(0.15, 13, 0.15).translate(0,-6.5,0), mat(0x666666), 0, 0, 0.68, false);
+    for(const z of [-.68,.68]){
+      parkHoop(arm,z,-.24,0,.38,.13,0xe7b658);
       parkTrim(ch,0,-13.08,z,.21,.51,.23,0xe7b658);
     }
     add(ch, BOX(2.1, 0.47, 1.78), mat(i%2?0xff8253:0x2ec9cd), 0, -13.6, 0); add(ch, BOX(0.3, 1.6, 1.6), mat(i%2?0xff8253:0x2ec9cd), -0.8, -13.6, 0);
@@ -6525,7 +6740,14 @@ const swingRide = new THREE.Group();
     if(i%3)rideSeat(ch,-.14,-12.9,0,i,.81,Math.PI/2);
     chairs.push(ch);
   }
-  poweredAnim(t=>{ const sp = 0.7 + 0.3*Math.sin(t*0.2); top.rotation.y = t*0.9; top.position.y = 30 + 4*Math.sin(t*0.2); chairs.forEach(c=> c.rotation.z = 0.45*sp); });
+  poweredAnim(t=>{
+    // Integral of the changing angular speed, with a short delay in the outward lean.
+    top.rotation.y=.74*t+1.1*(1-Math.cos(.2*t));
+    top.position.y=30+4*Math.sin(t*.2);
+    const speed=.74+.22*Math.sin(.2*(t-.46));
+    const angle=Math.atan(.56*speed*speed);
+    chairs.forEach(c=>{c.parent.rotation.z=angle;});
+  });
 }
 place(swingRide, 150, -30); swingRide.scale.setScalar(0.6);
 pickable(swingRide, {n:'라이트 레볼루션', c:'ride', sub:'회전그네', cx:150, cz:-30, h:42, r:22, desc:'파란 줄무늬 지붕 아래 그네 의자가 하늘로 펼쳐지며 도는 회전그네.', facts:[['위치','관람차 언덕 아래']]});
@@ -6533,7 +6755,9 @@ pickable(swingRide, {n:'라이트 레볼루션', c:'ride', sub:'회전그네', c
 // bumper cars pavilion
 const bumper = new THREE.Group();
 {
-  add(bumper, BOX(36, 0.8, 26), mat(0x3a3f4a));
+  add(bumper, BOX(36, 0.8, 26), mat(0x3e5066));
+  for(let i=-4;i<=4;i++)parkTrim(bumper,i*3.6,.808,0,.053,.016,22,0x232f43);
+  for(let j=-3;j<=3;j++)parkTrim(bumper,0,.808,3.31*j,32,.016,.061,0x222e42);
   for(const s of [-1,1]){
     parkTrim(bumper,0,.83,s*10.65,31,.04,.24,0xf7cb63);
     parkTrim(bumper,s*15.5,.83,0,.24,.04,21.5,0xf7cb63);
@@ -6571,6 +6795,7 @@ const bumper = new THREE.Group();
     add(c,CYL(2.02,2.04,.51,24),ink,0,.12,0,false);
     hoop(c,0,.46,0,1.977,.363,0x161b27).rotation.x=Math.PI/2;
     hoop(c,0,.69,0,2.15,.063,metal).rotation.x=Math.PI/2;
+    hoop(c,0,.628,0,2.255,.068,col).rotation.x=Math.PI/2;
     hoop(c,0,.829,0,1.87,.099,ivory).rotation.x=Math.PI/2;
     add(c,CYL(1.86,1.94,.33,24),col,0,.63,0,false);
     add(c,CYL(1.47,1.53,.14,20),ink,0,.89,0,false);
@@ -6659,12 +6884,13 @@ pickable(bumper, {n:'범퍼 아레나', c:'ride', sub:'범퍼카', cx:-78/K, cz:
 
 // food court by the lake
 const food = new THREE.Group();
+const foodStand=parkNode(food,4.8,0,0);
 {
-  add(food, BOX(22, 10, 10), mat(0xfff3d6), 0, 0, -12);
-  add(food, BOX(23, 1.4, 11), mat(0xf39a3b), 0, 10, -12);
-  add(food, new THREE.PlaneGeometry(16, 3), new THREE.MeshBasicMaterial({map:signTex('FOOD COURT', {bg:'#f39a3b', fg:'#ffffff', size:70, w:512, h:96})}), 0, 8, -6.9, false);
+  add(foodStand, BOX(22, 10, 10), mat(0xfff3d6), 0, 0, -12);
+  add(foodStand, BOX(23, 1.4, 11), mat(0xf39a3b), 0, 10, -12);
+  add(foodStand, new THREE.PlaneGeometry(16, 3), new THREE.MeshBasicMaterial({map:signTex('FOOD COURT', {bg:'#f39a3b', fg:'#ffffff', size:70, w:512, h:96})}), 0, 8, -6.9, false);
   for(let i=0;i<6;i++){   /* 2026-12-09: the left column stood inside the staff building wall — three columns now */
-    const x = 5.5 + (i%3)*8.75, z = 2 + Math.floor(i/3)*10, g = new THREE.Group(); g.position.set(x, 0, z); food.add(g);
+    const x = 10.55 + (i%3)*8.75, z = 2 + Math.floor(i/3)*10, g = new THREE.Group(); g.position.set(x, 0, z); food.add(g);
     add(g,CYL(.49,.72,2.43,10),0x695040);
     add(g,CYL(1.99,1.94,.28,16),0xc88854,0,2.32,0);
     for(let k=0;k<4;k++){
@@ -6677,19 +6903,41 @@ const food = new THREE.Group();
       add(g,CYL(.31,.21,.75,8),0xc84f49,1.03,2.74,.4,false);
       parkPebble(g,1.08,2.89,-.46,.48,.26,.41,0xe7a344);
     }
-    add(g, CYL(0.15, 0.15, 7, 5), mat(0xffffff), 0, 2.6, 0);
-    add(g, new THREE.ConeGeometry(4.2, 1.8, 10, 1, true).translate(0,0.9,0), new THREE.MeshLambertMaterial({map:stripeTexI(['#e2574c','#5aa0e6','#ffd400','#58b368'][i%4], '#ffffff', 10), side:THREE.DoubleSide}), 0, 8.4, 0);
+    add(g, CYL(0.15, 0.15, 7+(i%3===0?1.9:0), 5), mat(0xffffff), 0, 2.6, 0);
+    add(g, new THREE.ConeGeometry(4.2, 1.8, 10, 1, true).translate(0,0.9,0), new THREE.MeshLambertMaterial({map:stripeTexI(['#e2574c','#5aa0e6','#ffd400','#58b368'][i%4], '#ffffff', 10), side:THREE.DoubleSide}), 0, 8.4+(i%3===0?1.9:0), 0);
+    const rim=8.4+(i%3===0?1.9:0);
+    for(let q=0;q<10;q++){
+      const rib=parkNode(g,0,rim,0,q*Math.PI/5);
+      parkTrim(rib,0,.14,3.76,.11,.12,.83,parkLights.cream).rotation.x=.408;
+    }
+    add(g,CYL(1.83,1.83,.038,16),parkLights.oak,0,2.601,0,false);
+    for(const z of [-1.06,-.54,.54,1.06])parkTrim(g,0,2.64,z,2*Math.sqrt(3.3-z*z),.01,.034,0xab6d49);
   }
 }
 { /* detail pass 2 2026-12-09: the kiosk was a box with a slab on it; a serving window and counter, an awning, side windows, a back door, roof plant */
   const GL = 0xbfe6ff, TR = 0xf39a3b;
-  add(food, BOX(22.6, 0.6, 10.6), mat(0xcfc6b4), 0, -0.05, -12);
-  add(food, BOX(16.6, 4, 0.3), mat(0xffffff), 0, 2.4, -6.95); add(food, BOX(15.6, 3.2, 0.3), mat(0x3a2a20), 0, 2.8, -6.88, false); add(food, BOX(17.4, 0.5, 1.8), mat(0xf4efe4), 0, 2.4, -6.1);
-  add(food, BOX(20, 0.3, 3.2), new THREE.MeshLambertMaterial({map:stripeTexI('#f39a3b', '#ffffff', 10)}), 0, 6.1, -5.6).rotation.x = 0.22;
-  [-6, -2, 2, 6].forEach((x,i)=>{ add(food, CYL(0.45, 0.35, 1, 8), mat([0xe2574c, 0xffd400, 0x58b368, 0x5aa0e6][i]), x, 2.9, -6); });
-  [-1, 1].forEach(s=>{ add(food, BOX(0.3, 3.6, 4.6), mat(0xffffff), s*11.05, 3.6, -12); add(food, BOX(0.3, 3, 4), mat(GL), s*11.12, 3.9, -12, false); });
-  add(food, BOX(4, 7, 0.3), mat(0xffffff), 5, 0, -17.05); add(food, BOX(3.2, 6.4, 0.3), mat(0x8a5a36), 5, 0, -17.12, false); add(food, BOX(3, 2.4, 2.4), mat(0xc9a36a), -5, 0, -18.4); add(food, CYL(1, 1, 2.8, 10), mat(0x58b368), -1, 0, -18.2);
-  add(food, BOX(4, 1.8, 3), mat(0xd9dde3), -6, 11.4, -13); add(food, CYL(0.5, 0.5, 3, 8), mat(0x8a93a3), 7, 11.4, -14); add(food, CYL(0.75, 0.75, 0.4, 8), mat(0x4a5360), 7, 14.4, -14);
+  add(foodStand, BOX(22.6, 0.6, 10.6), mat(0xcfc6b4), 0, -0.05, -12);
+  add(foodStand, BOX(16.6, 4, 0.3), mat(0xffffff), 0, 2.4, -6.95); add(foodStand, BOX(15.6, 3.2, 0.3), mat(0x3a2a20), 0, 2.8, -6.88, false); add(foodStand, BOX(17.4, 0.5, 1.8), mat(0xf4efe4), 0, 2.4, -6.1);
+  add(foodStand, BOX(20, 0.3, 3.2), new THREE.MeshLambertMaterial({map:stripeTexI('#f39a3b', '#ffffff', 10)}), 0, 6.1, -5.6).rotation.x = 0.22;
+  [-6, -2, 2, 6].forEach((x,i)=>{ add(foodStand, CYL(0.45, 0.35, 1, 8), mat([0xe2574c, 0xffd400, 0x58b368, 0x5aa0e6][i]), x, 2.9, -6); });
+  parkTrim(foodStand,0,4.39,-6.57,.29,3.67,.38,0xe9b078);
+  for(const s of [-1,1]){
+    parkTrim(foodStand,s*4.33,2.68,-5.16,8.46,.55,.21,s<0?0xd05431:0x238478);
+    parkBoard(foodStand,s*4.33,2.45,-5.018,3.54,1.33,s<0?'주문':'수령',s<0?'#ac391f':'#106359');
+    const token=parkNode(foodStand,s*9.45,8.09,-6.81);
+    add(token,new THREE.CylinderGeometry(1.56,1.56,.25,16).rotateX(Math.PI/2),s<0?0xb84126:0x24665d);
+    if(s<0){
+      parkTrim(token,-.35,-.34,.24,.31,1.42,.1,0xffeed8).rotation.z=-.71;
+      for(const t of [-1,1])parkPebble(token,-.86+t*.15,-.85-t*.13,.24,.33,.32,.13,0xffe4c1);
+      parkPebble(token,.3,.4,.26,.69,.72,.31,0xffb545);
+    }else for(let j=-1;j<=1;j++){
+      parkTrim(token,j*.47,.07,.24,.31,1.82,.29,0xffac4b).rotation.z=-j*.22;
+      parkTrim(token,j*.47,.07,.4,.09,1.79,.08,0xffdd82).rotation.z=-j*.22;
+    }
+  }
+  [-1, 1].forEach(s=>{ add(foodStand, BOX(0.3, 3.6, 4.6), mat(0xffffff), s*11.05, 3.6, -12); add(foodStand, BOX(0.3, 3, 4), mat(GL), s*11.12, 3.9, -12, false); });
+  add(foodStand, BOX(4, 7, 0.3), mat(0xffffff), 5, 0, -17.05); add(foodStand, BOX(3.2, 6.4, 0.3), mat(0x8a5a36), 5, 0, -17.12, false); add(foodStand, BOX(3, 2.4, 2.4), mat(0xc9a36a), -5, 0, -18.4); add(foodStand, CYL(1, 1, 2.8, 10), mat(0x58b368), -1, 0, -18.2);
+  add(foodStand, BOX(4, 1.8, 3), mat(0xd9dde3), -6, 11.4, -13); add(foodStand, CYL(0.5, 0.5, 3, 8), mat(0x8a93a3), 7, 11.4, -14); add(foodStand, CYL(0.75, 0.75, 0.4, 8), mat(0x4a5360), 7, 14.4, -14);
 }
 place(food, 330, -50, -0.6); food.scale.setScalar(0.6);
 pickable(food, {n:'푸드코트', c:'shop', sub:'식당', cx:330, cz:-50, h:14, r:20, desc:'직원 숙소 옆 푸드코트. 파라솔 아래에서 도로치킨과 츄러스를 먹으며 쉬어 갈 수 있습니다.', facts:[['위치','직원 숙소 남쪽']]});
@@ -6725,6 +6973,40 @@ const cable = new THREE.Group();
       parkTrim(g,0,deck,-5.38,4.32,.3,1.25,0xefb653);
     }
     add(g, BOX(12.2, 0.7, 10.2), mat(0x2f62b8), 0, h - 1.4, 0); add(g, BOX(12.6, 0.5, 10.6), mat(0xcfc6b4), 0, -0.1, 0); add(g, BOX(3.4, 1.4, 2.6), mat(0xd9dde3), -3.4, h + 1.2, -2.6); add(g, CYL(0.12, 0.12, 4, 5), mat(0x8a93a3), 4.6, h + 1.2, -4);
+    const high=deck<6;
+    if(!high){
+      const lobby=parkNode(g,0,.4,5.18);
+      parkTrim(lobby,-2.44,2.67,0,4.1,5.42,.49,0x21436e);
+      for(const s of [-1,1]){
+        parkTrim(lobby,-2.44+s*.84,2.2,.28,1.61,4.36,.12,0x87b4c8);
+        parkTrim(lobby,-2.44+s*.84,2.82,.36,.94,1.64,.07,0x254361);
+        parkTrim(lobby,-2.44+s*.21,4.93,.31,.14,.69,.14,0xffcd54).rotation.z=s*.81;
+      }
+      parkTrim(lobby,-2.44,5.93,.57,5.02,.3,1.59,0x2c67a6);
+      parkTrim(lobby,-2.44,.03,.56,4.64,.22,1.78,0xe6cf9b);
+      parkTrim(lobby,2.63,3.37,.06,5.16,3.49,.25,0x1f466e);
+      parkTrim(lobby,2.63,3.9,.22,3.09,.085,.074,0xffefce);
+      for(const s of [-1,1]){
+        parkHoop(lobby,2.63+s*1.45,3.9,.32,.29,.114,s>0?0xff9365:0xffd454);
+        parkBoard(lobby,2.63+s*1.21,2.64,.22,2.4,.94,s>0?'관람차':'광장','#1f466e');
+      }
+    }
+    for(const s of [-1,1]){
+      const fascia=parkNode(g,0,h+.63,s*6.04,s>0?0:Math.PI);
+      parkTrim(fascia,0,0,0,10.1,1.93,.28,0xffd28b);
+      parkBoard(fascia,0,0,.17,9.78,1.64,high?'언덕역  ·  관람차':'광장역','#244e83');
+      parkTrim(g,0,deck+.227,s*4.45,12.55,.052,1.12,high?0xffca59:0x4ec6c7);
+      if(high){
+        const sideWall=parkNode(g,s*7.06,h+.56,0,s*Math.PI/2);
+        parkTrim(sideWall,0,0,0,9,1.94,.28,0x254c7e);
+        parkBoard(sideWall,1.1,0,.18,6.42,1.74,s>0?'관람차 →':'← 관람차','#254c7e');
+        parkHoop(sideWall,-3.15,.17,.17,.64,.09,0xffd255);
+        for(let j=0;j<4;j++)parkTrim(sideWall,-3.15,.17,.17,.077,1.32,.1,0xffd255).rotation.z=j*Math.PI/4;
+        for(const a of [-1,1])parkTrim(sideWall,-3.15+a*.23,-.39,.22,.11,1.12,.15,0xfff4c9).rotation.z=a*.43;
+        for(const x of [-6,-4.5,-3])parkTrim(g,x,deck+.78,s*5.12,.12,1.35,.14,0x21568c);
+        parkTrim(g,-4.5,deck+1.4,s*5.12,3.21,.15,.21,0xf5ae38);
+      }
+    }
     return g; };
   const dir = Bv.clone().sub(A), rot = -Math.atan2(dir.z, dir.x);
   station(A, 18, rot); station(Bv, 10, rot);
@@ -7460,11 +7742,32 @@ const obsTower = new THREE.Group();
   for(let i=0;i<12;i++){
     const a=i*Math.PI/6;
     parkTrim(cab,Math.cos(a)*11,0,Math.sin(a)*11,.22,5.87,.22,0xf0eaff);
-    parkPebble(cab,Math.cos(a)*10.44,3.45,Math.sin(a)*10.44,2.98,1.14+(i%3)*.43,2.98,0xe8e6ff);
+    if(!(i%2)){
+      const puff=parkNode(cab,Math.cos(a)*10.49,5.08,Math.sin(a)*10.49,Math.PI/2-a);
+      for(const s of [-1,0,1]){
+        const cloud=add(puff,SPH(s?1.36:1.92,11,7),s?0xe3eaff:0xfcf9fe,s*1.72,s?-.22:.46,0,false);
+        cloud.scale.set(1.15,.89,.93);
+      }
+    }
   }
   parkHoop(cab,0,-2.15,0,11.42,.17,0xfdd690).rotation.x=Math.PI/2;
   for(let i=0;i<10;i++){ const a = i/10*Math.PI*2; rider(cab, Math.cos(a)*8.5, -2, Math.sin(a)*8.5, i, 0.85, -a + Math.PI/2); }
   poweredAnim(t=>{ const ph = (t % 40)/40, h = ph < 0.4 ? ph/0.4 : ph < 0.6 ? 1 : 1 - (ph - 0.6)/0.4; cab.position.y = 8 + easeIO(clamp01(h))*76; cab.rotation.y = t*0.15; });
+  const elevator=parkNode(obsTower,0,3,3.97);
+  for(const s of [-1,1]){
+    parkTrim(elevator,s*.75,2.33,0,1.39,4.57,.1,0x6684a5);
+    parkWindow(elevator,s*.77,2.6,.14,1.05,1.88,0x342560,0x9bd7ea);
+    parkTrim(elevator,s*1.65,2.43,.12,.21,4.92,.35,0xffd17c);
+  }
+  parkTrim(elevator,0,5.21,.12,3.66,.81,.34,0x31255c);
+  const floorLights=[-1,0,1].map(i=>{
+    add(elevator,SPH(.26,9,7),0x14193b,i*.99,5.21,.29,false);
+    const lamp=add(elevator,SPH(.25,9,7),glowMat(0xacfad1),i*.99,5.21,.4,false);
+    lamp.userData.dynamic=true;return lamp;
+  });
+  poweredAnim(()=>floorLights.forEach((lamp,i)=>{
+    lamp.visible=PARK_ON&&!simOn&&i===Math.round((cab.position.y-8)/38);
+  }));
 }
 place(obsTower, -78, -40);   // clear of the windmill path (it used to stand on it)
 pickable(obsTower, {n:'클라우드 타워', c:'ride', sub:'전망 타워', cx:-78, cz:-40, h:100, r:12, desc:'둥근 유리 전망실이 천천히 돌며 90m 높이까지 올라가는 타워. 꼭대기에서는 섬과 바다가 한눈에 보입니다.', facts:[['높이','약 100m']]});
@@ -7504,6 +7807,11 @@ const maze = new THREE.Group(); let MAZE = null;
   parkParts.maze=ag;
     [-3.9, 3.9].forEach(x=>{ add(ag, CYL(0.45, 0.55, 6.6, 8), mat(0x6e4a2f), x, 0, 0); add(ag, CYL(0.12, 0.12, 1, 5), mat(0x3a2a1c), x, 4.4, 1); add(ag, SPH(0.5, 8, 6), glowMat(0xfff0b8), x, 4, 1, false); });
     add(ag, BOX(9.6, 1.7, 0.6), mat(0x8a5a36), 0, 6, 0); add(ag, BOX(10.4, 0.4, 1.2), mat(0x5a3e28), 0, 7.7, 0);
+    for(const x of [-3.9,3.9]){
+      add(ag,CYL(.78,.87,.48,8),0x603f34,x,0,0);
+      add(ag,CYL(.72,.77,.47,8),parkLights.amber,x,.47,0,false);
+      add(ag,CYL(.66,.73,.19,8),0x5d3840,x,.94,0);
+    }
     for(let k=-5;k<=5;k++)parkPebble(ag,k*.93,8.22+1.5*Math.cos(k*.32),0,1.23,1.04,1.13,[0x4b8b43,0x74ab49,0x3d7638][Math.abs(k)%3]);
     for(const s of [-1,1])for(let k=0;k<6;k++)parkPebble(ag,s*(4.34+.42*Math.cos(k)),1+k,0,.89,1.26,.6,k%2?0x7aac3c:0x498644);
     for(let k=0;k<24;k++){
@@ -7569,16 +7877,86 @@ const village = new THREE.Group();
       parkTrim(windowFrame,0,17.38,4.86,2.09,2.04,.1,0xffd98a);
       parkTrim(windowFrame,0,17.38,4.97,.18,2.16,.16,0x9f6939);
       parkTrim(windowFrame,0,16.13,4.93,2.98,.23,1.19,0x915627);
+      parkTrim(windowFrame,0,18.69,4.86,2.87,.21,.89,0x633e2e);
+      if(i%2===0)for(const s of [-1,1]){
+        parkTrim(windowFrame,s*1.46,17.37,4.9,.65,2.14,.18,0x256756).rotation.y=-s*.57;
+        for(const y of [16.7,17.96])parkTrim(windowFrame,s*1.46,y,5.02,.69,.11,.19,0x3d9178).rotation.y=-s*.57;
+      }
     }
-    for(let k=0;k<7;k++) add(h, BOX(1.6, 0.3, 0.8), mat(0x9a6b45), 3.4, 1 + k*1.9, 0).rotation.z = 0.1;
-    for(let k=0;k<4;k++){ const vc = new THREE.CatmullRomCurve3([new THREE.Vector3(Math.cos(k)*7, 14, Math.sin(k)*7), new THREE.Vector3(Math.cos(k)*7.4, 9, Math.sin(k)*7.4), new THREE.Vector3(Math.cos(k)*7.2, 5, Math.sin(k)*7.2)]); add(h, new THREE.TubeGeometry(vc, 8, 0.2, 4), mat(0x4f8a3c), 0, 0, 0, false); }
+    const sign=parkNode(h,0,16.8,4.96);
+    add(sign,new THREE.CircleGeometry(.59,12),0x412b21,0,0,0,false);
+    parkHoop(sign,0,0,.02,.58,.07,0xf1bf71);
+    if(i===0){
+      parkPebble(sign,0,.04,.07,.24,.43,.06,0xabdf70).rotation.z=-.58;
+      parkTrim(sign,0,0,.144,.045,.81,.045,0x497943).rotation.z=-.58;
+    }else if(i===1){
+      for(const s of [-1,1])parkPebble(sign,.15*s,-.08,.08,.2,.22,.06,0xff7543);
+      parkPebble(sign,.1,.23,.095,.19,.11,.055,0x8ac462);
+    }else if(i===2){
+      for(const r of [.17,.36])parkHoop(sign,0,0,.09,r,.044,0xffce86);
+    }else{
+      parkPebble(sign,0,0,.1,.26,.22,.05,0x6ed0d8);
+      parkPebble(sign,.18,.14,.1,.14,.15,.06,0xf5fff1);
+      parkPebble(sign,.36,.14,.11,.11,.058,.04,0xffb255);
+      parkTrim(sign,-.25,.1,.11,.33,.1,.05,0x68b6be).rotation.z=-.65;
+    }
+    parkPebble(h,.63,16,4.81,.114,.115,.135,0xffba41);
+    const stairs=parkNode(h,0,0,0,[Math.PI,1.2,-.33,Math.PI][i]);
+    for(const s of [-1,1]){
+      parkBeam(stairs,new THREE.Vector3(s*.92,.12,10.77),new THREE.Vector3(s*.92,14.91,6.99),.127,0x643c25);
+      parkTrim(stairs,s*.92,15.41,6.99,.27,1.91,.27,0x6d3f27);
+      parkCord(stairs,[[s*.92,16.23,7],[s*2.3,15.96,6.38],[s*3.11,16.05,5.93]],.078,0xffc679);
+      parkTrim(stairs,s*3.11,15.46,5.93,.2,1.62,.2,0x805035);
+      parkCord(stairs,[[s*3.11,14.75,5.93],[s*3.43,13.46,5.54],[s*3.04,11.39,5.88],[s*3.61,8.85,5.01]],.104,0x468345);
+      for(let j=0;j<5;j++)parkPebble(stairs,s*(3.26+.22*Math.sin(j)),13.53-j*.95,5.57+.31*Math.sin(j),.36,.49,.15,j%2?0x6aaf45:0x3e8548).rotation.z=s*.76;
+    }
+    for(let k=0;k<16;k++){
+      const y=.61+k*.94;
+      parkTrim(stairs,0,y,10.8-y*.256,1.97,.196,.516,0xd99c58);
+    }
   });
-  [[0,1],[0,2],[0,3]].forEach(([a,b])=>{ const A = new THREE.Vector3(houses[a][0], 14.5, houses[a][1]), Bv = new THREE.Vector3(houses[b][0], 14.5, houses[b][1]), M = A.clone().lerp(Bv, 0.5); M.y -= 3;
-    const c = new THREE.QuadraticBezierCurve3(A, M, Bv); c.getPoints(14).forEach((p,i,arr)=>{ if(i===arr.length-1) return; const q = arr[i+1]; const pl = add(village, BOX(1.2, 0.3, 3), mat(0x9a6b45), (p.x+q.x)/2, (p.y+q.y)/2, (p.z+q.z)/2, false); pl.lookAt(q.x, q.y, q.z); pl.rotateY(Math.PI/2); }); });
+  for(const [x,z] of houses.slice(1)){
+    const axis=new THREE.Vector3(x,0,z),len=axis.length(),n=Math.ceil((len-12.66)/.93);
+    const span=parkNode(village,0,0,0,Math.atan2(x,z));
+    const pt=(side,u,h)=>new THREE.Vector3(side,14.72+h-4.76*u*(1-u),6.33+(len-12.66)*u);
+    for(let j=0;j<n;j++){
+      const p=pt(0,j/n,0),q=pt(0,(j+1)/n,0);
+      const m=parkTrim(span,0,(p.y+q.y)/2,(p.z+q.z)/2,3.22,.21,p.distanceTo(q)-.039,j%3?0xb87843:0xde9c58);
+      m.rotation.x=-Math.atan2(q.y-p.y,q.z-p.z);
+    }
+    for(const s of [-1,1]){
+      for(const y of [-.13,.81,1.62]){
+        const points=Array.from({length:13},(_,k)=>pt(s*1.38,k/12,y));
+        add(span,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),28,y<0?.139:.076,5),0x704129,0,0,0,false);
+      }
+      for(let j=0;j<=8;j++){
+        const p=pt(s*1.38,j/8,0);
+        parkTrim(span,p.x,p.y+.79,p.z,j%8?.099:.261,1.96,j%8?.108:.273,j%8?0xf2c368:0x733f24);
+        if(!j||j===8)parkPebble(span,p.x,p.y+1.86,p.z,.213,.193,.219,0xffbf64);
+      }
+    }
+  }
   for(let i=0;i<18;i++){ const a = rr()*Math.PI*2, r = 6 + rr()*(i%3?29:8), s = 0.6 + rr()*1.2;
     add(village, CYL(0.3*s, 0.4*s, 1.6*s, 6), mat(0xf4ecdc), Math.cos(a)*r, 0, Math.sin(a)*r);
     add(village, new THREE.SphereGeometry(1.2*s, 10, 6, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshLambertMaterial({color:[0x7fd7ff, 0xb9a6ff, 0x9dffb0][i%3], emissive:[0x2a8ab8, 0x6a4bc4, 0x2f9d63][i%3], emissiveIntensity:0.8}), Math.cos(a)*r, 1.6*s, Math.sin(a)*r, false); }
-  add(village, CYL(5, 5, 0.6, 16), mat(0x8a6243), 6, 0, 8); add(village, CONE(2, 3, 6), glowMat(0xffa53b), 6, 0.6, 8, false);
+  const pit=parkNode(village,6,0,8);
+  add(pit,CYL(3.26,3.55,.47,16),0x77503a);
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    parkPebble(pit,2.74*Math.sin(a),.57,2.74*Math.cos(a),.89,.59,.69,i%3?0x876e5a:0xa49179).rotation.y=a;
+  }
+  for(let i=0;i<5;i++){
+    const log=parkNode(pit,0,.87+i%2*.23,0,i*1.26);
+    add(log,new THREE.CylinderGeometry(.34,.38,3.86,8).rotateX(Math.PI/2),0x60311e,0,0,0,false);
+    for(const s of [-1,1])add(log,new THREE.CircleGeometry(.27,8),0xf3b865,0,0,s*1.94,false).rotation.y=s<0?Math.PI:0;
+  }
+  const flame=parkNode(pit,0,1.14,0);flame.userData.dynamic=true;
+  for(let i=0;i<7;i++){
+    const a=i*2.4;
+    add(flame,CONE(i?.61:.88,i?1.37+(i%3)*.31:2.59,6),glowMat(i%2?0xff8430:0xffba47),i?.87*Math.sin(a):0,0,i?.87*Math.cos(a):0,false).rotation.z=.27*Math.cos(a);
+  }
+  add(flame,CONE(.65,1.2,6),glowMat(0xffee9f),0,-.02,1,false);
+  if(!reduce)poweredAnim(t=>{flame.scale.y=1+.086*Math.sin(5.11*t)+.053*Math.cos(8.4*t);});
 }
 place(village, -262, -2); village.scale.setScalar(1.9);   // further left with the canopy (user, 2026-10-28)   // the old safari lot, grown to fill it (user, 2026-10-28)
 pickable(village, {n:'트리하우스 빌리지', c:'place', sub:'숲 속', cx:-262, cz:-2, h:32, r:34,
@@ -7616,7 +7994,7 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
     [[4, 0], [9, 0.3], [6.4, -0.2]].forEach(([x, r], i)=>{ const c = new THREE.Group(); c.position.set(x, i === 2 ? 2.7 : 0, -28 - (i === 1 ? 0.6 : 0)); c.rotation.y = r; g.add(c); add(c, BOX(4, 2.6, 2.6), mat(0x1d1d22)); add(c, BOX(4.1, 0.25, 2.7), mat(0xb8bcc4)); add(c, BOX(4.1, 0.25, 2.7), mat(0xb8bcc4), 0, 2.45, 0); });
     add(g, new THREE.CylinderGeometry(1.5, 1.5, 1.4, 14).rotateX(Math.PI/2), mat(0x9a6b45), 16, 1.5, -27); add(g, new THREE.CylinderGeometry(0.7, 0.7, 1.5, 10).rotateX(Math.PI/2), mat(0x23262e), 16, 1.5, -27);
   }
-  const ledTex = canvasTex(512, 256, c=>{ const gr = c.createLinearGradient(0,0,512,256); gr.addColorStop(0,'#6a4bc4'); gr.addColorStop(0.5,'#e8622c'); gr.addColorStop(1,'#1f6297'); c.fillStyle = gr; c.fillRect(0,0,512,256); c.fillStyle = '#ffffff'; const title='DOROLAND LIVE';let fontSize=72;c.font=`bold ${fontSize}px sans-serif`;fontSize=Math.min(fontSize,fontSize*464/c.measureText(title).width);c.font=`bold ${fontSize}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(title,256,128); });
+  const ledTex = canvasTex(512, 256, c=>{ const gr = c.createLinearGradient(0,0,512,256); gr.addColorStop(0,'#6a4bc4'); gr.addColorStop(0.5,'#e8622c'); gr.addColorStop(1,'#1f6297'); c.fillStyle = gr; c.fillRect(0,0,512,256); c.fillStyle = '#ffffff'; const title='DOROLAND LIVE';let fontSize=72;c.font=`bold ${fontSize}px sans-serif`;fontSize=Math.min(fontSize,fontSize*316/c.measureText(title).width);c.font=`bold ${fontSize}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(title,256,96); });
   add(g, new THREE.PlaneGeometry(30, 12), new THREE.MeshBasicMaterial({map:ledTex}), 0, 12, -22.4, false);
   [-21, 21].forEach(x=>{ add(g, BOX(3, 26, 3), mat(0xb8457f), x, 3, -6); add(g, BOX(3.4, 1.2, 3.4), mat(C.gold), x, 29, -6); });
   add(g, BOX(46, 3, 3.4), mat(0xb8457f), 0, 29, -6);
@@ -7627,9 +8005,20 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
     const h = new THREE.Group(); h.position.set(-15 + i*5, 25, -2); g.add(h); add(h, CYL(0.8, 1.1, 1.8, 8).rotateX(Math.PI), glowMat(col), 0, 0, 0, false);
     const beam=add(h, new THREE.ConeGeometry(4, 22, 12, 1, true).translate(0, -11, 0), new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:0.12, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}), 0, 0, 0, false); beam.userData.dynamic=true;heads.push({h,beam}); }
   [-24, 24].forEach(x=>{ for(let k=0;k<3;k++) add(g, BOX(3.6, 2.6, 3), mat(0x1d1d22), x, 3 + k*2.7, -10 + k*0.4); add(g, BOX(5, 3, 4), mat(0x1d1d22), x, 0, -6); });
-  for(let i=0;i<5;i++) rider(g, -8 + i*4, 3.3, -14 + (i%2)*3, i, 0.9, Math.PI);
-  add(g, CYL(0.15, 0.15, 3, 5), mat(0x3a3f4a), 0, 3.3, -8); add(g, SPH(0.35, 6, 5), mat(0x222222), 0, 6.3, -8);
+  const apron=new THREE.CylinderGeometry(8.21,8.36,.38,32,1,false,-Math.PI/2,Math.PI);
+  const riser=add(g,apron,0x6e3047,0,3.49,-11.6,false);riser.scale.z=.757;
+  const lip=parkHoop(g,0,3.68,-11.6,8.177,.094,0xffca6c,Math.PI);lip.rotation.x=Math.PI/2;lip.scale.y=.757;
+  for(let i=0;i<5;i++){
+    const x=(i-2)*3.31,z=-7.94-Math.abs(i-2)*1.13;
+    const player=rider(g,x,3.68,z,i,1.19,-x*.052);
+    player.userData.armL.rotation.x=i===2?-1.21:-1.49;
+    player.userData.armR.rotation.x=i%2?-2.17:-1.27;
+  }
+  add(g,CYL(.073,.096,2.31,7),0x3a3f4a,0,3.68,-7.18);
+  add(g,CYL(.46,.49,.07,12),0x242a35,0,3.68,-7.18);
+  add(g,SPH(.16,8,6),0x222222,0,5.99,-7.28);
   const SC = [0x5aa0e6, 0xe2574c, 0xffd400, 0x58b368];
+  const audience=parkAudience(g);
   for(let r=0;r<9;r++){
     const R = 16 + r*3.1, n = 14 + r*3, h = 0.6 + r*0.85;
     for(let k=0;k<n;k++){ const a = -0.78 + 1.56*k/(n-1), x = Math.sin(a)*R, z = -14 + Math.cos(a)*R;
@@ -7637,18 +8026,45 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
       const st = add(g, BOX(2.6, h, 2.6), mat(0xe2dccd), x, 0, z); st.rotation.y = a;
       const seat = add(g, BOX(2.2, 0.5, 1.2), mat(SC[r%4]), x, h, z); seat.rotation.y = a;
       const back = add(g, BOX(2.2, 1.2, 0.3), mat(SC[r%4]), x + Math.sin(a)*0.5, h + 0.5, z + Math.cos(a)*0.5); back.rotation.y = a;
-      if((k + r) % 3) rider(g, x, h + 0.5, z, k + r, 0.6, a + Math.PI); }
-    if(r % 3 === 2) for(let k=0;k<=n;k+=2){ const a = -0.78 + 1.56*k/n, x = Math.sin(a)*(R + 1.5), z = -14 + Math.cos(a)*(R + 1.5); add(g, CYL(0.08, 0.08, 1, 5), mat(0x3a3f4a), x, h + 0.85, z); }
+      if((k + r) % 3) {
+        const guest=rideSeat(audience,x-Math.sin(a)*.19,h+.51,z-Math.cos(a)*.19,k+r,.773,a+Math.PI);
+        guest.userData.armL.rotation.x=guest.userData.armR.rotation.x=-.958;
+      }; }
+    if(r % 3 === 2) for(let k=0;k<=n;k+=2){ const a = -0.78 + 1.56*k/n, x = Math.sin(a)*(R + 1.5), z = -14 + Math.cos(a)*(R + 1.5); if(Math.abs(a)<.09||Math.abs(Math.abs(a)-.42)<.073)continue;add(g, CYL(0.08, 0.08, 1, 5), mat(0x3a3f4a), x, h + 0.85, z); }
   }
-  for(let i=0;i<9;i++){ const a = -0.9 + 1.8*i/8, x = Math.sin(a)*44, z = -14 + Math.cos(a)*44; add(g, CYL(0.2, 0.25, 7, 8), mat(0x2f3540), x, 0, z); add(g, SPH(0.55, 8, 6), glowMat(0xfff0b8), x, 7.2, z, false); }
+  for(let i=0;i<9;i++){ const a = -0.9 + 1.8*i/8, x = Math.sin(a)*44, z = -14 + Math.cos(a)*44; if(Math.abs(a)<.09||Math.abs(Math.abs(a)-.42)<.073)continue;add(g, CYL(0.2, 0.25, 7, 8), mat(0x2f3540), x, 0, z); add(g, SPH(0.55, 8, 6), glowMat(0xfff0b8), x, 7.2, z, false); }
   add(g, BOX(6, 5, 5), mat(0xf4efe4), 0, 0, 33); add(g, BOX(6.6, 0.4, 5.6), mat(0xb8457f), 0, 5, 33);
-  add(g, new THREE.PlaneGeometry(5.4, 1.2), new THREE.MeshBasicMaterial({map:signTex('입장권', {bg:'#ffffff', fg:'#b8457f', size:64, w:384, h:90})}), 0, 3.6, 35.6, false);
+  parkTrim(g,0,5.34,35.72,5.36,1.46,.26,0xf5c566);
+  parkBoard(g,0,5.34,35.87,5.11,1.22,'입장권','#902553');
+  parkWindow(g,0,2.57,35.61,4.89,2.92,0x962e5d,0x29243f);
+  parkTrim(g,0,1.33,36.04,5.14,.27,1.01,0xffc267);
+  for(const x of [-1.76,1.76])parkTrim(g,x,2.57,35.85,.14,2.74,.13,0xf5ca7c);
+  for(let j=0;j<4;j++)parkTrim(g,1.03,1.51+j*.087,36.19,.88,.084,.36,j%2?0xf2c7ca:0xe15579);
+  for(const a of [-.42,0,.42]){
+    const aisle=parkNode(g,0,0,-14,a);
+    for(let r=0;r<9;r++){
+      const h=.6+.85*r,z=16+r*3.1,width=r<3?1.16:2;
+      parkTrim(aisle,0,h/2,z,width,h,3.1,0xab948c);
+      parkTrim(aisle,0,h+.017,z-1.48,width,.041,.16,0xffda85);
+    }
+    if(!a){
+      for(const s of [-1,1]){
+        parkTrim(aisle,s*8.41,3.79,40.64,.48,7.24,1.44,0xb78c79).rotation.y=s*.21;
+        parkTrim(aisle,s*8.41,6.83,40.64,.6,.33,1.55,0xffd489).rotation.y=s*.21;
+      }
+      continue;
+    }
+    const landing=parkNode(aisle,0,0,42.35);
+    parkSteps(landing,0,.601,0,2,6.8,8.98,15,0xb39285);
+    parkTrim(landing,0,.567,10.15,2,.13,2.51,0xdba461);
+    drawParkWalk([[Math.sin(a)*52.5,-14+Math.cos(a)*52.5],[Math.sign(a)*6,33],[Math.sign(a)*4,36]],1.69,.622,parkInlay(0xd9a56d),g,'theatre-aisle');
+  }
   poweredAnim(t=>{heads.forEach(({h,beam},i)=>{
     const active=!simOn&&(PARK_ON||RIDE_PROBE);
     beam.visible=active&&(t%18)<14;
     const beat=.5+.5*Math.sin(t*2.4+(i%2)*Math.PI);
     if(!simOn)beam.material.opacity=.018+.135*beat;
-    h.rotation.z=.28*Math.sin(t*.9+i*.46);h.rotation.x=.16*Math.cos(t*.7+i*.4);
+    h.rotation.z=.135*Math.sin(t*.9+i*.46);h.rotation.x=.51+.083*Math.cos(t*.7+i*.4);
   });});
   pickable(g, {abs:true, n:'그랜드 스테이지', c:'place', sub:'공연장', cx:-150, cz:100, h:32, r:44, desc:'LED 월과 조명 트러스를 갖춘 야외 원형 공연장. 아홉 줄 객석이 무대를 감싸고, 밤마다 도로랜드 라이브 공연이 열립니다.', facts:[['위치','중앙 광장 서쪽'],['시설','LED 월 · 조명 트러스 · 스피커 · 객석 9단']]});
 }
@@ -7730,6 +8146,18 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
   { /* detail pass 3 2026-12-09: the dome had a sign and nothing else; doors, a ticket booth, a ring of windows, a back door, a finial, steps */
     const GL = 0x9fd3f5;
     [-1.5, 1.5].forEach(x=>{ add(g, BOX(2.6, 4.8, 0.2), mat(0x7fd7ff), x, 0, 20.06, false); add(g, BOX(0.2, 2, 0.2), mat(0xffffff), x - Math.sign(x)*0.9, 1.6, 20.2, false); }); add(g, BOX(13, 0.5, 3), mat(0xcfc6b4), 0, 0, 21.4); add(g, BOX(12.6, 0.6, 6.6), mat(0x7fd7ff), 0, 9, 17);
+    for(const x of [-2.94,0,2.94])parkTrim(g,x,2.68,20.24,.16,4.41,.21,0xf8bf58);
+    parkTrim(g,0,4.89,20.24,6,.145,.22,0xffd179);
+    for(const s of [-1,1]){
+      parkTrim(g,s*1.49,.559,20.55,2.69,.06,.68,parkLights.cream);
+      parkTrim(g,s*.57,2.6,20.29,.26,2.11,.21,0x253969);
+      const panel=parkNode(g,4.54*s,2.77,20.19);
+      parkTrim(panel,0,0,0,2.19,3.39,.27,0x162243);
+      for(const a of [-1,1])for(let j=-3;j<=3;j++)parkTrim(panel,a*.89,j*.439,.16,.19,.24,.056,0xffde92);
+      for(const a of [-1,1])parkTrim(panel,0,a*.74,.16,1.27,1.31,.054,a<0?0x4271b0:0x27869c);
+      parkTrim(panel,0,.74,.21,.64,.64,.08,0xfde197).rotation.z=.785;
+      parkHoop(panel,0,-.75,.21,.38,.088,0xffe4a8);
+    }
     add(g, BOX(4.4, 4.8, 4), mat(0xffffff), 12, 0, 19); add(g, BOX(5, 0.5, 4.8), mat(0x1d2f55), 12, 4.8, 19); add(g, BOX(3, 1.8, 0.2), mat(0x2b3a5a), 12, 2, 21.05, false); add(g, BOX(3.6, 0.3, 0.9), mat(0xf4efe4), 12, 1.7, 21.3);
     for(let i=0;i<18;i++){ const a = i/18*Math.PI*2; if(Math.abs(Math.sin(a)) < 0.45 && Math.cos(a) > 0) continue; if(Math.abs(Math.sin(a)) < 0.2) continue; const w = add(g, BOX(2.6, 2, 0.4), mat(GL), Math.sin(a)*17.5, 2.6, Math.cos(a)*17.5, false); w.rotation.y = a; }
     add(g, BOX(4.4, 5.2, 0.6), mat(0xffffff), 0, 0, -17.6); add(g, BOX(3.6, 4.6, 0.6), mat(0x1d2f55), 0, 0, -17.75, false); add(g, BOX(5.4, 0.5, 2.4), mat(0xcfc6b4), 0, 0, -18.9);
@@ -7790,13 +8218,22 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
 {
   const g = at(-60, 230, 0.5);   // lawn between the boulevard and the harbour path
   add(g, BOX(16, 9, 12), mat(0xf6d3a8)); add(g, CONE(12, 6, 4).rotateY(Math.PI/4), mat(0xb8562a), 0, 9, 0);
-  /* 2026-12-09: the giant churro hung off the roof edge with its ridges sliding out of it; it now stands planted in the roof */
-  const big = new THREE.Group(); big.position.set(1.3, 14.9, 0); big.rotation.z = 0.35; big.scale.setScalar(0.62);   /* 2026-12-09: the churro was bigger than the house */ g.add(big); add(big, new THREE.CylinderGeometry(1.2, 1.2, 12, 8), mat(0xc98a4b));
-  for(let i=0;i<12;i++){
-    const a=i*Math.PI/6;
-    add(big,new THREE.CylinderGeometry(.27,.27,12.16,6),i%2?0xaa5927:0xe99d47,Math.sin(a)*1.14,0,Math.cos(a)*1.14,false);
+  const cup=parkNode(g,0,12.47,0);
+  const wrapper=new THREE.MeshLambertMaterial({map:stripeTexI('#df4741','#fff2d1',16)});
+  add(cup,CYL(2.31,1.55,3.66,24),wrapper);
+  for(const [y,r] of [[.33,1.67],[3.56,2.33]])parkHoop(cup,0,y,0,r,.157,0xffedbb).rotation.x=1.571;
+  add(cup,CYL(2.23,2.23,.11,24),0x9c481c,0,3.65,0);
+  for(const s of [-1,0,1]){
+    const stick=parkNode(cup,s*.87,2.62,s?.13:-.48);
+    stick.rotation.z=-s*.36-.074;
+    const r=.54+s*.081,h=s?5.4+s*.38:6.72;
+    add(stick,CYL(r,r,h,9),0xe79542);
+    for(let k=0;k<9;k++){
+      const a=k*Math.PI*2/9;
+      add(stick,CYL(.127,.127,h+.04,6),k%2?0xc26528:0xffb350,Math.sin(a)*r,0,Math.cos(a)*r,false);
+    }
+    for(let i=0;i<6;i++)parkPebble(stick,.31*Math.sin(i*2),1.4+i*.66,r,.071,.083,.067,0xffedd1);
   }
-  for(let j=-4;j<=5;j+=3)parkHoop(big,0,j,0,1.38,.15,0x984c23).rotation.x=Math.PI/2+.18;
   add(g, new THREE.PlaneGeometry(10, 2.4), new THREE.MeshBasicMaterial({map:signTex('츄러스 하우스', {bg:'#ffffff', fg:'#b8562a', size:60, w:384, h:90})}), 0, 6.6, 6.05, false);
   for(const s of [-1,1]){
     const table=new THREE.Group();g.add(table);table.position.set(s*9.1,0,11.4);
@@ -7819,9 +8256,16 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
     const GL = 0xbfe6ff, TR = 0xb8562a;
     add(g, BOX(16.8, 0.5, 12.8), mat(0xcfc6b4), 0, -0.1, 0); add(g, BOX(16.6, 0.5, 12.6), mat(TR), 0, 8.6, 0);
     add(g, BOX(10.6, 3.4, 0.3), mat(0xffffff), 0, 1.8, 6.05); add(g, BOX(9.8, 2.6, 0.3), mat(0x3a2a20), 0, 2.2, 6.12, false); add(g, BOX(11.4, 0.5, 1.6), mat(0xf4efe4), 0, 1.8, 6.8);
-    [-3, 0, 3].forEach((x,i)=>{ const c = add(g, new THREE.CylinderGeometry(0.22, 0.22, 2.2, 6), mat(0xc98a4b), x, 3.5, 6.9); c.rotation.z = (i - 1)*0.25; add(g, CYL(0.5, 0.35, 0.9, 8), mat(0xffffff), x, 2.3, 6.9); });
+    add(g,CYL(.5,.35,.9,8),0xffebcb,-3,2.3,6.9);
+    for(const s of [-1,0,1])add(g,CYL(.142,.14,1.66,7),0xd68737,-3+s*.18,2.77,6.9).rotation.z=-s*.24;
+    for(const s of [-1,1]){
+      add(g,CYL(.48,.38,.62,10),0xffead5,s*.55,2.3,6.87);
+      add(g,CYL(.411,.411,.054,10),s<0?0x733625:0xc73c32,s*.55,2.92,6.87);
+    }
+    parkTrim(g,3,3.13,6.87,1.55,1.63,.76,0xe09f54);
+    parkTrim(g,3,3.93,6.87,1.69,.22,.92,0xffd583);
+    parkTrim(g,3,3.21,7.28,.58,.58,.13,0xc4522d).rotation.z=.785;
     parkTrim(g,0,2.39,7.36,9.9,.26,.52,0xa6562a);
-    for(let i=-1;i<=1;i++)parkTrim(g,i*3,2.74,7.41,.89,.38,.12,0xe8663d);
     [-1, 1].forEach(s=>{ add(g, BOX(0.3, 3.6, 4.4), mat(0xffffff), s*8.05, 3, 0); add(g, BOX(0.3, 3, 3.8), mat(GL), s*8.12, 3.3, 0, false); add(g, BOX(0.3, 3, 0.3), mat(0xffffff), s*8.2, 3.3, 0, false); });
     add(g, BOX(4, 6.6, 0.3), mat(0xffffff), -3, 0, -6.05); add(g, BOX(3.2, 6, 0.3), mat(0x8a5a36), -3, 0, -6.12, false); add(g, SPH(0.22, 6, 5), mat(C.gold), -1.9, 3, -6.35, false);
     add(g, BOX(2.6, 2.2, 2.2), mat(0xc9a36a), 3.4, 0, -7.6); add(g, BOX(2.2, 1.8, 2), mat(0xb98f62), 3.2, 2.2, -7.6); add(g, BOX(4, 3, 0.3), mat(GL), 4, 3.6, -6.1, false);
@@ -7854,7 +8298,16 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
   add(arm, new THREE.BoxGeometry(1, 22, 1).translate(0, -11, 0), mat(0xffd400));
   const disc = new THREE.Group(); disc.position.y = -22; arm.add(disc);
   Object.assign(parkParts,{arm,disc});
-  add(disc, CYL(7, 7, 1, 24), mat(0xb07ad8)); for(let i=0;i<12;i++){ const a = i/12*Math.PI*2; add(disc, BOX(1.4, 1.6, 1.4), mat(i%2 ? 0xffd400 : 0xff9fcf), Math.cos(a)*6, 1, Math.sin(a)*6); if(i%4) rider(disc, Math.cos(a)*6, 2.6, Math.sin(a)*6, i, 0.8, -a - Math.PI/2); }
+  add(disc,CYL(7,7,1,24),0xb07ad8);
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,seat=parkNode(disc,6*Math.cos(a),0,6*Math.sin(a),-a-Math.PI/2);
+    parkTrim(seat,0,1.38,-.31,1.56,.76,.77,i%2?0xffca42:0xf78dbe);
+    parkTrim(seat,0,1.772,-.29,1.47,.17,.85,0x493362);
+    parkTrim(seat,0,1.24,.591,1.62,.18,1.11,0x312644);
+    for(const x of [-.61,.61])parkTrim(seat,x,1.81,.42,.094,1.06,.1,0x23334e);
+    parkTrim(seat,0,2.308,.42,1.34,.132,.16,0xffbd41);
+    if(i%4)rideSeat(seat,0,1.856,-.121,i,.852,0);
+  }
   poweredAnim(t=>{ arm.rotation.z = Math.sin(t*0.7)*1.1; disc.rotation.y = t*1.2; });
   pickable(g, {abs:true, n:'갤럭시 스윙', c:'ride', sub:'디스코 스윙', cx:275, cz:-115, h:34, r:30, keepSize:true, desc:'거대한 추처럼 흔들리며 원판이 빙글빙글 도는 스릴 놀이기구.', facts:[['위치','관람차 언덕 동쪽']]});
 }
@@ -7900,30 +8353,146 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
       [-0.6, 0, 0.6].forEach(k=>{ const pts = c.getPoints(14).map(p=> new THREE.Vector3(p.x + nx*k, p.y, p.z + nz*k)); add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 14, 0.05, 4), ROPE, 0, 0, 0, false); });
       for(let u=0.08; u<0.97; u+=0.09){ const p = c.getPointAt(u); add(g, BOX(1.5, 0.08, 0.08), ROPE, p.x, p.y - 0.04, p.z, false).rotation.y = yaw; for(const k of [-0.7, 0.7]) strut(new THREE.Vector3(p.x + nx*k, p.y, p.z + nz*k), new THREE.Vector3(p.x + nx*k, p.y + 1.1, p.z + nz*k), 0.03, ROPE); }
     } else {
-      const n = Math.max(6, Math.round(L/1.25));
-      for(let k=0;k<=n;k++){ const u = k/n, p = c.getPointAt(u), t = c.getTangentAt(u), pitch = -Math.atan2(t.y, Math.hypot(t.x, t.z)); const pl = add(g, new THREE.BoxGeometry(1.4, 0.14, 0.6), k%4===0?0xd39957:PLANK, p.x, p.y, p.z); pl.rotation.set(pitch, yaw, 0, 'YXZ'); if(k % 3 === 1) for(const s of [-0.7, 0.7]) strut(new THREE.Vector3(p.x + nx*s, p.y, p.z + nz*s), new THREE.Vector3(p.x + nx*s, p.y + 1.1, p.z + nz*s), 0.03, ROPE); }
+      const n = Math.max(6, Math.ceil(L/.82));
+      for(let k=0;k<=n;k++){ const u = k/n, p = c.getPointAt(u), t = c.getTangentAt(u), pitch = -Math.atan2(t.y, Math.hypot(t.x, t.z)); const pl = add(g, new THREE.BoxGeometry(1.46, 0.14, 0.716), k%4===0?0xd39957:PLANK, p.x, p.y, p.z); pl.rotation.set(pitch, yaw, 0, 'YXZ'); if(k % 3 === 1) for(const s of [-0.7, 0.7]) strut(new THREE.Vector3(p.x + nx*s, p.y, p.z + nz*s), new THREE.Vector3(p.x + nx*s, p.y + 1.1, p.z + nz*s), 0.03, ROPE); }
     }
-    walkers.push({c, yaw, off: walkers.length*0.23, speed: kind === 'net' ? 0.035 : 0.05});
+    const net=kind==='net';
+    walkers.push({c,yaw,net,n:Math.max(6,Math.ceil(L/(net?.49:.82))),off:walkers.length*.23,speed:net?.035:.05});
   };
   bridge(0, 1); bridge(1, 2); bridge(2, 3); bridge(3, 4); bridge(4, 5); bridge(5, 0, 'net'); bridge(6, 1); bridge(6, 4);
-  // walkers with helmets on the bridges
-  const W = walkers.map((w, i)=>{ const r = rider(g, 0, 0, 0, i + 1, 0.95, 0); add(r, SPH(0.62, 8, 6), mat([0xe2574c, 0xffd400, 0x5aa0e6, 0xf39a3b][i%4]), 0, 2.45, 0); return r; });
-  // zip line from the tallest tower to a landing deck, with a rider sliding down and a brake spring at the end
-  const Z0 = top(2).clone().setY(T[2][2] + 1.4), Z1 = new THREE.Vector3(-28, 3.2, 28);
-  add(g, CYL(1.1, 1.4, 3, 8), WOOD, Z1.x, 0, Z1.z); add(g, BOX(7, 0.5, 5), PLANK, Z1.x, 2.4, Z1.z); add(g, BOX(1.2, 1.2, 4.2), mat(0xe2574c), Z1.x - 2.6, 2.9, Z1.z);   // landing deck + brake block
-  for(let i=0;i<4;i++) add(g, CYL(0.9, 0.9, 1.6, 8).rotateZ(Math.PI/2), mat(0xf2d27a), Z1.x + 4.2, 0, Z1.z - 2.2 + i*1.4);   // hay bales
-  strut(Z0, Z1.clone().add(new THREE.Vector3(0, 1.6, 0)), 0.06, mat(0x444a55));
-  const trolley = new THREE.Group(); g.add(trolley); add(trolley, BOX(0.9, 0.5, 0.4), mat(0x444a55), 0, -0.5, 0); add(trolley, CYL(0.03, 0.03, 1.4, 4), ROPE, 0, -1.9, 0); const zr = rider(trolley, 0, -4.3, 0, 3, 0.95, 0); add(zr, SPH(0.62, 8, 6), mat(0xffd400), 0, 2.45, 0); zr.userData.armL.rotation.x = -2.2; zr.userData.armR.rotation.x = -2.2;
-  const zd = Z1.clone().add(new THREE.Vector3(0, 1.6, 0)).sub(Z0);
-  trolley.rotation.y = Math.atan2(zd.x, zd.z);
+  // Planted feet use the same arc-length samples as the wooden treads.
+  const W=walkers.map((w,i)=>{
+    const person=rider(g,0,0,0,i+1,.95,0,'bridge');
+    add(person,SPH(.59,9,6),[0xe2574c,0xffd400,0x5aa0e6,0xf39a3b][i%4],0,2.43,0,false).scale.y=.79;
+    const down=new THREE.Vector3(0,-1,0),reach=new THREE.Vector3();
+    const hand=person.userData.armR;hand.userData.dynamic=true;
+    const edge=Math.ceil(4.34*w.n/w.c.getLength());
+    const pads=Array.from({length:w.n-2*edge+1},(_,k)=>w.c.getPointAt((k+edge)/w.n));
+    const up=new THREE.Vector3(0,1,0),boot=new THREE.Vector3(),v=new THREE.Vector3();
+    function step(t){
+      const end=pads.length-1,f=(t*w.speed*w.n+w.off*end)%(2*(end+1));
+      const reverse=f>=end+1,raw=reverse?f-end-1:f;
+      const u=Math.min(raw,end-.000001),k=Math.floor(u),a=u-k;
+      const point=j=>pads[reverse?end-j:j];
+      const ease=a*a*(3-2*a);
+      person.position.lerpVectors(point(k),point(k+1),a);
+      person.position.y+=(w.net?.004:.076)+.028*Math.sin(a*Math.PI);
+      person.rotation.y=w.yaw+(reverse?Math.PI:0)+Math.PI*Math.max(0,raw-end);
+      const grade=(point(k+1).y-point(k).y)/point(k+1).distanceTo(point(k));
+      const lift=1.1-person.position.y+point(k).y+(point(k+1).y-point(k).y)*a;
+      // The wrist follows the up- or downhill handrail. Release while turning on the pad.
+      const turn=Math.sin(Math.max(0,raw-end)*Math.PI);
+      const dy=THREE.MathUtils.clamp((lift+grade*.41)/.95-1.48,-.615,-.05);
+      reach.set(.256,dy,Math.sqrt(Math.max(.001,.68*.68-.256*.256-dy*dy)));
+      reach.lerp(down,turn).normalize();
+      hand.quaternion.setFromUnitVectors(down,reach);
+      for(let s=0;s<2;s++){
+        const leg=person.userData.feet[s],planted=(k+s)%2===0;
+        const m=Math.max(k-1,0);
+        if(raw>=end){
+          const last=Math.min(1,(raw-end)*2);
+          if(planted)boot.lerpVectors(point(k),point(end),last*last*(3-2*last));
+          else boot.copy(point(end));
+        }
+        else if(planted)boot.copy(point(k));
+        else boot.lerpVectors(point(m),point(k+1),ease);
+        boot.sub(person.position).applyAxisAngle(up,-person.rotation.y).divideScalar(.95);
+        boot.x+=s?.21:-.21;boot.y+=.139+(w.net?.004:.076)/.95+(planted||raw>=end?0:.26*Math.sin(a*Math.PI));
+        leg.shoe.position.copy(boot);
+        v.set(s?.21:-.21,.84,0).sub(boot);
+        leg.shin.position.copy(boot).addScaledVector(v,.5);
+        leg.shin.scale.y=v.length();leg.shin.quaternion.setFromUnitVectors(up,v.normalize());
+      }
+    }
+    return step;
+  });
+  // The pads, the rider's boots and the cable all share the same two datums.
+  const deckY=2.9,hang=4.3,zipStart=new THREE.Vector3(18.2,17.5+hang,14.3);
+  const zipEnd=new THREE.Vector3(-28,deckY+hang,28);
+  const zipYaw=Math.atan2(zipEnd.x-zipStart.x,zipEnd.z-zipStart.z);
+  const zipStep=new THREE.Vector3(Math.sin(zipYaw),0,Math.cos(zipYaw));
+  const zipSide=new THREE.Vector3(-Math.cos(zipYaw),0,Math.sin(zipYaw));
+  parkTrim(g,18.35,17.25,14.3,2.8,.5,3.45,PLANK);
+  [zipStart,zipEnd].forEach((p,i)=>{
+    const dock=parkNode(g,p.x,p.y-hang,p.z,zipYaw);
+    for(const s of [-1,1]){
+      parkTrim(dock,s*1.34,2.21,0,.31,4.69,.34,WOOD);
+      parkTrim(dock,s*1.34,3.93,0,.35,.41,.38,0xedac42);
+    }
+    parkTrim(dock,0,4.54,0,3.27,.31,.42,0x64382a);
+    // A short covered changeover bay hides the handoff between the two riders.
+    const side=i?-1:1;
+    parkTrim(dock,side*2.45,-.23,.99,3.94,.46,2.61,PLANK);
+    parkTrim(dock,side*3.58,1.4,.99,1.74,2.96,2.34,0x845138);
+    parkTrim(dock,side*3.58,3,.99,2.23,.34,2.89,0x246253);
+    parkTrim(dock,side*2.69,1.3,.99,.09,2.6,1.5,0x3e332b);
+    parkTrim(dock,side*2.6,2.69,.99,.2,.19,1.92,0xffba48);
+    for(const s of [-1,1]){
+      parkTrim(dock,side*3.58,1.61,.99+s*1.19,1.34,1.23,.13,0xeaae61);
+      parkTrim(dock,s*.7,.016,0,.11,.034,1.67,0xffd44d);
+    }
+    parkWindow(dock,side*3.58,1.56,2.2,1.29,1.2,0x305248,0x86b6ba);
+    if(i){
+      parkTrim(dock,side*3.61,-1.64,1,.43,2.62,.46,WOOD);
+      parkSteps(dock,-1.97,-deckY,2.21,1.55,deckY,4.4,8,0x986443);
+    }
+  });
+  add(g,CYL(1.1,1.4,2.4,8),WOOD,-28,0,28);add(g,BOX(7,.5,5),PLANK,-28,2.4,28);
+  parkTrim(g,-30.76,3.43,28,.91,1.07,4.16,0xd54a32);
+  for(let i=0;i<4;i++)add(g,new THREE.CylinderGeometry(.9,.9,1.6,8).rotateZ(Math.PI/2),0xeac577,-23.8,.91,25.8+i*1.4);
+  strut(zipStart,zipEnd,.066,0x314253);
+  const trolley=parkNode(g,0,0,0,zipYaw);
+  trolley.userData.dynamic=true;
+  parkTrim(trolley,0,-.18,0,.89,.49,.58,0x334357);
+  for(const x of [-.33,.33])parkTrim(trolley,x,-1.26,.23,.078,1.92,.078,0xe6ac5c);
+  parkTrim(trolley,0,-2.26,.29,1.21,.113,.14,0x253443);
+  // The short lanyard retracts before the empty carriage travels uphill.
+  const lanyard=parkNode(trolley,0,-.4,-.24);lanyard.userData.dynamic=true;
+  for(const x of [-.39,.39])parkTrim(lanyard,x,-1.48,0,.074,2.97,.073,0x344663);
+  const flyers=[0,1].map(i=>{
+    const seat=parkNode(g);seat.userData.dynamic=true;
+    const person=rider(seat,0,0,0,i?2:3,.95,0,'bridge');
+    add(person,SPH(.59,9,6),i?0xff6642:0xffcf32,0,2.48,0,false).scale.y=.83;
+    parkTrim(person,0,1.02,0,.92,.19,.82,0x314451);
+    return seat;
+  });
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+  function advanceZip(t){
+    const cycle=13,phase=t%cycle,turn=Math.floor(t/cycle)%2;
+    const travel=phase<9.1?ease(phase/7.27):1-ease((phase-9.1)/3.7);
+    trolley.position.lerpVectors(zipStart,zipEnd,travel);
+    lanyard.scale.y=phase<9.1?1:1-.96*ease((phase-9.1)/.31)+.96*ease((phase-12.62)/.38);
+    flyers.forEach((f,j)=>{
+      const local=(phase+(j===turn?0:cycle)),o=f.children[0];
+      const landing=local>=7.27&&local<14;
+      const cross=landing?ease((local-9.1)/3.41):local>=14?ease((25.79-local)/3.41):0;
+      const side=landing?1:-1;
+      f.position.lerpVectors(zipStart,zipEnd,ease(local/7.27));
+      if(local>=14)f.position.copy(zipStart);
+      f.position.y-=hang;
+      f.position.addScaledVector(zipStep,Math.min(1,cross*5)).addScaledVector(zipSide,side*cross*3.58);
+      f.visible=cross<.98;f.rotation.y=zipYaw-Math.min(1,cross*6)*Math.PI/2;
+      const hand=1-ease(cross*3);
+      for(const a of [o.userData.armL,o.userData.armR])a.rotation.x=-.48-2.16*hand;
+      const stride=Math.sin(cross*Math.PI*6),lift=.051*Math.abs(stride);
+      f.position.y+=lift;
+      o.userData.feet.forEach(({shin,shoe},k)=>{
+        const step=stride*(k?-1:1),x=k?.21:-.21;
+        shin.rotation.x=-step*.55;
+        shin.scale.y=.697-.093*Math.max(0,step);
+        shin.position.set(x,.826-shin.scale.y*.5*Math.cos(shin.rotation.x),-shin.scale.y*.5*Math.sin(shin.rotation.x));
+        shoe.position.set(x,.125-lift+.18*Math.max(0,step),.094-shin.scale.y*Math.sin(shin.rotation.x));
+      });
+    });
+  }
   // ground level: balance logs, tyre steps and a low kids' rope walk
   [[-10,-6,0.4],[-4,-2,1.3],[3,-5,0.2]].forEach(([x,z,r])=> add(g, new THREE.CylinderGeometry(0.55, 0.55, 5, 8).rotateZ(Math.PI/2), WOOD, x, 0.55, z).rotation.y = r);
   for(let i=0;i<5;i++) add(g, new THREE.TorusGeometry(0.9, 0.3, 6, 12).rotateX(Math.PI/2), mat(0x2b2b2b), 8 + i*2.1, 0.3, 4 + (i%2)*1.4);
   { const P = [[-8,8],[-2,12],[4,10],[8,14]]; P.forEach(([x,z])=> add(g, CYL(0.16, 0.2, 2.2, 5), WOOD, x, 0, z)); for(let i=0;i<P.length-1;i++){ const [ax,az] = P[i], [bx,bz] = P[i+1]; strut(new THREE.Vector3(ax, 0.5, az), new THREE.Vector3(bx, 0.5, bz), 0.05, ROPE); strut(new THREE.Vector3(ax, 1.9, az), new THREE.Vector3(bx, 1.9, bz), 0.04, ROPE); } rider(g, -5, 0.55, 10, 6, 0.75, 1.2); }
   rider(g, -6, 0, -14, 8, 0.95, 0.8); rider(g, 10, 0, 16, 4, 0.95, 2.6);
   poweredAnim(t=>{
-    walkers.forEach((w, i)=>{ const u = (t*w.speed + w.off) % 1, p = w.c.getPointAt(u); W[i].position.set(p.x, p.y + 0.1 + Math.abs(Math.sin(t*6 + i))*0.08, p.z); W[i].rotation.y = w.yaw + Math.sin(t*2 + i)*0.1; });
-    const ph = (t*0.11) % 1, u = ph < 0.8 ? Math.pow(ph/0.8, 1.6) : 1; trolley.position.copy(Z0).lerp(Z1.clone().add(new THREE.Vector3(0, 1.6, 0)), u); trolley.rotation.z = Math.sin(t*3)*0.08*(u < 1 ? 1 : 0.3);
+    W.forEach(step=>step(t));
+    advanceZip(t);
   });
   pickable(g, {abs:true, n:'캐노피 어드벤처', c:'ride', sub:'로프 코스', cx:-222, cz:-14, h:34, r:53, keepSize:true, desc:'나무 위 전망대 일곱 개를 출렁다리와 그물로 이어 건너는 공중 로프 코스. 마지막에는 짚라인을 타고 착지 데크까지 단숨에 내려옵니다. 안전모와 하네스를 착용해야 입장할 수 있습니다.',
     facts:[['높이','최대 17m'],['코스','출렁다리 7 · 그물 다리 1 · 짚라인 1'],['위치','사파리 북동쪽 · 팬텀 하우스 서쪽']]});
@@ -8243,7 +8812,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
   add(gear, new THREE.CylinderGeometry(4, 4, 0.6, 24).rotateX(Math.PI/2), mat(0x7fd7ff)); add(gear, new THREE.CylinderGeometry(1.6, 1.6, 0.8, 16).rotateX(Math.PI/2), mat(0x1d2f55));
   for(let i=0;i<12;i++){ const a = i/12*Math.PI*2; add(gear, BOX(1.2, 1.2, 0.6), mat(0x7fd7ff), Math.cos(a)*4.5, Math.sin(a)*4.5, 0).rotation.z = a; }
   add(g, new THREE.PlaneGeometry(16, 2.6), new THREE.MeshBasicMaterial({map:signTex('HARMONIA', {bg:'#16244a', fg:'#7fd7ff', size:84, w:640, h:110})}), 0, 17.8, 10.6, false);
-  add(g, BOX(6, 4, 2), mat(0x16244a), 0, 0, 10.6); add(g, new THREE.PlaneGeometry(11.84, 1.62), new THREE.MeshBasicMaterial({map:signTex('범죄수사과 본부', {bg:'#ffffff', fg:'#16244a', size:56, w:512, h:70})}), 0, 4.74, 13.95, false);
+  add(g, BOX(6, 4, 2), mat(0x16244a), 0, 0, 10.6);
   for(let i=0;i<4;i++) add(g, BOX(10, (4-i)*.36, 1.2), mat(0xd9d4c8), 0, 0, 12 + i*1.2);
   const bar = []; [-1.2, 1.2].forEach((x,i)=> bar.push(add(g, BOX(2, 0.5, 0.8), new THREE.MeshBasicMaterial({color:i ? 0x3b6bff : 0xff3b30}), x, 17.2, 0, false)));
   poweredAnim(t=>{ gear.rotation.z = t*0.4; const k = Math.floor(t*3) % 2; bar[0].visible = !!k; bar[1].visible = !k; });
@@ -8251,8 +8820,14 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
    const GL = new THREE.MeshLambertMaterial({color:0xbfe6ff, emissive:0x2a5f86, emissiveIntensity:0.35});
    [5.3, 9.9].forEach(y=>{ for(let z=-7;z<=7;z+=3.5) [-15.15, 15.15].forEach(x=> add(g, BOX(0.3, 2, 2.4), GL, x, y, z, false)); for(let x=-12;x<=12;x+=4){ add(g, BOX(2.6, 2, 0.3), GL, x, y, -10.15, false); if(Math.abs(x) > 7) add(g, BOX(2.6, 2, 0.3), GL, x, y, 10.15, false); } });
    add(g, BOX(9, 0.4, 3.4), mat(0x1d2f55), 0, 5.6, 12); [-4, 4].forEach(x=>{ add(g, CYL(0.18, 0.18, 5.6, 6), mat(0xd9d4c8), x, 0, 13.4); add(g, SPH(0.4, 8, 6), glowMat(0xbfe6ff), x, 5.2, 13.4, false); });
-    parkTrim(g,0,4.74,13.75,12.33,2.1,.33,0x172b50);
-    parkTrim(g,0,5.87,13.48,12.86,.28,1.68,0x508eae);
+    parkTrim(g,0,5.1,13.75,14.72,2.84,.38,0x7fcbe2);
+    parkTrim(g,0,6.54,13.48,15,.27,1.72,0x508eae);
+    parkBoard(g,0,5.1,13.97,14.42,2.59,'범죄수사과 본부','#14284e','#fffbed');
+    for(const s of [-1,1]){
+      const panel=parkNode(g,s*15.21,14.41,0,s*Math.PI/2);
+      parkTrim(panel,0,0,0,14,2.62,.28,0x7fcbe2);
+      parkBoard(panel,0,0,.16,13.69,2.33,'범죄수사과 본부','#14284e','#fffbed');
+    }
    add(g, BOX(4.4, 2, 3), mat(0x8a93a3), -9, 17, -4); add(g, CYL(1, 1, 0.4, 10), mat(0x4a5360), -9, 19, -4); add(g, BOX(5, 3, 4), mat(0x35466a), 8, 17, -5); add(g, BOX(1.6, 2.4, 0.2), mat(0x16244a), 8, 17, -2.95, false);
    add(g, CYL(0.14, 0.14, 9, 6), mat(0xd9d4c8), 11, 17, 5); add(g, SPH(0.3, 6, 5), new THREE.MeshBasicMaterial({color:0xff3b30}), 11, 26.2, 5, false);
    const dish = add(g, new THREE.SphereGeometry(1.6, 12, 6, 0, Math.PI*2, 0, Math.PI/2.4), new THREE.MeshLambertMaterial({color:0xe9eef2, side:THREE.DoubleSide}), -3, 19.4, 5); dish.rotation.x = Math.PI*0.8; add(g, CYL(0.15, 0.15, 1.8, 6), mat(0x8a93a3), -3, 17, 5);
@@ -8282,6 +8857,23 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
       parkTrim(g,s*11.85,7.14,13.72,2.35,7.56,.19,0x523da0);
       parkTrim(g,s*11.85,4.08,13.88,2.42,.35,.19,0xffd69e);
       parkTrim(g,s*11.85,8.16,13.91,1.05,1.05,.15,0xffdb8e).rotation.z=Math.PI/4;
+      const print=parkNode(g,s*6.08,6.06,12.49);
+      parkTrim(print,0,0,0,3.94,5.31,.27,0x503589);
+      parkTrim(print,0,0,.15,3.63,4.98,.09,0xffe7bd);
+      parkBoard(print,0,1.62,.22,3.34,1.26,s<0?'좌석':'무대','#543894');
+      if(s<0){
+        for(let r=0;r<4;r++)for(let j=0;j<6;j++)
+          parkTrim(print,(j-2.5)*.45+(j<3?-.1:.1),.42-r*.54,.25,.33,.38,.073,r%2?0x7154ae:0xcf537a);
+        parkTrim(print,0,-1.89,.25,1.88,.24,.08,0x4c355e);
+      }else{
+        parkTrim(print,0,-.64,.25,2.99,2.65,.08,0x333064);
+        for(const side of [-1,1]){
+          parkTrim(print,side*1.13,-.46,.31,.51,2.51,.1,0xba476a);
+          parkTrim(print,side*.82,.26,.34,.48,1.44,.1,0xcf5272).rotation.z=side*.65;
+        }
+        parkTrim(print,0,-1.67,.31,2.94,.28,.11,0xdd9462);
+        parkTrim(print,0,-.58,.36,.76,.76,.1,0xffd45c).rotation.z=.785;
+      }
     }
     parkHoop(g,0,8.61,12.65,2.23,.28,0xbc874a,Math.PI);
     parkTrim(g,0,1.17,13.06,5.2,2.16,2.04,0xc6ae90);
@@ -8718,6 +9310,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
   {
     clearTreesAt(400, -150, 100);
     const D = dorm;
+    let cabinNumber=6;
     const cottage = (x, z, rot, wall, trim, two=false)=>{ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; D.add(g);
       const h = two ? 20 : 13 + (x & 1)*3;
       add(g, BOX(16, h, 12), mat(wall)); add(g, BOX(16.4, 1, 12.4), mat(0xffffff), 0, h*0.5, 0);
@@ -8725,6 +9318,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
       add(g, new THREE.ExtrudeGeometry(roof, {depth:13, bevelEnabled:false}).translate(0,0,-6.5), mat(trim), 0, h, 0);
       add(g, BOX(3.4, 5, 0.4), mat(0x5a3e28), 0, 0, 6.1); add(g, BOX(5, 0.4, 2.4), mat(trim), 0, 5.4, 7.1);
       for(let w=0; w<3; w++){ add(g, BOX(2.6, 3, 0.3), mat(0x2b3a5a), -5 + w*5, h*0.68, 6.1, false); if(w !== 1) add(g, BOX(2.6, 3, 0.3), mat(0x2b3a5a), -5 + w*5, 2, 6.1, false); }
+      dormMark(g,++cabinNumber,h);
       add(g, BOX(1.2, 2.2, 1.2), mat(0x8a7a6a), 5, h + 2, -3);
       /* detail pass 2 2026-12-09: the cottages' side and back walls were blank */
       [-1,1].forEach(s=> [-3, 3].forEach(z=>{ add(g, BOX(0.3, 3, 2.6), mat(0x2b3a5a), s*8.05, h*0.68, z, false); add(g, BOX(0.3, 3, 2.6), mat(0x2b3a5a), s*8.05, 2, z, false); }));
@@ -8749,6 +9343,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
         add(g, BOX(9, 7.2, 0.3), mat(0xffffff), 0, 0, -9.02); add(g, BOX(8, 6.6, 0.3), mat(0x5a3e28), 0, 0, -9.1, false); add(g, BOX(0.15, 6.6, 0.3), mat(0x3a2a1c), 0, 0, -9.18, false); add(g, BOX(10, 0.4, 3), mat(0x1d2f55), 0, 7.4, -10.4); add(g, BOX(10, 0.5, 2.6), mat(0xd9d4c8), 0, 0, -10.4);
         [-30.5, 30.5].forEach(x=> add(g, CYL(0.25, 0.25, 22, 6), mat(0x8a93a3), x, 0, -9.3)); [-18, 16].forEach(x=>{ add(g, BOX(2.4, 6, 2.4), mat(0xb5654a), x, 26, -3); add(g, BOX(2.9, 0.6, 2.9), mat(0x6e4a3a), x, 32, -3); });
         add(g, BOX(64.8, 0.8, 18.8), mat(0xd9d4c8), 0, -0.1, 0); } add(g, BOX(14, 0.6, 6), mat(0x1d2f55), 0, 7.2, 12); [-6, 6].forEach(x=> add(g, CYL(0.3, 0.3, 7.2, 8), mat(0xffffff), x, 0, 14.6));
+      parkTrim(g,0,7.19,14.93,11.83,.44,.32,parkLights.bulb);
       add(g, new THREE.CylinderGeometry(2.6, 2.6, 0.5, 20).rotateX(Math.PI/2), mat(0xffffff), 0, 17.5, 9.2); add(g, BOX(0.3, 2, 0.2), mat(0x1d2f55), 0, 17.5, 9.6); add(g, BOX(1.5, 0.3, 0.2), mat(0x1d2f55), 0.6, 17.5, 9.6);
       add(g, new THREE.PlaneGeometry(26, 3.2), new THREE.MeshBasicMaterial({map:signTex('도로랜드 직원 기숙사', {bg:'#1d2f55', fg:'#ffd400', size:60, w:768, h:96})}), 0, 25, 1, false).rotation.x = -0.15;
       add(g, CYL(0.2, 0.2, 30, 6), mat(0xffffff), 36, 0, 10); add(g, new THREE.PlaneGeometry(6, 3.6), new THREE.MeshLambertMaterial({color:0xffd400, side:THREE.DoubleSide}), 39, 27, 10, false); }
@@ -8756,6 +9351,10 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
     { const g = new THREE.Group(); g.position.set(-80, 0, 78); g.rotation.y = 0.5; D.add(g);
       add(g, BOX(28, 11, 18), mat(0xe9d6b8)); add(g, CONE(19, 7, 4).rotateY(Math.PI/4), flat(0x8a6a3a), 0, 11, 0); add(g, BOX(2.2, 6, 2.2), mat(0x8a7a6a), 8, 14, -3);
       for(let w=0; w<4; w++) add(g, BOX(3.6, 3.6, 0.3), mat(0x9fd3f5), -10.5 + w*7, 4, 9.1, false);
+      for(const s of [-1,1]){
+        parkTrim(g,s*3.5,5.8,9.28,3.44,3.43,.061,parkLights.warm);
+        parkTrim(g,s*3.5,5.8,9.34,.11,3.58,.14,0xf3e6c9);
+      }
       add(g, new THREE.PlaneGeometry(14, 2.4), new THREE.MeshBasicMaterial({map:signTex('직원 식당', {bg:'#ffffff', fg:'#1d2f55', size:56, w:512, h:90})}), 0, 8.6, 9.2, false);
       [[-8, 16],[0, 17],[8, 16]].forEach(([x,z],i)=>{ add(g, CYL(2.2, 2.2, 0.3, 12), mat(0xffffff), x, 2.4, z); add(g, CYL(0.25, 0.3, 2.4, 6), mat(0x8a7a6a), x, 0, z); add(g, CONE(3.2, 1.6, 8), flat([0xe2574c, 0x5aa0e6, 0xffd400][i]), x, 5.4, z); add(g, CYL(0.1, 0.1, 3, 5), mat(0x8a7a6a), x, 2.5, z);
         pill(g, x - 1.8, z, 0xffffff, 0.6, Math.PI/2); pill(g, x + 1.8, z, 0x5aa0e6, 0.6, -Math.PI/2); }); }
@@ -8801,6 +9400,9 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
     // turnstiles in front of the gate
     for(let i=0;i<11;i++){ const x = -18 + i*3.6;
       add(Gt, BOX(.8, 1.8, 1.1), mat(0xf4efe4), x, 0, 20); add(Gt, BOX(.95, .18, 1.25), mat(C.navy), x, 1.8, 20); add(Gt, BOX(.26, .3, .08), glowMat(0x4cd96a), x, 1.2, 20.59, false);
+      parkTrim(Gt,x,.66,20,.845,.56,1.14,C.navy);
+      for(const side of [-1,1])parkTrim(Gt,x+side*.147,1.993,19.92,.12,.035,.485,0xffe178).rotation.y=side*.78;
+      parkTrim(Gt,x,1.993,20.14,.124,.033,.49,0xffe178);
       if(i < 10){ const hinge = new THREE.Group(); hinge.name='entrance-barrier-'+i; hinge.position.set(x+.45,1.25,20.5); hinge.userData.dynamic=true; Gt.add(hinge);
         const bar=add(hinge,BOX(2.65,.15,.18),mat(0xf4efe4),1.325,-.075,0);
         for(let j=0;j<4;j++)add(hinge,BOX(.26,.17,.2),mat(0xd55746),.3+j*.65,-.085,0);
@@ -8995,16 +9597,34 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
       }
     }
     { const g = new THREE.Group(); g.position.set(30, 0, 40); g.rotation.y = Math.PI; Cs.add(g);
-      for(let r=0;r<3;r++){ add(g, BOX(26, 1.2, 2.8), mat(r%2 ? 0x5aa0e6 : 0xf4efe4), 0, r*1.3, -r*2.8); for(let k=0;k<9;k++) pill(g, -11.5 + k*2.9, -r*2.8 - 0.6, [0xe2574c, 0xffd400, 0x58b368, 0xff9fcf, 0xffffff, 0x6a4bc4][(k+r)%6], 0.5).position.y = r*1.3 + 1.2; }
+      const crowd=parkNode(g);crowd.userData.dynamic=true;
+      const rows=parkAudience(crowd),distant=parkNode(crowd);
+      const center=new THREE.Vector3();
+      for(let r=0;r<3;r++){
+        const h=r*1.3+1.2;
+        add(g,BOX(26,1.2,2.8),r%2?0x5aa0e6:0xf4efe4,0,r*1.3,-r*2.8);
+        for(let k=0;k<9;k++){
+          const x=-11.5+k*2.9,z=-r*2.8+.91,i=(k+r)%6;
+          parkTrim(g,x,h+.074,z,1.87,.15,1.08,0x214368);
+          rideSeat(rows,x,h+.15,z,i,1.02,(4-k)*.05);
+          parkPebble(distant,x,h+.74,z,.461,.73,.433,RC[i]);
+          parkPebble(distant,x,h+1.53,z,.45,.48,.45,0xc5997b);
+        }
+      }
+      rows.userData.dynamic=distant.userData.dynamic=true;
+      islAnim.push(()=>{
+        const near=camera.position.distanceToSquared(crowd.getWorldPosition(center))<145*145;
+        rows.visible=near&&PARK_ON&&!simOn;distant.visible=!near&&PARK_ON&&!simOn;
+      });
       [-13, 13].forEach(x=> add(g, CYL(0.2, 0.2, 7, 6), mat(0xf4efe4), x, 0, -2.8)); add(g, BOX(28, 0.4, 10), mat(0x1d2f55), 0, 7, -3.5).rotation.x = 0.12;
-      parkTrim(g,0,5.82,1.33,28,1.92,.5,0x173953);
-      parkTrim(g,0,6.76,1.56,28.51,.31,.73,0xffb620);
+      parkTrim(g,0,7.93,1.33,28,1.92,.5,0x173953);
+      parkTrim(g,0,8.91,1.56,28.51,.31,.73,0xffb620);
       for(const s of [-1,1]){
-        parkTrim(g,s*12.92,3.14,1.35,.69,6.28,.64,0xd84336);
-        for(let i=0;i<6;i++)parkTrim(g,s*(7.55+i*.93),5.87,1.63,.48,1.18,.12,i%2?0xfff4d4:0xd84336).rotation.z=s*.34;
+        parkTrim(g,s*12.92,3.63,1.35,.69,7.26,.64,0xd84336);
+        for(let i=0;i<6;i++)parkTrim(g,s*(7.55+i*.93),7.96,1.63,.48,1.18,.12,i%2?0xfff4d4:0xd84336).rotation.z=s*.34;
         for(let j=0;j<3;j++)parkTrim(g,s*7,7.01+j*.39,-7.6+j*3.25,14,.22,2.98,j===1?0xfff4d4:0xd84336).rotation.x=.12;
       }
-      add(g, new THREE.PlaneGeometry(14, 1.6), new THREE.MeshBasicMaterial({map:signTex('관람석', {bg:'#1d2f55', fg:'#ffffff', size:64, w:384, h:90})}), 0, 5.4, 1.6, false); }
+      add(g, new THREE.PlaneGeometry(14, 1.6), new THREE.MeshBasicMaterial({map:signTex('관람석', {bg:'#1d2f55', fg:'#ffffff', size:64, w:384, h:90})}), 0, 7.94, 1.61, false); }
     { const g = new THREE.Group(); g.position.set(-32, 0, -61); g.rotation.y = 0; Cs.add(g);
       add(g, BOX(30, 9, 14), mat(0xf4efe4)); add(g, BOX(31, 0.8, 15), mat(0x1d2f55), 0, 9, 0); add(g, BOX(30.6, 0.6, 14.6), mat(0x1d2f55), 0, 4.4, 0);
       for(let f=0; f<2; f++) for(let w=0; w<6; w++) add(g, BOX(3.4, 2.8, 0.3), mat(0x9fd3f5), -12.5 + w*5, 0.9 + f*4.6, 7.1, false);
@@ -9208,9 +9828,9 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
       add(g, CYL(0.22, 0.3, 7, 8), mat(0x2f3540)); add(g, BOX(1.6, 0.25, 0.25), mat(0x2f3540), s*0.6, 7, 0); add(g, SPH(0.55, 10, 8), glowMat(0xfff0b8), s*1.3, 6.7, 0, false);
       const [fx, fz] = toWorld(x, z), [hx, hz] = toWorld(x + s*1.3, z); LAMPS.push([fx, fz, hx, DY + 6.7, hz]); };
     for(let z=16; z<=184; z+=16){ lampL(-HW + 0.9, z); lampL(HW - 0.9, z); }
-    for(let z=28; z<=172; z+=24) [-HW + 2.4, HW - 2.4].forEach(x=>{ const g = new THREE.Group(); g.position.set(x, DY, z); g.rotation.y = x < 0 ? Math.PI/2 : -Math.PI/2; P.add(g);
+    for(let z=28; z<=172; z+=24) [-HW + 2.4, HW - 2.4].forEach(x=>{ if(x>0&&z===148)return; const g = new THREE.Group(); g.position.set(x, DY, z); g.rotation.y = x < 0 ? Math.PI/2 : -Math.PI/2; P.add(g);
       add(g, BOX(3.2, 0.25, 1.1), mat(0x9a6b45), 0, 1, 0); add(g, BOX(3.2, 1, 0.2), mat(0x9a6b45), 0, 1.2, -0.5).rotation.x = -0.15; [-1.3, 1.3].forEach(k=> add(g, BOX(0.25, 1, 1), mat(0x2f3540), k, 0, 0)); });
-    for(let z=8; z<=196; z+=16) [-HW, HW].forEach(x=>{ add(P, CYL(0.5, 0.6, 1.4, 8), mat(0x3a3f4a), x, DY, z); add(P, CYL(0.7, 0.7, 0.3, 8), mat(0x3a3f4a), x, DY + 1.4, z);
+    for(let z=8; z<=196; z+=16) [-HW, HW].forEach(x=>{ if(x>0&&z===152)return; add(P, CYL(0.5, 0.6, 1.4, 8), mat(0x3a3f4a), x, DY, z); add(P, CYL(0.7, 0.7, 0.3, 8), mat(0x3a3f4a), x, DY + 1.4, z);
       if(z < 196 && !(x>0 && z>=136 && z<=152)) add(P, new THREE.CylinderGeometry(0.12, 0.12, 16, 5).rotateX(Math.PI/2), mat(0xc9b48a), x, DY + 0.9, z + 8); });
     for(let z=40; z<=180; z+=28) [-HW - 0.5, HW + 0.5].forEach(x=>{ add(P, new THREE.TorusGeometry(0.9, 0.25, 8, 16), new THREE.MeshLambertMaterial({map:stripeTexI('#f39a3b', '#ffffff', 4)}), x, DY + 4.2, z).rotation.y = Math.PI/2; });
     [44, 104, 164].forEach((z, i)=> [-HW + 0.9, HW - 0.9].forEach((x, k)=>{ add(P, CYL(0.18, 0.22, 11, 6), mat(0xf4efe4), x, DY, z); const f = add(P, new THREE.PlaneGeometry(4.5, 2.8), new THREE.MeshLambertMaterial({color:[0xe2574c, 0xffd400, 0x5aa0e6, 0x58b368][(i*2 + k) % 4], side:THREE.DoubleSide}), x + (x < 0 ? 2.2 : -2.2), DY + 9.2, z, false); islAnim.push(t=>{ f.rotation.y = Math.sin(t*2.5 + z + k)*0.35; }); }));
@@ -9235,7 +9855,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
     // the ferry alongside, a gangway onto the deck, buoys out in the water
     { const ferry = boat(0xf7f7f2, C.navy); ferry.scale.setScalar(1.6); ferry.position.set(HW + 9.5, -1.5, 150); ferry.rotation.y = Math.PI/2; P.add(ferry); boats.push(ferry); pier.userData.ferry=ferry; pier.userData.dressing=P;
       add(ferry, BOX(12, 0.4, 7), mat(C.navy), 2, 8.4, 0); [[-3,-3],[7,-3],[-3,3],[7,3]].forEach(([x,z])=> add(ferry, CYL(0.15, 0.15, 3, 6), mat(0xffffff), x, 5.4, z));
-      add(ferry, new THREE.PlaneGeometry(5, 1.1), new THREE.MeshBasicMaterial({map:signTex('ISLAND FERRY', {bg:'#1d2f55', fg:'#ffd400', size:60, w:384, h:80}), side:THREE.DoubleSide}), 3.5, 3.4, -4.2, false);
+      parkBoard(ferry,3.5,3.4,-4.2,5,1.1,'ISLAND FERRY','#1d2f55','#ffd400',Math.PI);
       for(let i=0;i<6;i++) add(ferry, new THREE.TorusGeometry(0.5, 0.14, 6, 12), mat(0xf39a3b), -8 + i*4, 3.2, -4.15, false);
       const gw = add(P, BOX(7, 0.3, 2.6), mat(0x9a6b45), HW + 3, DY + 0.3, 150); gw.rotation.z = -0.1; pier.userData.gangway=gw; [-1.2, 1.2].forEach(z=> add(P, BOX(7, 0.06, 0.06), mat(0xc9b48a), HW + 3, DY + 1.4, 150 + z).rotation.z = -0.1);
       [[-26, 215],[30, 226],[-40, 190],[46, 176]].forEach(([x,z],i)=>{ const b = new THREE.Group(); b.position.set(x, 0.2, z); P.add(b); add(b, SPH(1.6, 10, 8), mat(i%2 ? 0xe2574c : 0xffd400)); add(b, CYL(0.1, 0.1, 3.2, 5), mat(0x3a3f4a), 0, 1.4, 0); add(b, new THREE.PlaneGeometry(1.4, 0.9), new THREE.MeshLambertMaterial({color:0xffffff, side:THREE.DoubleSide}), 0.7, 4.2, 0, false);
@@ -9376,8 +9996,29 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
   for(let i=0;i<44;i++)add(harbour,BOX(.16,.06,38),mat(C.woodD),-79+i*2.3,-.16,0,false);
   harbour.children.filter(o=>boats.includes(o)).forEach((b,i)=>{b.position.z=i? -29:29;});
   for(let x=-74;x<=10;x+=12)[-18,18].forEach(z=>{add(harbour,CYL(.5,.7,1.4,8),mat(0x3f5055),x,-.2,z);add(harbour,CYL(.8,.8,.22,8),mat(0x3f5055),x,1.2,z);});
-  const cargo=new THREE.Group();cargo.position.set(6,-.2,-11);harbour.add(cargo);
-  for(let i=0;i<5;i++)add(cargo,BOX(2.4,2.4,2.4),mat(i%2?0xb9a17b:0x997247),(i%3)*2.6,Math.floor(i/3)*2.4,(i%2)*2.6);
+  const freight=parkNode(harbour,21.8,-.11,0,-Math.PI/2);
+  parkTrim(freight,0,.03,7,15,.25,16,0x766655);
+  parkTrim(freight,0,3,0,8.31,6.44,.47,0x343f4b);
+  for(let j=0;j<10;j++)parkTrim(freight,0,.49+j*.558,.24,7.4,.514,.16,0x97a6a8);
+  parkTrim(freight,0,5.81,.36,7.65,.28,.38,0xe99841);
+  for(const s of [-1,1]){
+    parkTrim(freight,s*6.88,.17,7.4,.17,.04,13.7,0xf8c958);
+    parkTrim(freight,s*3.4,.17,14.24,6.94,.04,.19,0xf8c958);
+    parkTrim(freight,-4.88+s*.78,1.53,5.3,.18,2.85,.18,0xdd7248).rotation.x=.15;
+    add(freight,new THREE.CylinderGeometry(.37,.37,.3,9).rotateZ(1.571),0x263746,-4.88+s*.9,.54,5.06);
+  }
+  parkTrim(freight,-4.88,2.88,5.51,1.68,.21,.2,0x34475d);
+  parkTrim(freight,-4.88,.42,5.63,1.67,.19,1.2,0x464f56);
+  for(const z of [6,9]){
+    for(const dx of [-1.75,0,1.75])parkTrim(freight,2+dx,.36,z,.42,.38,2.87,0x754226);
+    for(let i=0;i<5;i++)parkTrim(freight,2,.64,z+(i-2)*.56,5.1,.24,.51,0xe6a45e);
+    for(const x of [.78,3.25]){
+      const h=z===6?3.3:2.04;
+      parkTrim(freight,x,.75+h/2,z,2.37,h,2.52,x<2?0xc6783f:0xe2a458);
+      for(const dx of [-.79,.79])parkTrim(freight,x+dx,.68+h/2,z,.105,h+.18,2.56,0x4d594d);
+      parkTrim(freight,x,1.44,z+1.3,.85,.52,.06,0xffeacd);
+    }
+  }
   [[-64,-9,Math.PI/2],[-64,9,Math.PI/2]].forEach(([x,z,r])=>seat(harbour,x,z,r).position.y=-.2);
 
   // Ferry has a dwell phase: approach, moor, lower gangway, unload, retract, depart.
@@ -9428,6 +10069,13 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
       drawParkWalk(points,8.3,y,quayBand,parent,'quay-band');
       drawParkWalk(points,7.2,y+.012,quayCentre,parent,'quay-centre');
     }
+    drawParkWalk([[0,401],[0,390]],8.3,G+.16,quayBand,islRoot,'quay-band');
+    drawParkWalk([[0,401],[0,390]],7.2,G+.172,quayCentre,islRoot,'quay-centre');
+    for(const z of [418,447,475])for(const s of [-1,1]){
+      const x=shorePoint.x*(z-401)/(shorePoint.z+3-401);
+      parkTrim(islRoot,x+s*.89,G+.201,z,.58,.044,2.76,parkInlay(0x38827a)).rotation.y=s*.82;
+    }
+    for(let i=0;i<10;i++)parkTrim(islRoot,-211+i*6,G+.116,473,5.92,.041,9,i%2?0x978271:0x927d6a);
     P.userData.ferryCycle=120;
     parkPolish.ferry={ferry,ramp,cycle:120};
   }
@@ -9513,6 +10161,22 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
     const waiting=new THREE.Group();waiting.position.set(-9,3.8,177);pierDress.add(waiting);
     [[-3,-3],[3,-3],[-3,3],[3,3]].forEach(([x,z])=>add(waiting,CYL(.15,.2,4.6,6),mat(0xe3d8bd),x,0,z));
     add(waiting,BOX(7.5,.22,7.5),mat(0x536b6b),0,4.6,0).rotation.x=.08;
+    // Keep the moving gangway's full sweep free.
+    for(const s of [-1,1]){
+      const z=150+s*3.37;
+      const length=s<0?10.63:14.63;
+      parkTrim(pierDress,15.5,4.7,z+s*length/2,.23,.24,length,parkInlay(0xf7f1d2));
+      parkTrim(pierDress,11.3,3.895,z,8.95,.05,.46,parkInlay(0xf8f5d4));
+      parkTrim(pierDress,11.3,3.901,z+s*.52,8.95,.051,.55,parkInlay(0x217d76));
+      add(pierDress,CYL(.25,.32,1.73,9),0x286d70,15.28,3.82,z);
+      add(pierDress,CYL(.261,.262,.49,9),0xfff2ce,15.28,4.93,z);
+    }
+    const emblem=parkNode(pierDress,8.9,3.91,150,-Math.PI/2);
+    parkTrim(emblem,0,0,0,5.8,.038,4.3,parkInlay(0x207974));
+    parkTrim(emblem,0,.051,.69,2.71,.042,.64,parkInlay(0xffefca));
+    parkTrim(emblem,0,.051,-.1,1.98,.042,.69,parkInlay(0xffefca));
+    parkTrim(emblem,0,.051,-.85,.38,.042,1.2,parkInlay(0xffefca));
+    for(const s of [-1,1])parkTrim(emblem,s*1.38,.051,.49,.67,.048,1,parkInlay(0xffefca)).rotation.y=-s*.74;
   }
 
   // An irregular stone lip and clusters of bank plants soften the lake's polygon edge.
@@ -9652,6 +10316,7 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
     treeSites.push([tx,tz,3.6+rr()*1.8]);
     if(Math.sin(tx*.07+tz*.03)>.2)for(let j=0;j<16;j++)flowerSites.push([tx+5+(rr()-.5)*8,tz+4+(rr()-.5)*5]);
   }
+  clearSafariPond(treeSites);
   const crowns=new THREE.InstancedMesh(ICO(1,2),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),treeSites.length*2),trunks=new THREE.InstancedMesh(CYL(.45,.7,5,7),mat(C.trunk),treeSites.length);
   treeSites.forEach(([x,z,r],i)=>{dummy.position.set(x,G,z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);[0,1].forEach(k=>{dummy.position.set(x+(k?1.5:-1),G+6+k*1.8,z);dummy.scale.set(r*(k?.8:1),r*(k?.95:1.2),r);dummy.updateMatrix();crowns.setMatrixAt(i*2+k,dummy.matrix);crowns.setColorAt(i*2+k,new THREE.Color(k?0x78a359:0x5b8a45));});});
   /* 2026-12-09 (user: 꽃이 공중부양): every blossom stands on a stem, and none lands on a path */
@@ -9676,13 +10341,37 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
   // A single terminal, with an open canopy facing the route to the gate.
   const hall=new THREE.Group();hall.name='harbour-terminal';hall.position.set(-155,G,420);apron.add(hall);
   add(hall,BOX(42,.8,20),mat(0xd6cbb5),0,-.6,0);
-  [-18,0,18].forEach(x=>[-8,8].forEach(z=>add(hall,BOX(.7,8,.7),mat(0x677773),x,0,z)));
+  [-18,18].forEach(x=>[-8,8].forEach(z=>add(hall,BOX(.7,8,.7),mat(0x677773),x,0,z)));
   add(hall,BOX(44,.7,22),mat(0x426563),0,8,0);add(hall,BOX(44,.35,1),mat(0xded1af),0,8.7,10.5);
-  add(hall,new THREE.PlaneGeometry(28,2.6),new THREE.MeshBasicMaterial({map:signTex('도로랜드 항구',{bg:'#426563',fg:'#fff1cb',size:70,w:768,h:110})}),0,6.1,10.6,false);
-  [-12,0,12].forEach(x=>seat(hall,x,-2,0));
-  const kiosk=new THREE.Group();kiosk.position.set(-205,G,428);apron.add(kiosk);add(kiosk,BOX(12,5.5,8),mat(0x83938b));add(kiosk,BOX(14,.6,10),mat(0x426563),0,5.5,0);add(kiosk,BOX(9,2.6,.15),mat(0xc8e1db),0,2.2,4.1,false);
+  parkTrim(hall,0,9.02,11.08,25,3,.37,0xebdeb9);
+  parkBoard(hall,0,9.02,11.29,24.65,2.65,'도로랜드 항구');
+  for(const s of [-1,1]){
+    parkTrim(hall,s*14.82,6.31,11.1,5.84,1.64,.32,0xe1d0ac);
+    parkBoard(hall,s*14.82,6.31,11.31,5.65,1.48,s<0?'← 도착':'출발 →',s<0?'#254a67':'#157165');
+  }
+  [-12,12].forEach(x=>seat(hall,x,-2,0));
+  const kiosk=new THREE.Group();kiosk.position.set(-205,G,428);apron.add(kiosk);add(kiosk,BOX(12,5.5,8),mat(0x83938b));add(kiosk,BOX(14,.6,10),mat(0x426563),0,5.5,0);
   add(kiosk,new THREE.PlaneGeometry(9,1.3),new THREE.MeshBasicMaterial({map:signTex('안내 · 승선권',{bg:'#426563',fg:'#fff1cb',size:48,w:384,h:90})}),0,4.6,4.22,false);
-  const board=new THREE.Group();board.position.set(-42,G,426);board.rotation.y=.25;apron.add(board);[-3,3].forEach(x=>add(board,BOX(.35,4.6,.35),mat(0x566963),x,0,0));add(board,new THREE.PlaneGeometry(10,3),new THREE.MeshBasicMaterial({map:signTex('도로랜드 정문 ↑',{bg:'#426563',fg:'#fff1cb',size:64,w:512,h:150}),side:THREE.DoubleSide}),0,3.5,0,false);
+  parkWindow(kiosk,2.35,2.29,4.1,5.64,2.65,0xe5c798,0x284957);
+  parkTrim(kiosk,2.35,1.14,4.48,6,.29,1.1,0xffcf80);
+  parkTrim(kiosk,3.52,2.32,4.3,.15,2.3,.14,0xf5e8b9);
+  for(let i=0;i<3;i++)parkTrim(kiosk,1+i*.1,1.34+i*.1,4.68,.88,.105,.39,i%2?0xe47553:0xfff9d2);
+  parkWindow(kiosk,-3.12,2.31,4.08,4.38,2.73,0x275355,0x90dadc);
+  for(const s of [-1,1]){
+    parkPebble(kiosk,-3.11+s*1.76,2.32+s*.62,4.3,.92,.76,.08,0x599150);
+    parkHoop(kiosk,-3.11+s*1.38,2.32+s*.58,4.4,.19,.09,0xfff5c7);
+  }
+  for(let j=-3;j<=3;j++)parkTrim(kiosk,-3.11+j*.315,2.32+.56*Math.sin(j*.47),4.36,.18,.09,.05,0x264257);
+  parkTrim(kiosk,-3.18,2.53,4.45,1,.22,.08,0xd6583e);
+  parkTrim(kiosk,-3.16,2.79,4.45,.7,.31,.084,0xfffdea);
+  const board=parkNode(apron,-56,G,426,.14);
+  for(const x of [-5.69,5.69]){
+    parkTrim(board,x,2.69,0,.41,5.31,.49,0x405a58);
+    parkTrim(board,x,5.44,0,.64,.26,.68,0xffce7b);
+  }
+  parkTrim(board,0,3.62,0,11.18,3.08,.36,0xf5daa4);
+  parkBoard(board,0,3.62,.196,10.79,2.69,'도로랜드 정문 ↗');
+  parkBoard(board,0,3.62,-.196,10.79,2.69,'↖ 여객 부두','#205674','#fff3d8',Math.PI);
   // Seaward apron edge: stone wall, mooring bollards and piles. The landward side remains open.
   for(let i=3;i<outline.length;i++){const a=outline[i],b=outline[(i+1)%outline.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz);
     add(apron,BOX(1.4,4,len),mat(0x8f9184),(a[0]+b[0])/2,G-4,(a[1]+b[1])/2).rotation.y=yaw;
@@ -12390,16 +13079,24 @@ function installIslandArt(){
    D.cabins.forEach((o,i)=>{
    o.clear();const p=mount(o,0);
    const paint=[0xb72935,0xf5ad32,0x168284,0x1b7194][i%4];
-   const glass=M(0x284561,0x102740);
+   const glass=new T.MeshLambertMaterial({color:0x74aecb,transparent:true,opacity:.32,depthWrite:false});
    rod(p,[0,0,0],[0,-2.6,0],.095,navy);box(p,0,-.1,0,1.06,.25,.28,navy)
    for(const s of [-1,1]){ring(p,.33*s,-.11,.14,.11,.053,gold,false);rod(p,[0,-1.44,0],[1.28*s,-2.83,0],.125,navy)}
-   for(let [y,r,h,m,rt] of [[-6.03,1.78,.39,navy,2.06],[-5.37,2.04,1.11,paint,2.17],[-4.79,2.21,.16,cream,2.21],[-3.86,2.18,1.76,glass,2.13],[-2.94,2.34,.29,cream,2.28],[-2.61,2.32,.38,paint,1.64],[-2.34,1.53,.2,navy,1.52]])cyl(p,0,y,0,rt,r,h,m,8).rotation.y=pi/8
+   for(let [y,r,h,m,rt] of [[-6.03,1.78,.39,navy,2.06],[-5.37,2.04,1.11,paint,2.17],[-4.79,2.21,.16,cream,2.21],[-2.94,2.34,.29,cream,2.28],[-2.61,2.32,.38,paint,1.64],[-2.34,1.53,.2,navy,1.52]])cyl(p,0,y,0,rt,r,h,m,8).rotation.y=pi/8
+   mesh(p,new T.CylinderGeometry(2.13,2.18,1.76,2,1,true,-pi/8,pi/2),glass,0,-3.86,0);
+   mesh(p,new T.CylinderGeometry(2.13,2.18,1.76,6,1,true,3*pi/8,3*pi/2),M(0x325370),0,-3.86,0);
    circle(p,8,-3.86,2.18,q=>{box(q,0,0,0,.122,1.86,.16,cream);box(q,0,-1.69,-.02,.16,1.28,.1,navy)},pi/8)
    circle(p,8,-3.76,2.033,(q,j)=>{
    box(q,0,-.12,0,.068,1.72,.1,navy)
-   for(let x of [-.55,.34])box(q,x,.24,.027,.076,.74,.032,B(0x709bb0)).rotation.z=-.43
+   for(let x of [-.55,.34])box(q,x,.24,.027,.049,.47,.032,B(0x709bb0)).rotation.z=-.43
    if(j%2===0){box(q,0,-1.53,-.026,1.57,.105,.081,gold);ball(q,0,-1.53,.03,.26,cream);badge(q,0,-1.53,.29,.18,paint)}
    })
+   const inner=mount(o,186);
+   box(inner,0,-4.75,-.69,3,.24,.94,navy);
+   box(inner,0,-4.42,-1.14,2.88,.61,.23,paint);
+   rod(inner,[-1.32,-3.99,1.28],[1.32,-3.99,1.28],.08,gold);
+   for(const s of [-1,1])rod(inner,[s*1.32,-4.84,1.28],[s*1.32,-3.95,1.28],.063,navy);
+   if(i%2===0)rideSeat(effect(o,186),.12,-4.63,-.54,i+1,.786,0);
    })
   }
   function safari(){
@@ -12410,12 +13107,6 @@ function installIslandArt(){
      box(p,-2,8.48,3.66*s,8.94,.48,.29,cream)
      for(let i=0;i<8;i++)box(p,-5.9+i*1.12,8.42,3.69*s,.5,.59,.26,green)
      box(p,-.1,1.41,s*3.61,4.3,.33,1.07,dark)
-     for(const x of [-3.8,3.8]){
-      const q=group(p,x,1.6,4*s);q.rotation.y=s<0?pi:0;
-      ring(q,0,0,0,1.17,.36,0x2a2928,false)
-      ring(q,0,0,.08,.82,.17,tan,false);ball(q,0,0,.21,.34,dark)
-      for(let j=0;j<8;j++)ball(q,.53*Math.cos(j*pi/4),.53*Math.sin(j*pi/4),.14,.093,cream)
-     }
      const q=group(p,-.16,3.62,3.43*s);q.rotation.y=s<0?pi:0;ring(q,0,0,0,1,.103,cream,false);
      cyl(q,0,0,0,.97,.97,.12,dark).rotation.x=pi/2;
      for(let j=0;j<3;j++)ball(q,(j-1)*.42,.31-.12*Math.abs(j-1),.13,.175,cream);bush(q,0,-.32,.11,.41,.33,.12,cream,1);
@@ -12547,7 +13238,7 @@ function installIslandArt(){
    cyl(q,0,-4.62,0,11.53,5.18,3.11,0x325785,32)
    for(let [y,r] of [[-5.96,5.74],[-3.38,11.47],[-2.51,11.57],[2.53,11.39],[4.23,10.83],[7,8.3]])ring(q,0,y,0,r,.21,y<0?gold:lamp)
    dome(q,3.7,11.5,5.61,[0x378ab7,0xc5e7e7],24,[1,.93,.84,.67,.46,.3])
-   circle(q,12,-.1,11.2,(g,i)=>{box(g,0,0,0,.34,5.41,.42,navy);ball(g,0,-2.93,0,.48,sun);for(let s of [-1,1])rod(g,[0,2.47,0],[s*.69,1.35,0],.133,gold)})
+   circle(q,12,-.1,11.2,(g,i)=>{box(g,0,0,0,.34,5.41,.42,navy);ball(g,0,-2.93,0,.48,sun);for(let s of [-1,1])rod(g,[0,2.47,0],[s*.55,2.13,0],.133,gold)})
    circle(q,12,-3.41,11,(g,i)=>{rod(g,[0,0,.24],[0,-2.75,-5.72],.126,cream)})
    for(let i=0;i<3;i++)ring(p,0,95+i*2.03,0,4.61-i*1.16,.143,gold)
    rod(p,[0,102,0],[0,106,0],.11,navy);ball(p,0,106.19,0,.41,gold)
@@ -12950,7 +13641,10 @@ function installIslandArt(){
       badge(p,x,14.78,z+.92,.91,cream)
     }
     box(p,0,14.78,z,14.13,2.61,1.87,warm)
-    for(const s of [-1,1])label(p,0,14.78,z+s*.99,13.6,2.2,'갤럭시 스윙','#2c2454').rotation.y=s===1?0:pi;
+    const side=Math.sign(z);
+    box(p,0,14.78,z+side*1.39,11.93,2.81,1.15,indigo);
+    label(p,0,14.78,z+side*2.01,11.58,2.34,'갤럭시 스윙','#2c2454').rotation.y=side>0?0:pi;
+    for(let j=-2;j<=2;j++)badge(p,j*1.78,14.78,z-side*.96,.49,cream).rotation.y=side>0?pi:0;
     for(const x of [-1,1]){
       rod(p,[x*6.3,14.6,z],[0,25,z],.28,ice)
       rod(p,[x*5.31,14.6,z],[0,20,z],.18,warm)
@@ -12975,7 +13669,7 @@ function installIslandArt(){
     box(q,0,.96,.86,1.76,2.51,.36,i%2?0x178d9d:iris)
     box(q,0,2.23,.81,1.69,.41,.41,indigo)
     for(const s of [-1,1])box(q,s*.89,1.51,0,.2,.38,1.72,warm)
-    box(q,0,.4,-1.3,1.69,.2,.92,indigo)
+    box(q,0,.08,-.99,1.69,.2,.67,indigo)
    })
    for(let j=0;j<4;j++)ring(p,0,1.4-j*.3,0,25.08+j*.13,.28,[indigo,ice,warm,iris][j],true,68)
    circle(p,32,1.46,21.1,(q,i)=>{box(q,0,0,0,2.81,.11,2.6,i%2?iris:0x44999f).rotation.y=.55})
@@ -13220,7 +13914,7 @@ function installIslandArt(){
        box(q,s>0?x0:x1,.52,z,.46,.96,z1-z0,0xceab7e);
      }
    }
-   const blooms=[0xffb3c5,0xfc6260,0xfff5d9,0x9656d6,0xffa926].map((col,k)=>{
+   const blooms=gardenColors.map((col,k)=>{
      const b=new T.Group();
      for(const [x,z,y] of [[-.43,.34,1.65],[.43,.33,1.96],[0,-.44,2.34]]){
        bush(b,x,.91,z,.74,.78,.65,k%2?0x3f8743:0x71ac44);
@@ -13239,7 +13933,7 @@ function installIslandArt(){
    tier([[D.flowers,1]],blooms,49,(m,i)=>{
      const x=m.elements[12],z=m.elements[14],h=m.elements[5];
      m.makeRotationY(i*2.4).scale(V(1,h,1)).setPosition(x,0,z);
-     return Math.floor((z-347)/3.7+Math.sin(x*.31)*1.16+(x<0?8:6))%5;
+      return gardenTone(x,z);
    });
   }
   function cliff(){
@@ -13755,6 +14449,7 @@ function updateI(now, zoneK){
   fxStep(dtF);
   islAnim.forEach(f=> f(t));
   serviceBuildings.lighting();
+  parkLights.update();
   waterU.uTime.value = t; ghostU.uTime.value = t; waterU.uSun.value.copy(sun.position).sub(sun.target.position).normalize();
   const g = 0.5 + 0.5*Math.sin(now/900);
   IB.forEach((b,i)=>{
