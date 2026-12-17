@@ -164,6 +164,14 @@ window.wheelTest = {
   go:()=>startWalk(PAIR), mission:()=>questLive?.id,
   stop:()=>stopWalk(false),
   hold:on=>{PARK_HOLD=on;rideSync();},
+  coaster:()=>{
+    const {trains,links,lights}=coaster.userData.testRide;
+    const cars=trains.flatMap(t=>t.cars);
+    const riders=window.__RIDERS.filter(r=>cars.includes(r.parent));
+    return {lengths:trains.map(t=>t.cars.length),links:links.count,
+      positions:cars.map(c=>c.position.toArray()),riders:riders.filter(r=>r.visible).length,
+      lit:lights.material.userData.bulb && RIDE['dl-coaster'].U.uLv.value>0};
+  },
   summit:()=>{startWalk(PAIR);walk.x=216;walk.z=-196;walk.snap=true;},
   tree:()=>{walk.x=74;walk.z=-98;walk.snap=true;},
   card:()=>select(bigTree.userData.i,false),
@@ -198,6 +206,8 @@ window.wheelTest = {
 HTML = (ROOT/'chapter05/index.html').read_text('utf-8')
 assert HTML.count('  march(0);') == 1
 HTML = HTML.replace('  march(0);', '  parade.userData.testRoute={floats,band,loop,speed,march}; march(0);')
+assert HTML.count('coaster.add(links);') == 1
+HTML = HTML.replace('coaster.add(links);', 'coaster.add(links); coaster.userData.testRide={trains,links,lights};')
 assert HTML.count(HOOK) == 1
 HTML = HTML.replace(HOOK, HOOK + PROBE)
 
@@ -362,8 +372,17 @@ def test(br):
     until('!wheelTest.effects()')
     assert not ev('wheelTest.pavilion()')
     assert pg.locator('#openWheel').is_hidden()
+    stopped = ev('wheelTest.coaster()')
+    assert stopped['lengths'] == [7, 7] and stopped['links'] == 12, stopped
+    assert stopped['riders'] == 0 and not stopped['lit'], stopped
+    pg.wait_for_timeout(180)
+    assert ev('wheelTest.coaster()') == stopped, 'coaster moved during blackout'
     ev('wheelTest.hold(false)')
     until('!document.querySelector("#openWheel").hidden')
+    until('''before=>{const now=wheelTest.coaster();
+      return now.lit && now.riders===28 && now.positions.every((p,i)=>
+        p.every(Number.isFinite) && p.some((v,j)=>Math.abs(v-before[i][j])>.01));}''', arg=stopped['positions'])
+    print('OK both seven-car trains stop and restart, lamps and 28 riders follow power', flush=True)
     ev('wheelTest.sim(true)')
     until('!wheelTest.on()')
     until('!wheelTest.effects()')

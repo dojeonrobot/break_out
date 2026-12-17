@@ -4933,7 +4933,7 @@ mission(ferris, 'dl-ferris', {n:'관람차', sub:'챕터 4', cx:FERRIS_X, cz:FER
   desc:'섬에서 가장 높은 언덕 위에 선 태양광 관람차. 꼭대기에 오르면 구름 사이로 섬 전체가 내려다보입니다.',
   facts:[['챕터','4 · 구름 너머의 진실'],['볼거리','언덕 위 전망, 태양광 패널, 스카이 크루즈']]});
 
-// chapter 5 · TIMBER EXPRESS: lift hill, first drop, vertical loop and LED rings, plus the viking ship
+// chapter 5 · TIMBER EXPRESS: lift hill, first drop, timber trestles and return tunnel
 const _rk_coaster = islAnim.length;   // ride clock: every animation built from here to place() below runs on RIDE['dl-coaster'].tau
 const coaster = new THREE.Group();
 {
@@ -4952,94 +4952,415 @@ const coaster = new THREE.Group();
     [94,12,58],[104,26,36],[108,10,14]                                     // bunny hops up the east side, home into the station
   ];
   const curve = new THREE.CatmullRomCurve3(ctrl.map(([x,y,z])=>new THREE.Vector3(x,y,z)), true, 'catmullrom', 0.5);
-  const N = 1100, P = curve.getSpacedPoints(N); P.pop();
-  const T = [], U = [], S = [];
-  let up = new THREE.Vector3(0,1,0);
+  const N = 1100;
+  curve.arcLengthDivisions=N*3;
+  const P=curve.getSpacedPoints(N);P.pop();
+  // Keep the sleepers level across the track. Local +Z points forward for both passengers and wheels.
+  const Y = new THREE.Vector3(0,1,0), m4 = new THREE.Matrix4();
+  const S = [], U = [], T = [];
   for(let i=0;i<N;i++){
-    const t = curve.getTangentAt(i/N).normalize(), s = new THREE.Vector3().crossVectors(t, up).normalize();
-    up = new THREE.Vector3().crossVectors(s, t).normalize(); T.push(t); U.push(up.clone()); S.push(s);
+    const t=curve.getTangentAt(i/N), side=Y.clone().cross(t).normalize();
+    T.push(t); S.push(side); U.push(t.clone().cross(side));
   }
-  const m4 = new THREE.Matrix4();
-  const timber = mat(0xb08a5a), timberD = mat(0x8a6a45), steel = mat(0x5d6270);
-  // track: laminated wood bed (two stacks) with steel strap rails on top, ties underneath
-  const rail = k => new THREE.CatmullRomCurve3(P.map((p,i)=> p.clone().addScaledVector(S[i], k)), true);
-  [1.05, -1.05].forEach(k=>{ add(coaster, new THREE.TubeGeometry(rail(k), 1400, 0.42, 6, true), timberD); add(coaster, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map((p,i)=> p.clone().addScaledVector(S[i], k).addScaledVector(U[i], 0.42)), true), 1400, 0.245, 5, true), mat(0xffc66b)); });
-  for(let i=0;i<N;i+=3){ const tie = add(coaster, new THREE.BoxGeometry(3.4, 0.28, 0.6), timber, 0, 0, 0, false); m4.makeBasis(S[i], U[i], T[i]); tie.quaternion.setFromRotationMatrix(m4); tie.position.copy(P[i]).addScaledVector(U[i], -0.5); }
-  // the wooden structure: a timber bent (two posts, ledgers, X braces) under the track every few metres, joined by longitudinal stringers
-  function bent(p, sdir, h){
-    const g = new THREE.Group(); g.position.set(p.x, 0, p.z); g.rotation.y = -Math.atan2(sdir.z, sdir.x); coaster.add(g);
-    const w = Math.min(4.2, 2.0 + h*0.03);
-    [-w, w].forEach(x=>{ add(g, BOX(0.7, h, 0.7), timber, x*0.9, 0, 0).rotation.z = -x*0.012; });
-    for(let y=4; y<h-1.5; y+=5.5){ add(g, BOX(w*2 + 0.8, 0.45, 0.5), timberD, 0, y, 0); if(h > 12){ const d = add(g, BOX(Math.hypot(w*1.8, 5.5), 0.3, 0.3), timberD, 0, y + 2.75, 0); d.rotation.z = Math.atan2(5.5, w*1.8) * ((y/5.5)%2 ? 1 : -1); } }
-    add(g, BOX(w*2 + 1.6, 0.6, 1.2), timberD, 0, h - 0.8, 0);
+  const wood=0xbc7445, honey=0xe1a565, oak=0x844831, dark=0x51312b, iron=0x27374a;
+  const gold=0xffb733, ivory=0xffebba, pine=0x105451, teal=0x168579, lamp=glowMat(0xffefb1);
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const at=(i,x,y)=>P[i].clone().addScaledVector(S[i],x).addScaledVector(U[i],y);
+  const box=parkTrim;
+  function beam(a,b,w,d,color,parent=coaster){
+    const axis=b.clone().sub(a);
+    const o=box(parent,0,0,0,w,axis.length()+.04,d,color);
+    o.position.lerpVectors(a,b,.5);
+    o.quaternion.setFromUnitVectors(Y,axis.normalize());
+    return o;
+  }
+  function across(i,x,y,w,h,d,color){
+    const b=box(coaster,0,0,0,w,h,d,color);
+    b.position.copy(at(i,x,y));b.quaternion.setFromRotationMatrix(m4.makeBasis(S[i],U[i],T[i]));
+    return b;
+  }
+  // Laminated runners with a gold edge and steel running surface. Each strip shares the track's frame.
+  function runner(x,y,w,h,color,first=0,last=N){
+    const verts=[],uv=[],indices=[];
+    for(let i=first;i<=last;i++){
+      const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sy])=>at(i%N,x+sx*w/2,y+sy*h/2));
+      for(let j=0;j<4;j++){
+        const a=verts.length/3;
+        verts.push(...corners[j].toArray(),...corners[(j+1)%4].toArray());uv.push(0,i,1,i);
+        if(i<last)indices.push(a,a+1,a+8,a+1,a+9,a+8);
+      }
+    }
+    const g=new THREE.BufferGeometry();
+    g.setIndex(indices);g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+    add(coaster,g,color,0,0,0,false);
+  }
+  for(const s of [-1,1]){
+    runner(s*1.05,-.035,.52,.65,oak);
+    runner(s*1.05,.34,.54,.17,gold);
+    runner(s*1.05,.505,.39,.16,0xcddbe1);
+  }
+  for(let i=0;i<N;i++)across(i,0,-.48,3.66,.29,.51,i%2?wood:honey);
+
+  // A pair of splayed posts lands on individual stone shoes. Braces meet the posts at both ends.
+  let imax=0;
+  for(let i=1;i<N;i++)if(P[i].y>P[imax].y)imax=i;
+  const liftU=[Math.max(0,(imax-150)/N),imax/N];
+  const footings=[];
+  for(let i=0;i<N;i+=8)footings.push(i);
+  footings.push(imax);
+  footings.sort((a,b)=>a-b);
+  let prev;
+  for(const i of footings){
+    if(Math.abs(i-imax)<6&&i!==imax)continue;
+    const mid=at(i,0,-.86), h=mid.y, wide=i>=imax-150&&i<=imax+4;
+    const top=wide?2.74:1.48, base=top+Math.min(3.45,h*.067);
+    const joint=(s,f)=>mid.clone().addScaledVector(S[i],s*(base+(top-base)*f)).setY(.55+(h-.55)*f);
+    across(i,0,-.86,2*top+.96,.5,1.25,dark);
+    const levels=Math.max(1,Math.round(h/7.4));
+    for(let s of [-1,1]){
+      const a=joint(s,0);
+      const yaw=Math.atan2(-S[i].z,S[i].x);
+      box(coaster,a.x,.34,a.z,1.62,.68,1.62,0xb4a698).rotation.y=yaw;
+      box(coaster,a.x,.87,a.z,1.1,.57,1.1,iron).rotation.y=yaw;
+      beam(a,joint(s,1),.71,.71,wood);
+      if(prev&&prev.mid.distanceTo(mid)<14){
+        for(let j=1;j<=levels;j++){
+          beam(prev.joint(s,j/levels),joint(s,j/levels),.39,.39,j===levels?dark:oak);
+          if(h>11&&prev.h>10&&j%2)beam(prev.joint(s,(j-1)/levels),joint(s,j/levels),.27,.27,honey);
+        }
+      }
+    }
+    for(let k=0;k<levels;k++){
+      const f=k/levels;
+      if(k)beam(joint(-1,f),joint(1,f),.43,.43,oak);
+      if(h>8)for(const s of [-1,1])beam(joint(s,f),joint(-s,(k+1)/levels),.32,.32,s>0?honey:oak);
+    }
+    prev={mid,h,joint};
+  }
+  // Lift chain, maintenance steps and double guard rails.
+  const start=imax-150, end=imax+3;
+  runner(0,.025,.48,.32,iron,start,end);
+  for(const s of [-1,1]){
+    runner(s*2.49,-.49,1.28,.21,oak,start,end);
+    for(const y of [.48,1.47])runner(s*3.04,y,.13,.14,y>1?gold:iron,start,end);
+  }
+  for(let i=start;i<=end;i++){
+    across(i,0,.224,.33,.13,.63,0x8b999e);
+    for(const s of [-1,1]){
+      across(i,s*2.49,-.29,1.27,.2,1.1,honey);
+      if((i-start)%3===0)across(i,s*3.04,.57,.135,1.96,.135,iron);
+    }
+  }
+  // A single instance buffer for both rows of running lights. The park supplies the power sweep.
+  const perSide=N/5, lights=new THREE.InstancedMesh(new THREE.BoxGeometry(.19,.24,1.34),glowMat(0xffffff),perSide*2);
+  const tint=new THREE.Color();
+  for(let j=0;j<perSide;j++){
+    const i=j*5;
+    for(let k=0;k<2;k++){
+      const x=(k?1:-1)*1.48;
+      across(i,x,-.066,.31,.59,.35,iron);
+      lights.setMatrixAt(2*j+k,m4.makeBasis(S[i],U[i],T[i]).setPosition(at(i,x,.278)));
+      lights.setColorAt(2*j+k,tint);
+    }
+  }
+  lights.userData.noShadow=true; coaster.add(lights);
+  function nameplate(parent,w,h,text,x,y,z,yaw=0){
+    const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=yaw;parent.add(g);
+    box(g,0,0,0,w+.52,h+.49,.45,oak);
+    box(g,0,0,.25,w+.23,h+.2,.14,gold);
+    const map=signTex(text,{bg:'#12514c',fg:'#fff1ca',size:83,w:768,h:Math.round(768*h/w),weight:800});
+    add(g,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map}),0,0,.34,false);
     return g;
   }
-  let prev = null;
-  for(let i=0;i<N;i+=6){
-    const p = P[i]; if(p.y < 2.5){ prev = null; continue; }
-    const h = p.y - 1.4; bent(p, S[i], h);
-    if(prev){ const L = p.distanceTo(prev); [0.3, 0.75].forEach(f=>{ const y1 = prev.y*f, y2 = p.y*f; const st = add(coaster, BOX(L, 0.35, 0.35), timberD, (p.x+prev.x)/2, (y1+y2)/2, (p.z+prev.z)/2, false); st.rotation.y = -Math.atan2(p.z-prev.z, p.x-prev.x); st.rotation.z = Math.atan2(y2-y1, Math.hypot(p.x-prev.x, p.z-prev.z)); }); }
-    prev = p;
-  }
-  // footings for the whole yard
-  for(let i=0;i<N;i+=6){ const p = P[i]; if(p.y < 2.5) continue; add(coaster, BOX(5, 0.5, 1.4), mat(0xb9b4aa), p.x, 0, p.z).rotation.y = -Math.atan2(S[i].z, S[i].x); }
-  // lift hill: chain, a catwalk with handrail and bulbs on both sides
-  let imax = 0; for(let i=0;i<N;i++) if(P[i].y > P[imax].y) imax = i;
-  const liftU = [Math.max(0, (imax - 150)/N), imax/N];
-  const lift = []; for(let u=liftU[0]; u<=liftU[1]; u+=0.002) lift.push(curve.getPoint(u));
-  add(coaster, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lift), 120, 0.3, 4), mat(0x222222), 0, 0.3, 0, false);
-  for(let u=liftU[0]; u<=liftU[1]; u+=0.004){ const i = Math.floor(u*N); [2.4, -2.4].forEach(side=>{ const q = P[i].clone().addScaledVector(S[i], side).addScaledVector(U[i], -0.4);
-      const step = add(coaster, new THREE.BoxGeometry(1.6, 0.25, 2.2), timber, 0, 0, 0, false); m4.makeBasis(S[i], U[i], T[i]); step.quaternion.setFromRotationMatrix(m4); step.position.copy(q);
-      if(Math.round(u*1000) % 16 === 0){ add(coaster, CYL(0.08, 0.08, 2.2, 5), steel, q.x + S[i].x*Math.sign(side)*0.9, q.y, q.z + S[i].z*Math.sign(side)*0.9); add(coaster, SPH(0.35, 6, 5), glowMat(0xfff0b8), q.x + S[i].x*Math.sign(side)*0.9, q.y + 2.4, q.z + S[i].z*Math.sign(side)*0.9, false); } }); }
-  // crest sign tower and the first-drop portal
-  { const c = P[imax]; const g = new THREE.Group(); g.position.set(c.x, c.y + 1.6, c.z); g.rotation.y = -Math.atan2(T[imax].z, T[imax].x); coaster.add(g);
-    [-4.5, 4.5].forEach(z=> add(g, BOX(0.6, 10, 0.6), timberD, 0, 0, z)); add(g, BOX(0.6, 2.8, 11), mat(0x1d2f55), 0, 10, 0);
-    add(g, new THREE.PlaneGeometry(10.4, 2.4), new THREE.MeshBasicMaterial({map:signTex('TIMBER EXPRESS · 78m', {bg:'#1d2f55', fg:'#ffd400', size:60, w:640, h:100}), side:THREE.DoubleSide}), 0.35, 11.4, 0, false).rotation.y = Math.PI/2;
-    for(let i=0;i<8;i++) add(g, SPH(0.4, 6, 5), glowMat(i%2 ? 0xff6b6b : 0xfff0b8), 0, 13, -4.2 + i*1.2, false); }
-  // wooden tunnel shed on the way home, and the brake-run shed
-  { const q = curve.getPoint(0.935), t = curve.getTangent(0.935); const g = new THREE.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = -Math.atan2(t.z, t.x); coaster.add(g);
-    add(g, BOX(26, 0.4, 7), timberD, 0, q.y + 4.6, 0); [-3.4, 3.4].forEach(z=>{ for(let x=-11; x<=11; x+=5.5) add(g, BOX(0.6, q.y + 4.6, 0.6), timber, x, 0, z); add(g, BOX(26, 2.2, 0.3), timber, 0, q.y + 1.2, z); });
-    const roof = new THREE.Shape(); roof.moveTo(-4.2, 0); roof.lineTo(0, 2.6); roof.lineTo(4.2, 0); roof.closePath();
-    add(g, new THREE.ExtrudeGeometry(roof, {depth:26, bevelEnabled:false}).translate(0, 0, -13).rotateY(Math.PI/2), mat(0x8a3a3a), 0, q.y + 5, 0);
-    add(g, new THREE.PlaneGeometry(6, 1.4), new THREE.MeshBasicMaterial({map:signTex('TUNNEL', {bg:'#1d2f55', fg:'#ffd400', size:70, w:384, h:90}), side:THREE.DoubleSide}), -13.2, q.y + 5.4, 0, false).rotation.y = Math.PI/2; }
-  // LED strips that chase round the track
-  const leds = [];
-  for(let i=0;i<N;i+=16){ const r = add(coaster, new THREE.TorusGeometry(3, 0.2, 6, 22), glowMat(0x7fd7ff), 0, 0, 0, false); r.position.copy(P[i]).addScaledVector(U[i], 1.3); r.lookAt(P[i].clone().add(T[i]).addScaledVector(U[i], 1.3)); leds.push(r); }
-  // station: a timber lodge over the home straight — pitched shingle roof, lanterns, gates, waiting riders, the big sign
-  { const st = new THREE.Group(); st.position.set(112, 0, -29); coaster.add(st);
-  parkParts.st=st;   // on the east edge; its east gate faces the path
-    add(st, BOX(26, 1.2, 44), mat(0xd9cfba), 0, 0, 0);
-    [[-11,-20],[11,-20],[-11,-7],[11,-7],[-11,7],[11,7],[-11,20],[11,20]].forEach(([x,z])=>{ add(st, BOX(1, 14, 1), timber, x, 1.2, z); add(st, BOX(1.2, 1.2, 1.2), timberD, x, 14.6, z); });
-    [-11, 11].forEach(x=>{ add(st, BOX(0.5, 0.5, 44), timberD, x, 14.8, 0); add(st, BOX(0.5, 0.5, 44), timberD, x, 8, 0); });
-    const roof = new THREE.Shape(); roof.moveTo(-15, 0); roof.lineTo(0, 7); roof.lineTo(15, 0); roof.closePath();
-    add(st, new THREE.ExtrudeGeometry(roof, {depth:46, bevelEnabled:false}).translate(0, 0, -23), mat(0x7a4a2c), 0, 15.2, 0);
-    for(let k=0;k<9;k++) add(st, BOX(30.4, 0.3, 0.4), mat(0x6b3f24), 0, 15.3 + Math.abs(k-4)*0.0, -22 + k*5.5);
-    add(st, BOX(10, 6, 0.6), mat(0xf4efe4), 0, 15.6, 23.2); add(st, new THREE.CylinderGeometry(2, 2, 0.5, 20).rotateX(Math.PI/2), mat(0xffffff), 0, 18.6, 23.6); add(st, BOX(0.25, 1.4, 0.1), mat(0x1d2f55), 0, 18.8, 23.9); add(st, BOX(1, 0.25, 0.1), mat(0x1d2f55), 0.4, 18.6, 23.9);
-    [1, -1].forEach(sd=> add(st, new THREE.PlaneGeometry(34, 4.6), new THREE.MeshBasicMaterial({map:signTex('TIMBER EXPRESS', {bg:'#7a4a2c', fg:'#ffd400', size:68, w:640, h:100}), side:THREE.FrontSide}), sd*11.3, 11.5, 0, false).rotation.y = sd*Math.PI/2);
-    for(let k=0;k<7;k++){ add(st, BOX(0.3, 2.2, 0.3), steel, 4.6, 1.2, -19 + k*6.2); add(st, BOX(0.15, 0.15, 5), mat(0xffd400), 4.6, 3.2, -16 + k*6.2); }
-    for(let i=0;i<14;i++) rider(st, 7 + (i%2)*2.4, 1.2, -19 + Math.floor(i/2)*6.2, i, 0.55, -Math.PI/2);
-    for(let i=0;i<8;i++){ add(st, CYL(0.12, 0.12, 2, 5), steel, -9, 1.2, -19 + i*5.4); add(st, SPH(0.45, 6, 5), glowMat(0xfff0b8), -9, 3.6, -19 + i*5.4, false); } }
-  // two trains of seven cars with riders, arms up; headlight on the lead car
-  const trains = [0, 0.5].map(off=>{ const cars = [];
-    for(let k=0;k<7;k++){
-      const c = new THREE.Group();
-      add(c, BOX(3.8, 1.6, 4.4), mat(k===0 ? 0xffd400 : (k%2 ? 0xe2574c : 0xf4efe4)), 0, -0.4, 0);
-      add(c, BOX(3, 1.4, 0.6), mat(0x1d2f55), 0, 1, -1.6); add(c, BOX(3, 1.4, 0.6), mat(0x1d2f55), 0, 1, 0.6);
-      [-0.95, 0.95].forEach((x,i)=>{ const r = rider(c, x, 0.6, -0.4, k*2 + i, 0.75, Math.PI); r.userData.armL.rotation.x = -2.8; r.userData.armR.rotation.x = -2.8; });
-      if(k===0){ add(c, new THREE.ConeGeometry(2, 2.6, 4).rotateX(Math.PI/2).rotateZ(Math.PI/4), mat(0xffd400), 0, -0.4, 3.4); add(c, SPH(0.4, 6, 5), glowMat(0xfff4c2), 0, 0.2, 4.6, false); }
-      [[-1.6,-1.6],[1.6,-1.6],[-1.6,1.6],[1.6,1.6]].forEach(([a,b])=> add(c, new THREE.CylinderGeometry(0.5,0.5,0.6,10).rotateZ(Math.PI/2), mat(0x222222), a, -1.3, b, false));
-      c.scale.setScalar(0.6); coaster.add(c); cars.push(c);
+  // Mount the crest marker directly on the summit bent. Both faces are legible.
+  {
+    const g=new THREE.Group();coaster.add(g);g.position.copy(P[imax]);
+    g.rotation.y=Math.atan2(T[imax].x,T[imax].z);
+    box(g,0,-.92,0,9,.53,1.52,oak);
+    for(const s of [-1,1]){
+      box(g,s*3.95,3.4,0,.58,8.7,.75,wood);
+      box(g,s*3.95,5.44,0,.85,.45,.95,pine);
+      beam(V(s*3.95,3.63,0),V(s*1.77,6.42,0),.42,.44,oak,g);
+      nameplate(g,11.68,2.08,'TIMBER EXPRESS',0,7.34,s*.3,s<0?Math.PI:0);
     }
-    return {cars, off}; });
+    box(g,0,8.73,0,12.82,.4,1.87,pine);
+    for(let j=-5;j<=5;j++)if(Math.abs(j)>1)add(g,ICO(.218,0),lamp,j*1.16,9.07,0,false);
+    for(const s of [-1,1]){
+      const gable=nameplate(g,3.55,1.37,'78 m',0,9.51,s*.16,s<0?Math.PI:0);
+      box(gable,0,.99,0,4.27,.23,.85,pine);
+    }
+  }
+  // Follow the return curve with short trusses so the roof clears the train even on the slope.
+  {
+    const q=curve.getPoint(.935);
+    let center=0;
+    for(let i=1;i<N;i++)if(P[i].distanceToSquared(q)<P[center].distanceToSquared(q))center=i;
+    for(let i=center-10;i<=center+10;i++){
+      for(const s of [-1,1]){
+        across(i,s*1.92,5.86,4.42,.32,1.65,pine).rotateZ(-s*.42);
+        across(i,s*3.12,1.17,.25,1.76,1.66,wood);
+        if((i-center)%5===0){
+          across(i,s*3.13,2.13,.5,5.89,.54,oak);
+          if(s>0)across(i,0,-.75,6.96,.41,.52,oak);
+          across(i,s*3.72,5.07,.38,.41,1.7,gold);
+        }
+      }
+      across(i,0,6.81,.53,.31,1.63,0xb84a31);
+    }
+  }
+  // East lodge. Split platforms flank the brake run, with the stair opening facing the existing path.
+  {
+    const st=new THREE.Group();st.position.set(112,0,-29);coaster.add(st);parkParts.st=st;
+    const deck=7.12;
+    box(st,0,.17,0,26,.34,44,0xd4b89e);
+    for(const s of [-1,1]){
+      const inner=s>0?3.1:-2.55,outer=12.85*s;
+      const slab=(x1,x2,z1,z2)=>{
+        const x=(x1+x2)/2,w=Math.abs(x2-x1),z=(z1+z2)/2,d=z2-z1;
+        box(st,x,3.44,z,w,6.39,d,oak);
+        box(st,x,deck-.32,z,w+.05,.64,d,wood);
+        for(let j=z1+.53;j<z2;j+=1.1)box(st,x,deck-.03,j,w,.094,1.033,honey);
+      };
+      if(s<0)slab(inner,outer,-22,22);
+      else {slab(inner,6,-22,22);slab(6,outer,-22,-13.2);slab(6,outer,-6.6,22);}
+      box(st,inner+s*.28,deck+.045,0,.39,.06,43.8,gold);
+      for(const z of s>0?[-20,-14,-5.8,2,11,20]:[-20,-10,0,10,20]){
+        box(st,11.77*s,10.89,z,.7,7.92,.74,wood);
+        box(st,11.77*s,7.68,z,.92,1.31,.98,pine);
+        for(const t of [-1,1])beam(V(11.77*s,11.83,z),V(11.77*s,14.63,z+t*2.83),.39,.45,oak,st);
+      }
+      const wall=(z1,z2)=>{
+        const d=z2-z1,z=(z1+z2)/2;
+        box(st,12.9*s,1.01,z,.34,1.51,d,0xcfb49a);
+        box(st,12.92*s,6.21,z,.38,.45,d,pine);
+        for(let i=0;i<d;i+=3.6){
+          const dz=z1+i;
+          box(st,13*s,3.94,dz,.34,4.52,.31,honey);
+          if(dz+3.51<z2){
+            box(st,12.94*s,3.89,dz+1.8,.21,2.88,2.47,ivory);
+            box(st,13.1*s,3.89,dz+1.8,.2,2.5,2.07,0x2e5e65);
+            box(st,13.276*s,2.44,dz+1.8,.71,.22,2.85,honey);
+            box(st,13.276*s,5.48,dz+1.8,.93,.25,2.93,pine).rotation.z=-.23*s;
+            box(st,13.69*s,5.38,dz+1.8,.16,.155,2.96,ivory);
+            box(st,13.22*s,3.89,dz+1.8,.14,.15,2.05,honey);
+            box(st,13.22*s,3.89,dz+1.8,.14,2.47,.15,honey);
+          }
+        }
+        for(let y of [7.68,8.47])box(st,12.56*s,y,z,.2,.17,d,y>8?gold:pine);
+        for(let i=z1;i<=z2;i+=1.79)box(st,12.56*s,7.79,i,.16,1.49,.16,pine);
+      };
+      if(s<0)wall(-22,22);else {wall(-22,-13.2);wall(-6.6,22);}
+      for(let n=0;n<=7;n++){
+        const z=12.145-3.47*n;
+        box(st,inner+s*.73,7.87,z,.25,1.65,.25,pine);
+        if(n<7){
+          for(const y of [7.83,8.56])box(st,inner+s*.73,y,z-1.735,.119,.146,3.33,y>8?gold:iron);
+          if(s>0)for(let j=0;j<2;j++)rider(st,4.95+j*1.24,deck+.021,z-1.735,n*2+j,.92,-Math.PI/2);
+        }
+      }
+      box(st,s*11.77,14.65,0,1,.74,45,oak);
+      const sign=nameplate(st,20.32,3.25,'롤러코스터 탑승장',s*13.4,12.21,0,s*Math.PI/2);
+      for(let x of [-9.69,9.69])box(sign,x,1.96,0,.31,1.38,.35,oak);
+      const pitch=Math.atan(7.5/15);
+      box(st,s*7.5,18.95,0,16.95,.52,47.6,pine).rotation.z=-s*pitch;
+      for(let j=-5;j<=5;j++)box(st,s*7.5,19.21,4.64*j,17,.23,.31,teal).rotation.z=-s*pitch;
+      box(st,s*15.07,15.16,0,.57,.65,48.02,ivory);
+      const g=new THREE.Group();st.add(g);g.rotation.y=s<0?Math.PI:0;
+      const roof=new THREE.Shape();
+      roof.moveTo(-14.96,15.08);roof.lineTo(0,22.56);roof.lineTo(14.96,15.08);roof.closePath();
+      add(g,new THREE.ExtrudeGeometry(roof,{depth:.53,bevelEnabled:false}),wood,0,0,22.62);
+      box(g,0,14.99,23.28,30.72,.79,.87,oak);
+      for(const dir of [-1,1]){
+        box(g,7.48*dir,18.96,23.81,17.67,.66,.73,ivory).rotation.z=-dir*pitch;
+        beam(V(3.22*dir,15.18,23.25),V(8.33*dir,18.42,23.25),.49,.39,oak,g);
+        box(g,3.27*dir,17.76,23.24,.53,5.76,.51,oak);
+        box(g,7.46*dir,3.48,22.14,9.24,5.57,.32,wood);
+        box(g,7.46*dir,3.48,22.37,8.91,4.73,.29,oak);
+        for(let t of [-1,1])beam(V(7.46*dir+t*4,1.34,22.55),V(7.46*dir-t*4,5.59,22.55),.38,.36,honey,g);
+        box(g,7.46*dir,6.39,22.38,9.87,.65,.88,pine);
+        box(g,7.46*dir,7.84,21.96,9.4,1.49,.19,pine);
+        box(g,7.46*dir,8.61,21.96,9.4,.19,.31,gold);
+      }
+      nameplate(g,17.16,2.76,'TIMBER EXPRESS',0,12.92,23.11);
+      for(const t of [-1,1])box(g,t*7.89,14.51,23.11,.36,1.15,.38,iron);
+      add(g,new THREE.CylinderGeometry(2.35,2.35,.55,32).rotateX(Math.PI/2),ivory,0,18.52,23.45,false);
+      parkHoop(g,0,18.52,23.73,2.38,.28,pine);
+      for(let j=-6;j<=6;j++)add(g,ICO(.202,0),lamp,j*2.37,14.98,23.78,false);
+    }
+    box(st,0,22.82,0,1.02,.73,48.4,0xe58139);
+    const steps=15;
+    for(let i=0;i<steps;i++){
+      const y=deck*(i+1)/steps,x=13-(i+.5)*7/steps;
+      box(st,x,y*.5,-9.9,7/steps,y,6.55,wood);
+      box(st,x,y,-9.9,.49,.094,6.55,ivory);
+      if(i%3===0)for(const z of [-13.13,-6.67])box(st,x,y+.78,z,.21,1.58,.21,pine);
+    }
+    for(const z of [-13.13,-6.67])beam(V(13,1.71,z),V(6,8.83,z),.22,.24,gold,st);
+    for(const z of [-19.7,-15.42,15.42,19.7])for(const s of [-1,1]){
+      const x=14.27*s;
+      box(st,x,14.16,z,.16,1.82,.16,iron);
+      add(st,CYL(.45,.56,1.03,6),lamp,x,12.54,z,false);
+      add(st,CYL(.17,.73,.52,6),iron,x,13.57,z,false);
+      box(st,x,12.5,z,.77,.15,.77,iron);
+    }
+  }
+  // Two seven-car trains. Seat height, lap bars and axle centres are relative to the wheel hubs.
+  const trains=[0,.5].map((off,train)=>{
+    const cars=[], paint=train?0x078f9d:0xe83929, shade=train?0x075665:0x9c2022;
+    for(let k=0;k<7;k++){
+      const c=new THREE.Group();c.userData.dynamic=true;coaster.add(c);cars.push(c);
+      const lead=k===0;
+      function shell(w,d,y,h,z,r,color){
+        const a=w/2,b=d/2,path=new THREE.Shape();
+        path.moveTo(-a+r,-b);path.lineTo(a-r,-b);path.quadraticCurveTo(a,-b,a,-b+r);
+        path.lineTo(a,b-r);path.quadraticCurveTo(a,b,a-r,b);
+        path.lineTo(-a+r,b);path.quadraticCurveTo(-a,b,-a,b-r);
+        path.lineTo(-a,-b+r);path.quadraticCurveTo(-a,-b,-a+r,-b);
+        const geo=new THREE.ExtrudeGeometry(path,{depth:h,curveSegments:3,bevelEnabled:false}).rotateX(-Math.PI/2);
+        add(c,geo,color,0,y,z,false);
+      }
+      for(const z of [-.94,.94]){
+        box(c,0,0,z,2.43,.19,.2,iron);
+        for(const s of [-1,1]){
+          const disk=(r,w,x,col)=>add(c,new THREE.CylinderGeometry(r,r,w,12).rotateZ(Math.PI/2),col,s*x,0,z,false);
+          disk(.34,.43,1.05,0x202637);disk(.239,.091,1.284,0x718397);disk(.128,.119,1.32,gold);
+        }
+      }
+      box(c,0,.159,0,1.49,.33,2.64,iron);
+      shell(3.14,3.0,.28,.174,0,.43,shade);
+      shell(3.26,3.04,.45,.13,0,.46,gold);
+      shell(3.14,2.92,.57,.12,0,.38,paint);
+      box(c,0,.704,-.06,2.69,.053,2.04,iron);
+      shell(3.17,lead?1.29:.67,.59,.67,lead?1.21:1.135,lead?.58:.28,paint);
+      shell(3.21,lead?1.29:.69,1.235,.13,lead?1.21:1.135,lead?.58:.28,ivory);
+      box(c,0,.95,-1.28,2.92,.63,.34,shade);
+      for(let s of [-1,1]){
+        box(c,s*1.47,.925,-.12,.261,.62,2.39,paint);
+        box(c,s*1.47,1.265,-.12,.274,.133,2.4,ivory);
+        box(c,s*1.61,.886,-.16,.045,.115,1.98,gold);
+        const x=s*.654;
+        box(c,x,.811,-.389,1.17,.21,.934,iron);
+        box(c,x,1.296,-.962,1.16,1.19,.31,iron).rotation.x=-.12;
+        parkPebble(c,x,1.858,-1.024,.612,.254,.19,iron);
+        box(c,x,1.799,-.865,1.015,.168,.108,shade);
+        const p=rideSeat(c,x,.927,-.41,k*2+(s>0?1:0)+train*3,.948,0);
+        if((k+(s>0?1:0))%3!==2){
+          const wave=s<0?p.userData.armL:p.userData.armR;
+          wave.rotation.x=-2.83;
+          wave.rotation.z=s*(k%2?.47:.61);
+        }
+        beam(V(s*1.275,.76,.38),V(s*1.275,1.425,.18),.11,.12,iron,c);
+        // Dual brass wing stripes beside the enamel badge.
+        for(let j=0;j<2;j++)box(c,s*.895,lead?1.075-j*.174:.958-j*.176,lead?1.857:1.477,1.01-j*.32,.091,.071,gold).rotation.z=s*.063;
+        if(lead){
+          add(c,new THREE.CylinderGeometry(.218,.218,.153,12).rotateX(Math.PI/2),iron,s*1.12,.857,1.804,false);
+          add(c,SPH(.166,10,6),lamp,s*1.12,.857,1.902,false).scale.z=.64;
+        }
+      }
+      box(c,0,1.382,.186,2.63,.146,.157,iron);
+      for(let s of [-1,1])box(c,s*.654,1.38,.187,1.148,.18,.19,gold);
+      if(lead){
+        shell(2.88,1.03,1.36,.069,1.213,.45,paint);
+        for(const s of [-1,1]){
+          box(c,s*.21,1.435,1.22,.115,.019,.995,ivory);
+          for(let j=0;j<3;j++)box(c,s*.94,1.437,.996+j*.178,.561-.077*j,.021,.076,shade);
+        }
+        add(c,new THREE.CylinderGeometry(.484,.484,.185,20).rotateX(Math.PI/2),pine,0,1.063,1.88,false);
+        parkHoop(c,0,1.063,1.979,.444,.068,gold);
+        const badge=new THREE.Shape();
+        for(let j=0;j<=10;j++){
+          const a=j*Math.PI/5,r=j%2?.157:.34;
+          badge[j?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r);
+        }
+        add(c,new THREE.ExtrudeGeometry(badge,{depth:.047,bevelEnabled:false}),ivory,0,1.063,1.99,false);
+        box(c,0,.584,1.866,2.53,.127,.143,gold);
+      }else{
+        shell(2.89,.452,1.36,.035,1.13,.215,paint);
+      }
+    }
+    return {cars,off};
+  });
   coaster.userData.track=curve;
+  // Sample a second arc at wheel height. On the tight return turns its length differs
+  // from that of the track centre. Precompute the two axles and the following car's
+  // clearance here so playback only interpolates the 14 rigid transforms.
+  const count=N*4, hubs=[], poses=[];
+  for(let j=0;j<count;j++){
+    const i=Math.floor(j/4);
+    const up=U[i].clone().lerp(U[(i+1)%N],j%4/4).normalize();
+    hubs.push(curve.getPointAt(j/count).addScaledVector(up,.925));
+  }
+  function axleAt(i,sign){
+    const hub=hubs[i];
+    let prev=hub,dist=0;
+    for(let j=1;j<=20;j++){
+      const p=hubs[(i+sign*j+count)%count],d=p.distanceTo(hub);
+      if(d>=.94)return prev.clone().lerp(p,(.94-dist)/(d-dist));
+      prev=p;dist=d;
+    }
+    return prev.clone();
+  }
+  for(let j=0;j<count;j++){
+    const front=axleAt(j,1),back=axleAt(j,-1);
+    const z=front.clone().sub(back).normalize(),x=Y.clone().cross(z).normalize(),y=z.clone().cross(x);
+    const pos=front.lerp(back,.5),rot=new THREE.Quaternion().setFromRotationMatrix(m4.makeBasis(x,y,z));
+    poses.push({pos,rot,x,y,z,gap:0});
+  }
+  const axis=V(),delta=V();
+  // Project the two car bodies on their average heading. Reserve room for the inside
+  // corners in turns and for the tops of the seats at the foot of each drop.
+  function clearance(a,b){
+    axis.addVectors(a.z,b.z).normalize();
+    const heightA=axis.dot(a.y),heightB=axis.dot(b.y);
+    return delta.subVectors(a.pos,b.pos).dot(axis)
+      -1.62*(Math.abs(axis.dot(a.x))+Math.abs(axis.dot(b.x)))
+      -1.52*axis.dot(a.z)-1.52*axis.dot(b.z)
+      +Math.min(.28*heightA,1.87*heightA)-Math.max(.28*heightB,1.4*heightB);
+  }
+  poses.forEach((p,j)=>{
+    let last=-3.04;
+    for(let k=1;k<60;k++){
+      const d=clearance(p,poses[(j-k+count)%count]);
+      if(d>=.43){p.gap=k-1+(.43-last)/(d-last);break;}
+      last=d;
+    }
+  });
+  const links=new THREE.InstancedMesh(new THREE.BoxGeometry(.31,1,.26),mat(iron),12);
+  const hitch=V(),socket=V(),bar=new THREE.Object3D();
+  links.frustumCulled=false;links.userData.noShadow=true;coaster.add(links);
   let u0 = 0, u0t = null;
   islAnim.push(t=>{
     const dt = Math.max(0, Math.min(0.1, t - (u0t ?? t))); u0t = t; const sp = (u)=> (u > liftU[0] && u < liftU[1]) ? 0.009 : 0.045; u0 = (u0 + dt*sp(u0)) % 1;
-    trains.forEach(tr=>{ const base = (u0 + tr.off) % 1;
-      tr.cars.forEach((c,k)=>{ const u = (base - k*0.0055 + 1) % 1, i = Math.floor(u*N) % N; c.position.copy(curve.getPointAt(u)).addScaledVector(U[i], 1.0); m4.makeBasis(S[i], U[i], T[i]); c.quaternion.setFromRotationMatrix(m4); }); });
-    const head = Math.floor(u0*leds.length);
-    leds.forEach((r,i)=>{ const d = (i - head + leds.length) % leds.length; (r.userData.mat||r.material).color.setHSL(0.55 + d/leds.length*0.4, 0.9, d < 4 ? 0.85 : 0.6); });
+    let link=0;
+    for(const train of trains){
+      let previous=null;
+      let j=((u0+train.off)%1)*count;
+      for(const car of train.cars){
+        const i=Math.floor(j),f=j-i,a=poses[i],b=poses[(i+1)%count];
+        car.position.lerpVectors(a.pos,b.pos,f);
+        car.quaternion.slerpQuaternions(a.rot,b.rot,f);
+        if(previous){
+          hitch.set(0,.123,-1.13).applyQuaternion(previous.quaternion).add(previous.position);
+          socket.set(0,.123,1.13).applyQuaternion(car.quaternion).add(car.position);
+          bar.position.lerpVectors(hitch,socket,.5);
+          bar.scale.y=delta.subVectors(hitch,socket).length();
+          bar.quaternion.setFromUnitVectors(Y,delta.normalize());bar.updateMatrix();
+          links.setMatrixAt(link++,bar.matrix);
+        }
+        previous=car;
+        j=(j-a.gap-(b.gap-a.gap)*f+count)%count;
+      }
+    }
+    links.instanceMatrix.needsUpdate=true;
+    for(let j=0;j<perSide;j++){
+      const phase=(2*(j/perSide-u0)+2)%1;
+      tint.setHex(phase<.048?0xfff9cf:phase<.14?0xffae39:0x56dcce);
+      lights.setColorAt(j*2,tint);lights.setColorAt(j*2+1,tint);
+    }
+    lights.instanceColor.needsUpdate=true;
   });
+
 }
 rideClock('dl-coaster', _rk_coaster);
 place(coaster, -200, 190);
@@ -12054,27 +12375,19 @@ function installIslandArt(){
    for(let i=0;i<3;i++)box(g,-2.6-i*.38,0,0,.186,1.28,.16,gold).rotation.z=.34
   }
   function coaster(){
-   const p=mount(D.st,650),spruce=0x176863
-   for(let s of [-1,1]){
-     let a=group(p);a.rotation.y=s<0?pi:0;
-     box(a,11.95,11.48,0,.5,5.1,36,spruce);box(a,10.9,11.48,0,.29,4.8,34.8,wood)
-     const sign=group(a,12.25,11.46,0);sign.rotation.y=pi/2;label(sign,0,0,0,35,4.51,'TIMBER EXPRESS','#145a53')
-     let angle=Math.atan(7/15)
-     box(a,7.61,18.88,0,17.25,.48,47.38,spruce).rotation.z=-angle
-     for(let j=-4;j<=4;j++)box(a,7.58,19.22,5.68*j,17.27,.35,.42,0x2a998e).rotation.z=-angle
-     box(a,15.16,15.2,0,.55,.64,47.1,cream)
-     for(let z of [-20,-7,7,20]){
-      for(let y of [2.4,11.26,14.3])box(a,11,y,z,1.39,.62,1.39,spruce)
-      for(let side of [-1,1])rod(a,[11,7.8,z],[11,13.85,z+4.62*side],.33,wood)
-      box(a,14,14.62,z,3.3,.43,.47,wood);rod(a,[14.36,14.6,z],[14.36,13.78,z],.099,navy)
-      cyl(a,14.36,13.41,z,.51,.62,1.19,lamp,6);cyl(a,14.36,14.22,z,.13,.91,.52,navy,6)
-     }
-     for(let z of [-23.39,23.39])box(a,7.61,18.88,z,17.51,.66,.55,cream).rotation.z=-angle
-     box(a,0,15.18,23.66,30,.58,.56,cream);
-     for(let x=-12;x<=12;x+=2)ball(a,x,15.15,23.98,.236,lamp)
-   }
-   box(p,0,22.7,0,.91,.68,47.65,0xd88037);
-   ring(p,0,18.57,24,2.5,.24,gold,false)
+    const p=mount(D.st,650);
+    for(let s of [-1,1]){
+      const g=group(p,0,18.52,s*23.83);if(s<0)g.rotation.y=pi;
+      ring(g,0,0,0,2.16,.116,gold,false);
+      for(let j=0;j<12;j++){
+        const a=j*pi/6;
+        box(g,1.814*Math.sin(a),1.814*Math.cos(a),0,.144,j%3?.287:.479,.124,navy).rotation.z=-a;
+      }
+      rod(g,[0,0,.146],[-.901,.62,.146],.145,navy);
+      rod(g,[0,0,.146],[1.16,1.041,.146],.114,navy);
+      ball(g,0,0,.237,.243,0xd44d31);
+      for(let dir of [-1,1])badge(g,dir*5.7,-1.81,-.4,.64,gold);
+    }
   }
   function canopy(){
    const p=mount(building('캐노피 어드벤처'),455)
