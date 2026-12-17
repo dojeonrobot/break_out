@@ -2067,7 +2067,7 @@ var parkScenery;
 function updateSun(){
   const onCampus = typeof W !== 'undefined' && W && W.id === 'erica';
   const h = onCampus ? 16.5 : (PARK_WAKE?.hour ?? (parkScenery && tour ? tour.hour : +$('hr').value)), s = sunDir(h);   // the campus is a map, not a clock: a fixed 16:30 sun. The real clock fell back to 14시 after 18시 and a high sun washes the ground pale (user, 2026-10-30 18시 "전체 색상 다시 돌려놔"); 16:30 is the late-afternoon look the campus has had in every session
-  const hh = Math.floor(h), mm = Math.round((h-hh)*60);
+  const minutes=Math.round(h*60), hh=Math.floor(minutes/60), mm=minutes%60;
   $('hrO').textContent = String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
   const up = Math.max(Math.sin(s.el),0), k = Math.min(up*2.2,1);
   const dark = getComputedStyle(document.documentElement).colorScheme==='dark';
@@ -2492,13 +2492,20 @@ function renderAdmin(){ const b = $('adminBody'); if(!b || $('adminDlg').hidden)
 function openAdmin(){ $('adminDlg').hidden = false; document.body.classList.add('admin'); renderAdmin(); rescan(); }
 if(QS.get('admin') === '1'){ try{ sessionStorage.getItem('void-admin') && setTimeout(()=> $('adminBtn').click(), 1500); }catch(e){} }   // ?admin=1 opens the dashboard on a logged-in device
 document.addEventListener('change', e=>{ const sg = e.target.closest('[data-astage]'); if(sg){ const k = sg.value; sg.value = ''; if(k !== '') adminStage(+sg.dataset.astage, +k); return; } const v = e.target.closest('[data-aview]'); if(!v) return; VIEW_ADMIN = +v.value || 0; try{ sessionStorage.setItem('void-view', String(VIEW_ADMIN)); }catch(e){} rescan(); });
-function closeAdmin(){ $('adminDlg').hidden = true; document.body.classList.remove('admin'); }
+function closeAdmin(){
+  $('adminDlg').hidden = true; document.body.classList.remove('admin');
+  flowLockUI();
+}
 // clipboard with a fallback for browsers that refuse writeText (http, denied permission): a hidden textarea + execCommand
 async function copyText(txt){ try{ await navigator.clipboard.writeText(txt); return true; }catch(e){}
   try{ const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; }catch(e){ return false; } }
 async function adminAct(act){
   try{
-    if(act==='logout'){ clearLocalDemo(); ADMIN_KEY=''; VIEW_ADMIN = 0; try{ sessionStorage.removeItem('void-admin'); sessionStorage.removeItem('void-view'); }catch(e){} closeAdmin(); rescan(); return; }
+    if(act==='logout'){ clearLocalDemo(); ADMIN_KEY=''; VIEW_ADMIN = 0; try{ sessionStorage.removeItem('void-admin'); sessionStorage.removeItem('void-view'); sessionStorage.removeItem('void-admin-at'); }catch(e){}
+      closeAdmin(); rescan();
+      if(!TEAM && !SCREEN && !guestWalk())$('teamPick').dataset.on='1';
+      return;
+    }
     if(act==='copy'){
       const lines = SUBS.slice().sort((a,b)=>(a.team||0)-(b.team||0) || a.createdAt-b.createdAt)
         .map(s=>{ const m = missionById(s.mission); const done = inMap.has(s.scanId) || subDone(s);
@@ -2709,12 +2716,20 @@ function askPw(msg){ return new Promise(res=>{ const old = document.getElementBy
 ['keydown', 'keyup', 'keypress'].forEach(t=> addEventListener(t, e=>{ const d = document.getElementById('pwDlg'); if(!d) return; e.stopImmediatePropagation(); if(t === 'keydown' && e.key === 'Escape'){ e.preventDefault(); d._close(); } }, true));
 $('adminBtn').onclick = async ()=>{
   if(LOCAL){ toast('서버에 올라간 페이지에서만 쓸 수 있습니다'); return; }
-  if(!ADMIN_KEY){ const k = await askPw('관리자 비밀번호'); if(k==null) return; ADMIN_KEY = k.trim(); }
-  try{ const st = await api('/admin/state', null, true); try{ sessionStorage.setItem('void-admin', ADMIN_KEY); }catch(e){}
+  const key = ADMIN_KEY || (await askPw('관리자 비밀번호'))?.trim();
+  if(!key)return;
+  try{ const st = await api('/admin/state', null, key);
+    ADMIN_KEY = key;
+    try{ sessionStorage.setItem('void-admin', ADMIN_KEY); }catch(e){}
     let hadView = null; try{ hadView = sessionStorage.getItem('void-view'); }catch(e){} if(TEAM && hadView == null){ VIEW_ADMIN = TEAM; try{ sessionStorage.setItem('void-view', String(TEAM)); }catch(e){} }   // a team tablet keeps showing its own team after an admin login
     try{ sessionStorage.setItem('void-admin-at', String(Date.now())); }catch(e){}
-    STATE_VER = -1; applyState(st); openAdmin(); try{ questRefresh(); }catch(e){} }
-  catch(err){ ADMIN_KEY = ''; try{ sessionStorage.removeItem('void-admin'); }catch(e){} toast(err.message); }
+    STATE_VER = -1; applyState(st); openAdmin();
+    if(!TEAM)delete $('teamPick').dataset.on;
+    flowLockUI(); try{ questRefresh(); }catch(e){} }
+  catch(err){
+    if(ADMIN_KEY)await adminAct('logout');
+    toast(err.message);
+  }
 };
 $('q').addEventListener('input', renderList);
 
@@ -2828,7 +2843,7 @@ renderer.domElement.addEventListener('pointermove', e=>{
 });
 
 // ---------- bar ----------
-// The day opens at noon. After 19:00 two island hours take 7:12 at normal playback.
+// The day opens at noon. 19:00 to 21:00 lasts 12 minutes at normal playback.
 // Dragging the slider sets the time and the day keeps flowing from there; ?hour=N freezes it.
 const flowing = !QS.get('hour');
 let flowHour = QS.get('hour') ? +QS.get('hour') : 12;   /* the island opens at its brightest (user, 2026-11-19); it used to open at the real clock, so an afternoon class began in a dim park */
@@ -2837,9 +2852,14 @@ $('hr').step = 'any'; $('hr').value = flowHour;
 $('hr').addEventListener('input', ()=>{ flowHour = +$('hr').value; updateSun(); });
 function advanceIslandClock(){
   if(!flowing || PARK_WAKE || (typeof CINE_HOLD !== 'undefined' && CINE_HOLD))return;
-  const rate=flowHour>=19 ? 5/6 : flowHour>=7.5&&flowHour<17.5 ? .5 : 2.5;
-  flowHour+=rate/90;
-  if(flowHour>21)flowHour=6;
+  if(flowHour>=19){
+    // One game minute per three 2-second ticks. Avoid an extra tick from floating-point drift.
+    flowHour+=1/180;
+    if(flowHour>=21-1e-9)flowHour=6;
+  }else{
+    const rate=flowHour>=7.5&&flowHour<17.5 ? .5 : 2.5;
+    flowHour=Math.min(19,flowHour+rate/90);
+  }
   $('hr').value=flowHour;
   updateSun();
 }
@@ -16096,7 +16116,9 @@ function walkerOpen(name){ if(guestWalk())return name===PAIR; if(flowFree()) ret
 const walkerWhy = name => { const q = questFor(name); if(name === PAIR){ if(!q || questDone(q)) return '환원이 끝난 뒤'; return q.id === 'q1' ? '첫 기록을 찾은 뒤' : q.id === 'q2' ? '섬의 전원을 되살린 뒤' : q.id==='q4' ? '두 번째 캠퍼스 기록을 찾은 뒤' : q.id==='q5' ? '바이킹을 다시 세운 뒤' : '기록을 모두 찾은 뒤'; } return '환원이 끝난 뒤'; };
 const flowFree = ()=> SCREEN || document.body.classList.contains('admin') || RESTORED_LOCAL || !!myEntry().restored || (QDONE.has('q3')&&!QDONE.has('q4')&&!myEntry().story);   // the dashboard and the finished team roam freely
 // which world the next step is in: an open mission → the island; otherwise the next record → the campus; null = no lock
-function stepWorld(){ if(flowFree() || QDONE.has('q3') || !TEAM || AUX || (tutStep >= 0 && tutStep < TUT.length)) return null; const q = QUESTS.find(q=> chainOpen(q) && !questDone(q)); return q ? 'island' : 'erica'; }
+// Only map navigation follows the login after the dashboard closes. The team still
+// owns its mission order, rewards and scan requirements.
+function stepWorld(){ if(ADMIN_KEY || flowFree() || QDONE.has('q3') || !TEAM || AUX || (tutStep >= 0 && tutStep < TUT.length)) return null; const q = QUESTS.find(q=> chainOpen(q) && !questDone(q)); return q ? 'island' : 'erica'; }
 // A deliberate pause allows map browsing. Progress, rewards, and the next mission still use chainOpen.
 let mapPause=null;
 function mapLock(){
@@ -16136,7 +16158,7 @@ function renderWalkPick(){
 }
 function questRefresh(){
   loadQuest(); const before = questRefresh.sig; const sig = WALKERS.map(n=> walkerOpen(n) ? '1' : '0').join(''); questRefresh.sig = sig;
-  if(before && sig !== before){ const opened = WALKERS.filter((n, i)=> sig[i] === '1' && before[i] === '0'); if(opened.length) setTimeout(()=> toast(QDONE.has('q3') ? '환원을 마쳤습니다. 이제 여러 시점으로 섬을 자유롭게 탐험할 수 있어요' : '다음 미션이 열렸습니다. 리코·제로와 함께 섬에서 이어가세요'), 1200); }
+  if(before && sig !== before && !document.body.classList.contains('admin')){ const opened = WALKERS.filter((n, i)=> sig[i] === '1' && before[i] === '0'); if(opened.length) setTimeout(()=> toast(QDONE.has('q3') ? '환원을 마쳤습니다. 이제 여러 시점으로 섬을 자유롭게 탐험할 수 있어요' : '다음 미션이 열렸습니다. 리코·제로와 함께 섬에서 이어가세요'), 1200); }
   questApply();
 }
 // the dialogue box (a visual-novel strip at the bottom): tap or Space/Enter to go on; the first tap finishes the typing
@@ -18349,7 +18371,7 @@ function resumeAsk(){ if(RESUME_ASKED || !TEAM || AUX || SCREEN || W.id !== 'eri
   const C = !mid ? {sit:(GO_TO[q.id] || ['', '섬에서 할 일이 남아 있다!'])[1], act:(GO_TO[q.id] ? GO_TO[q.id][0].replace(/가기$/, '가자!') : MCARDS[q.id].act), who:MCARDS[q.id].who} : q.id === 'q5' && ['rail', 'hunt', 'device-return'].includes(cp.step) ? MCARDS.q5rem : q.id === 'q2' && cp.step === 'chase' ? MCARDS.q2chase : q.id === 'q2' && cp.step === 'maze' ? MCARDS.q2maze : MCARDS[q.id];
   missionCard(q, {card:C, label:mid ? `MISSION ${n} · 하던 미션` : '다음 할 일', go:mid ? '이어서 하기' : '섬으로 가기'}).then(async ()=>{ MCARD_SKIP = !mid; await goWorld('island'); await wait(300); if(!walk && !actBusy) startWalk(PAIR); }); }
 // after the entrance: give the map a moment on screen, then ask which team this tablet is
-function askTeamLater(){ if(!ASK_TEAM) return; ASK_TEAM = false; setTimeout(()=>{ if(!TEAM&&!guestWalk()) $('teamPick').dataset.on = '1'; }, 1400); }
+function askTeamLater(){ if(!ASK_TEAM) return; ASK_TEAM = false; setTimeout(()=>{ if(!ADMIN_KEY&&!TEAM&&!guestWalk()) $('teamPick').dataset.on = '1'; }, 1400); }
 const INTRO_HOLD = 3700;
 function startIntro(short){
   if(reduce) return;
@@ -18403,7 +18425,17 @@ function setWorld(id, instant){
   try{ localStorage.setItem('void-world', id); }catch(e){}
   if(!instant) startIntro(true);
 }
-document.querySelectorAll('#worlds button').forEach(b=> b.onclick = ()=>{ const sw = mapLock(); if(sw && b.dataset.w !== sw){ toast(sw === 'island' ? '지금 할 미션은 도로랜드 섬에 있어요. 미션을 끝내면 캠퍼스로 돌아와요.' : '지금은 캠퍼스에서 다음 기록을 찾을 차례예요.'); return; } setWorld(b.dataset.w); });
+document.querySelectorAll('#worlds button').forEach(b=> b.onclick = ()=>{
+  const id=b.dataset.w, sw=mapLock();
+  if(sw && id!==sw){
+    toast(sw==='island' ? '지금 할 미션은 도로랜드 섬에 있어요. 미션을 끝내면 캠퍼스로 돌아와요.' : '지금은 캠퍼스에서 다음 기록을 찾을 차례예요.');
+    return;
+  }
+  if(id===W.id)return;
+  // Manual admin switches go straight to the other map without restarting the entry sequence.
+  if(ADMIN_KEY)fly=null;
+  setWorld(id,!!ADMIN_KEY);
+});
 
 const lastT = new THREE.Vector3(); let VIEW_UP = 0, shadowDirty = true, labelsDirty = true;
 function tick(now){
