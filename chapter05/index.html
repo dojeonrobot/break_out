@@ -10666,76 +10666,80 @@ const eriAnim = [];
     if(seats.length){ addM(mergeGeometries(seats), lam(0xb0783f)); addM(mergeGeometries(legs), matPost); } if(canvases.length){ addM(mergeGeometries(canvases), lam(0xe8625c, {side:THREE.DoubleSide})); addM(mergeGeometries(poles), matPost); }
     window.__deco2.benches = seats.length; window.__deco2.parasols = canvases.length; }
 
-  // 6) the gate where the road leaves the campus: pillars, beam and sign, a row of flags, and a clock tower just inside
-  { let best = null;
-    const byLen = inner.map(([i, [w, pts]])=>{ let L = 0; for(let k=1;k<pts.length;k++) L += Math.hypot(pts[k][0]-pts[k-1][0], pts[k][1]-pts[k-1][1]); return [L, pts]; }).sort((a, b)=> b[0] - a[0]);
-    for(const [L, pts] of byLen){ for(let k=1;k<pts.length && !best;k++){ const a = pts[k-1], b = pts[k], ia = inCampus(a[0], a[1]), ib = inCampus(b[0], b[1]); if(ia === ib) continue;
-        const inn = ia ? a : b, out = ia ? b : a; let lo = 0, hi = 1; for(let it=0; it<18; it++){ const m = (lo+hi)/2, x = out[0] + (inn[0]-out[0])*m, z = out[1] + (inn[1]-out[1])*m; if(inCampus(x, z)) hi = m; else lo = m; }
-        const x = out[0] + (inn[0]-out[0])*hi, z = out[1] + (inn[1]-out[1])*hi; best = {e:[x, z], nb:inn}; } if(best) break; }
-    if(best){ const {e, nb} = best, dx = nb[0]-e[0], dz = nb[1]-e[1], L = Math.hypot(dx,dz)||1, ux = dx/L, uz = dz/L, nx = -uz, nz = ux, gx = e[0] + ux*6, gz = e[1] + uz*6, ang = Math.atan2(ux, uz);
-      const gate = new THREE.Group(); gate.position.set(gx, 0, gz); gate.rotation.y = ang; E.add(gate);
-      for(const sd of [-1,1]){ addM(new THREE.BoxGeometry(2.2, 9, 2.2).translate(sd*8.5, 4.5, 0), lam(0x8d9aa8), gate); addM(new THREE.BoxGeometry(2.8, 0.5, 2.8).translate(sd*8.5, 9.2, 0), lam(0xf2f3f5), gate); }
-      addM(new THREE.BoxGeometry(17.1, 1.6, 1.0).translate(0, 8.2, 0), lam(0x1d3a6b), gate);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(13.93, 1.53), new THREE.MeshBasicMaterial({map:signTex('HANYANG UNIVERSITY ERICA', {bg:'#1d3a6b', fg:'#ffffff', size:67, w:888, h:96}), side:THREE.DoubleSide})); sign.position.set(0, 8.2, 0.55); gate.add(sign);
-      const sign2 = sign.clone(); sign2.position.z = -0.55; sign2.rotation.y = Math.PI; gate.add(sign2);
-      const flags = []; for(let i=0;i<4;i++){ const fx = i<2?-11.9:11.9, fz = -2.25+i%2*4.5; addM(new THREE.CylinderGeometry(0.08, 0.1, 9, 6).translate(fx, 4.5, fz), lam(0xdfe3e8), gate, false);
-        const f = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5, 6, 1), lam([0x1d3a6b, 0xffffff, 0x1d3a6b, 0x4f9dde, 0xffffff][i], {side:THREE.DoubleSide})); f.geometry.translate((i<2?-1:1)*1.3, 0, 0); f.position.set(fx, 8.2, fz); gate.add(f); flags.push({f, ph:i}); }
-      eriAnim.push(t=> flags.forEach(({f, ph})=>{ const pos = f.geometry.attributes.position; for(let v=0; v<pos.count; v++){ const x = pos.getX(v); pos.setZ(v, Math.sin(t*4 + x*2 + ph)*0.12*x); } pos.needsUpdate = true; f.rotation.y = 0.2*Math.sin(t*0.7 + ph); }));
-      // clock tower 26 m in, beside the road
-      const tx = gx + ux*26 + nx*9, tz = gz + uz*26 + nz*9, tower = new THREE.Group(); tower.position.set(tx, 0, tz); tower.rotation.y = ang; E.add(tower);
-      addM(new THREE.BoxGeometry(4.2, 20, 4.2).translate(0, 10, 0), lam(0xe9e4da), tower); addM(new THREE.BoxGeometry(4.8, 0.6, 4.8).translate(0, 20.2, 0), lam(0x8d9aa8), tower); addM(new THREE.ConeGeometry(3.2, 3.4, 4).rotateY(Math.PI/4).translate(0, 22.2, 0), lam(0x1d3a6b), tower);
-      const clockTex = (()=>{ const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(64,64,60,0,6.283); g.fill(); g.strokeStyle = '#1d3a6b'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#1d3a6b'; for(let i=0;i<12;i++){ const a = i/12*6.283; g.beginPath(); g.arc(64+Math.cos(a)*48, 64+Math.sin(a)*48, 3, 0, 6.283); g.fill(); } g.lineWidth = 6; g.beginPath(); g.moveTo(64,64); g.lineTo(64,30); g.stroke(); g.lineWidth = 4; g.beginPath(); g.moveTo(64,64); g.lineTo(92,64); g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-      for(let i=0;i<4;i++){ const face = new THREE.Mesh(new THREE.CircleGeometry(1.5, 24), new THREE.MeshBasicMaterial({map:clockTex, transparent:true})); face.position.set(Math.sin(i*Math.PI/2)*2.12, 17, Math.cos(i*Math.PI/2)*2.12); face.rotation.y = i*Math.PI/2; tower.add(face); }
-      // Trim only the street furniture in the portal and on the near approach.
-      const matrix=new THREE.Matrix4(),shrink=new THREE.Vector3(.001,.001,.001);
-      G.traverse(o=>{
-        if(!o.isInstancedMesh)return;
-        for(let j=0;j<o.count;j++){
-          o.getMatrixAt(j,matrix);
-          const x=matrix.elements[12]-gx,z=matrix.elements[14]-gz;
-          const u=x*uz-z*ux,v=x*ux+z*uz;
-          if(v< -19 || v>6 || Math.abs(u)>11.7)continue;
-          o.setMatrixAt(j,matrix.scale(shrink));o.instanceMatrix.needsUpdate=true;
-        }
-      });
-      const stone=detailBatch(gate,'erica-main-gate'),blue=0x123660,sand=0xe5d9c0;
-      for(const s of [-1,1]){
-        const x=s*8.5;
-        stone.block(x,1,0,3,1.96,3.0,blue);
-        stone.block(x,2,0,3.16,.25,3.15,sand);
-        stone.block(x,9.58,0,3.12,.24,3.15,blue);
-        for(const h of [2.37,6.85,7.1,9])stone.block(x,h,0,2.51,.15,2.54,sand);
-        for(const k of [-1,1]){
-          stone.block(x,4.63,k*1.12,1.17,4.15,.084,blue);
-          stone.block(x,4.64,k*1.18,.16,3.21,.07,0xdeb565);
-          stone.block(x,5.67,k*1.26,.76,.76,.087,sand,0,.7854);
-        }
-        stone.block(s*11.03,.53,0,3.29,.98,2.15,sand);
-        for(let j=0;j<5;j++){
-          const u=s*(9.87+j*.601);
-          stone.shape(ICO(.83,0),u,1.21,.03,j%2?0x46734c:0x5a8d4c);
-          stone.shape(ICO(.36,0),u,1.56,-.53,j%2?0xffc964:0xe6867d);
-        }
+  // ERICA main entrance (AGORA). The two map coordinates are the endpoints of
+  // the paved approach from Hanyangdaehak-ro, OpenStreetMap way 281757066.
+  {
+    const [ax, az] = toLocal(37.3001984, 126.8377829);
+    const [bx, bz] = toLocal(37.2998971, 126.8370694);
+    const length = Math.hypot(bx-ax, bz-az), ux = (bx-ax)/length, uz = (bz-az)/length;
+    // 18 m from the junction, about 7 m inside the boundary. Local +Z faces campus.
+    const gx = ax + ux*18, gz = az + uz*18, ang = Math.atan2(ux, uz);
+    const gate = new THREE.Group(); gate.position.set(gx, 0, gz); gate.rotation.y = ang; E.add(gate);
+    for(const sd of [-1,1]){ addM(new THREE.BoxGeometry(2.2, 9, 2.2).translate(sd*8.12, 4.5, 0), lam(0x8d9aa8), gate); addM(new THREE.BoxGeometry(2.8, 0.5, 2.8).translate(sd*8.12, 9.2, 0), lam(0xf2f3f5), gate); }
+    addM(new THREE.BoxGeometry(17.1, 1.6, 1.0).translate(0, 8.2, 0), lam(0x1d3a6b), gate);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(13.93, 1.53), new THREE.MeshBasicMaterial({map:signTex('HANYANG UNIVERSITY ERICA', {bg:'#1d3a6b', fg:'#ffffff', size:67, w:888, h:96}), side:THREE.DoubleSide})); sign.position.set(0, 8.2, 0.55); gate.add(sign);
+    const sign2 = sign.clone(); sign2.position.z = -0.55; sign2.rotation.y = Math.PI; gate.add(sign2);
+    const flags = []; for(let i=0;i<4;i++){ const fx = i<2?-14.5:14.5, fz = -2.25+i%2*4.5; addM(new THREE.CylinderGeometry(0.08, 0.1, 9, 6).translate(fx, 4.5, fz), lam(0xdfe3e8), gate, false);
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5, 6, 1), lam([0x1d3a6b, 0xffffff, 0x1d3a6b, 0x4f9dde, 0xffffff][i], {side:THREE.DoubleSide})); f.geometry.translate((i<2?-1:1)*1.3, 0, 0); f.position.set(fx, 8.2, fz); gate.add(f); flags.push({f, ph:i}); }
+    eriAnim.push(t=> flags.forEach(({f, ph})=>{ const pos = f.geometry.attributes.position; for(let v=0; v<pos.count; v++){ const x = pos.getX(v); pos.setZ(v, Math.sin(t*4 + x*2 + ph)*0.12*x); } pos.needsUpdate = true; f.rotation.y = 0.2*Math.sin(t*0.7 + ph); }));
+    // The two parallel footways run about 11 m from the centerline. Keep them clear.
+    const tx = gx + ux*6.5 - uz*21.5, tz = gz + uz*6.5 + ux*21.5, tower = new THREE.Group(); tower.position.set(tx, 0, tz); tower.rotation.y = ang; E.add(tower);
+    addM(new THREE.BoxGeometry(4.2, 20, 4.2).translate(0, 10, 0), lam(0xe9e4da), tower); addM(new THREE.BoxGeometry(4.8, 0.6, 4.8).translate(0, 20.2, 0), lam(0x8d9aa8), tower); addM(new THREE.ConeGeometry(3.2, 3.4, 4).rotateY(Math.PI/4).translate(0, 22.2, 0), lam(0x1d3a6b), tower);
+    const clockTex = (()=>{ const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(64,64,60,0,6.283); g.fill(); g.strokeStyle = '#1d3a6b'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#1d3a6b'; for(let i=0;i<12;i++){ const a = i/12*6.283; g.beginPath(); g.arc(64+Math.cos(a)*48, 64+Math.sin(a)*48, 3, 0, 6.283); g.fill(); } g.lineWidth = 6; g.beginPath(); g.moveTo(64,64); g.lineTo(64,30); g.stroke(); g.lineWidth = 4; g.beginPath(); g.moveTo(64,64); g.lineTo(92,64); g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    for(let i=0;i<4;i++){ const face = new THREE.Mesh(new THREE.CircleGeometry(1.5, 24), new THREE.MeshBasicMaterial({map:clockTex, transparent:true})); face.position.set(Math.sin(i*Math.PI/2)*2.12, 17, Math.cos(i*Math.PI/2)*2.12); face.rotation.y = i*Math.PI/2; tower.add(face); }
+    // Trim only the street furniture in the portal and on the near approach.
+    const matrix=new THREE.Matrix4(),shrink=new THREE.Vector3(.001,.001,.001);
+    G.traverse(o=>{
+      if(!o.isInstancedMesh)return;
+      for(let j=0;j<o.count;j++){
+        o.getMatrixAt(j,matrix);
+        const x=matrix.elements[12]-gx,z=matrix.elements[14]-gz;
+        const u=x*uz-z*ux,v=x*ux+z*uz;
+        const atGate = v>=-16 && v<=6 && Math.abs(u)<=16.8;
+        const atClock = Math.abs(u+21.5)<4 && Math.abs(v-6.5)<4;
+        if(!atGate && !atClock)continue;
+        o.setMatrixAt(j,matrix.scale(shrink));o.instanceMatrix.needsUpdate=true;
       }
-      stone.block(0,.135,0,14.1,.26,7.37,0xaeb8ba);
-      for(const s of [-1,1]){
-        for(let i=0;i<5;i++)stone.block(s*6.55,.46,i*1.53-3.06,.78,.47,1.47,i%2?0xdfcca8:0xe9e0ce);
-        stone.block(s*4.63,.28,0,.098,.032,7.14,0xfcf7e6);
-        stone.block(s*3.4,.278,0,.11,.03,7.1,0xfbc342);
+    });
+    const stone=detailBatch(gate,'erica-main-gate'),blue=0x123660,sand=0xe5d9c0;
+    for(const s of [-1,1]){
+      const x=s*8.12;
+      stone.block(x,1,0,3,1.96,3.0,blue);
+      stone.block(x,2,0,3.16,.25,3.15,sand);
+      stone.block(x,9.58,0,3.12,.24,3.15,blue);
+      for(const h of [2.37,6.85,7.1,9])stone.block(x,h,0,2.51,.15,2.54,sand);
+      for(const k of [-1,1]){
+        stone.block(x,4.63,k*1.12,1.17,4.15,.084,blue);
+        stone.block(x,4.64,k*1.18,.16,3.21,.07,0xdeb565);
+        stone.block(x,5.67,k*1.26,.76,.76,.087,sand,0,.7854);
       }
-      stone.block(0,9.11,0,17.1,.23,1.44,0xd5ac63);
-      stone.block(0,7.31,0,17,.15,1.36,blue);stone.bake();
-      const clock=detailBatch(tower,'erica-clock');
-      clock.block(0,.67,0,5.45,1.37,5.45,blue);
-      for(const y of [1.5,2,13.8,14.37,19.53])clock.block(0,y,0,4.63,.21,4.63,0xb29362);
-      for(let i=0;i<4;i++){
-        const a=i*Math.PI*.5,x=Math.sin(a),z=Math.cos(a);
-        clock.block(2.12*x,8.14,2.12*z,1.69,10.6,.14,blue,a);
-        for(let j=0;j<3;j++)clock.block(2.24*x,5.0+j*3.1,2.24*z,1.34,2.58,.18,0x7ba9bd,a);
-        clock.shape(new THREE.TorusGeometry(1.63,.126,6,28),2.19*x,17,2.19*z,0xbd9051,a);
+      stone.block(s*14.55,.53,0,3.29,.98,2.15,sand);
+      for(let j=0;j<5;j++){
+        const u=s*(13.35+j*.601);
+        stone.shape(ICO(.83,0),u,1.21,.03,j%2?0x46734c:0x5a8d4c);
+        stone.shape(ICO(.36,0),u,1.56,-.53,j%2?0xffc964:0xe6867d);
       }
-      clock.bake();
-      window.__deco2.gate = [Math.round(gx), Math.round(gz)]; } }
+    }
+    // Leave the mapped center strip uninterrupted under the sign.
+    for(const s of [-1,1]){
+      for(let i=0;i<5;i++)stone.block(s*6.48,.46,i*1.53-3.06,.78,.47,1.47,i%2?0xdfcca8:0xe9e0ce);
+      stone.block(s*4.54,.135,0,4.13,.26,7.37,0xaeb8ba);
+      stone.block(s*2.65,.28,0,.13,.04,7.28,0xf3dfaa);
+    }
+    stone.block(0,9.11,0,17.1,.23,1.44,0xd5ac63);
+    stone.block(0,7.31,0,17,.15,1.36,blue);stone.bake();
+    const clock=detailBatch(tower,'erica-clock');
+    clock.block(0,.67,0,5.45,1.37,5.45,blue);
+    for(const y of [1.5,2,13.8,14.37,19.53])clock.block(0,y,0,4.63,.21,4.63,0xb29362);
+    for(let i=0;i<4;i++){
+      const a=i*Math.PI*.5,x=Math.sin(a),z=Math.cos(a);
+      clock.block(2.12*x,8.14,2.12*z,1.69,10.6,.14,blue,a);
+      for(let j=0;j<3;j++)clock.block(2.24*x,5.0+j*3.1,2.24*z,1.34,2.58,.18,0x7ba9bd,a);
+      clock.shape(new THREE.TorusGeometry(1.63,.126,6,28),2.19*x,17,2.19*z,0xbd9051,a);
+    }
+    clock.bake();
+    window.__deco2.gate = [Math.round(gx), Math.round(gz)];
+  }
 
   // 7) sky life: cloud shadows drifting over the campus, birds circling high
   { const [x0,x1,z0,z1] = bbox(DATA.campus), shadows = [];
