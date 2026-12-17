@@ -5842,15 +5842,26 @@ const lake = new THREE.Group();
   const swans = [];
   for(let i=0;i<4;i++){
     const s = new THREE.Group(); lake.add(s);
-    add(s, SPH(1, 14, 10), mat(0xffffff), 0, 1.4, 0).scale.set(3, 1.4, 2);
-    const nk = new THREE.CatmullRomCurve3([new THREE.Vector3(2.2,2,0), new THREE.Vector3(3.6,4.4,0), new THREE.Vector3(2.6,6.6,0), new THREE.Vector3(3.4,7.6,0)]);
-    add(s, new THREE.TubeGeometry(nk, 12, 0.5, 6), mat(0xffffff));
-    add(s, SPH(0.8, 8, 6), mat(0xffffff), 3.6, 7.8, 0); add(s, CONE(0.35, 1.4, 6).rotateZ(-Math.PI/2), mat(0xf39a3b), 4.2, 7.6, 0);
-    add(s, BOX(2.6, 1.4, 3), mat([0xf7a8c4, 0x9fd3f5, 0xffd27a, 0xb9a6f0][i]), -0.6, 2.6, 0);
-    for(const side of [-1,1])parkCord(s,[[-1,0,side*1.84],[-4,0,side*2.28],[-7,0,side*3.7]],.14,0xc9ecf4);
+    // The hull extends below the water. The passengers follow their own boat and leave at blackout.
+    const accent=[0xde5372,0x297ab4,0xdf8436,0x7b60ae][i];
+    const shell=new THREE.LatheGeometry([[0,-.61],[1.65,-.6],[2.07,.12],[2.26,.79],[2.28,1.47],[2.15,1.7],[1.98,1.7],[1.78,.59],[0,.59]].map(([x,y])=>new THREE.Vector2(x,y)),28);
+    add(s,shell,0xfff9e6,0,0,0,false).scale.x=1.81;
+    add(s,SPH(1,14,9),0xfffdf4,2.58,1.57,0,false).scale.set(1.46,1.19,1.57);
+    const neck=new THREE.CatmullRomCurve3([[2.33,1.4,0],[3.54,3.62,0],[3.4,4.8,0],[2.8,6.2,0],[3.13,7.19,0],[3.89,7.28,0]].map(p=>new THREE.Vector3(...p)));
+    add(s,new THREE.TubeGeometry(neck,20,.55,9),0xfffdf4,0,0,0,false);
+    add(s,SPH(1,18,12),0xfffdf4,3.82,7.29,0,false).scale.set(1.08,1.01,.99);
+    add(s,SPH(1,13,8),0x332b3b,4.59,7.27,0,false).scale.set(.48,.53,.76);
+    add(s,SPH(1,14,8),0xf68736,5.02,7.1,0,false).scale.set(.92,.32,.58);
+    parkTrim(s,-1,1.39,0,1.52,.42,3.22,accent);
+    parkTrim(s,-1.85,2.07,0,.36,1.69,3.27,accent).rotation.z=.11;
+    for(const side of [-1,1]){
+      add(s,SPH(1,10,6),accent,-1.89,2.81,side*.81,false).scale.set(.23,.47,.82);
+      rideSeat(s,-.97,1.6,side*.818,i*2+(side>0?3:0),1.19,Math.PI/2);
+    }
     s.scale.setScalar(0.45); swans.push(s);
   }
-  islAnim.push(t=> swans.forEach((s,i)=>{ const a = t*0.07*(i%2 ? 1 : -1) + i*1.6, r = 32.6 + (i%2)*3.1; s.position.set(Math.cos(a)*r, -1.9 + Math.sin(t*1.4+i)*0.2, Math.sin(a)*r); s.rotation.y = -a + (i%2 ? -Math.PI/2 : Math.PI/2); }));
+  parkParts.swans=swans;
+  islAnim.push(t=> swans.forEach((s,i)=>{ const a = t*0.07*(i%2 ? 1 : -1) + i*1.6, r = 32.6 + (i%2)*3.1; s.position.set(Math.cos(a)*r, -1.9 + Math.sin(t*1.4+i)*0.038, Math.sin(a)*r); s.rotation.y = -a + (i%2 ? -Math.PI/2 : Math.PI/2); }));
 }
 place(lake, LAKE[0], LAKE[1]);
 pickable(lake, {n:'미러 레이크', c:'place', sub:'명소', cx:LAKE[0], cz:LAKE[1], h:14, r:52,
@@ -5944,49 +5955,42 @@ const teacups = new THREE.Group();
 {
   add(teacups, CYL(22, 23, 1.4, 40), mat(0xf6e9f2));
   const spin = new THREE.Group(); spin.position.y = 1.4; teacups.add(spin);
-  add(spin, CYL(19, 19, 0.6, 40), mat(0xe8c7e0));
-  const cupGeo = new THREE.LatheGeometry([[0,0],[2.2,0],[3.2,0.6],[3.8,2.2],[4,4],[3.7,4]].map(([x,y])=>new THREE.Vector2(x,y)), 20);
-  const subs = [], cups = [], CC = [0xf7a8c4, 0x9fd3f5, 0xffd27a, 0xb9a6f0, 0xa8e6c1];
+  add(spin, CYL(21.65, 21.65, 0.6, 56), mat(0xf1b9bf));
+  // Keep each handle inside radius 3.8. The pot sits below the inner orbit, with its spout above the seats.
+  const cupGeo = new THREE.LatheGeometry([[0,.25],[2.15,.25],[2.85,.52],[3.36,1.03],[3.8,2.2],[3.97,3.38],[4,3.86],[3.74,3.86],[3.64,2.65],[3.15,1.51],[2.43,.79],[0,.79]].map(([x,y])=>new THREE.Vector2(x,y)),32);
+  const subs=[],cups=[],CC=[0xe75276,0x52a5c7,0xf1a23b,0x9472cf,0x37afa2];
   for(let k=0;k<3;k++){
-    const sub = new THREE.Group(), a = k/3*Math.PI*2; sub.position.set(Math.cos(a)*10, 0.6, Math.sin(a)*10); spin.add(sub);
-    add(sub, CYL(8, 8, 0.5, 24), mat(0xf3d6ea));
+    const sub=new THREE.Group(), a=k/3*Math.PI*2;
+    sub.position.set(Math.cos(a)*13.35,.6,Math.sin(a)*13.35);spin.add(sub);
+    add(sub,CYL(8.28,8.32,.5,40),0xffe7d6);
+    parkHoop(sub,0,.5,0,8.12,.095,0xc47656).rotation.x=Math.PI/2;
     for(let j=0;j<3;j++){
-      const cup = new THREE.Group(), b = j/3*Math.PI*2; cup.position.set(Math.cos(b)*4.6, 0.5, Math.sin(b)*4.6); sub.add(cup);
-      add(cup, cupGeo, new THREE.MeshLambertMaterial({color:CC[(k*3+j)%5], side:THREE.DoubleSide}));
-      // Even at opposing rotations the two handles fit inside the 4.6-unit orbit.
+      const cup=new THREE.Group(), b=j/3*Math.PI*2;
+      cup.position.set(Math.cos(b)*4.6,.5,Math.sin(b)*4.6);sub.add(cup);
+      add(cup,cupGeo,CC[(k*3+j)%5]);
       cup.scale.set(.70,1,.70);
-      add(cup,new THREE.TorusGeometry(1.3,.32,6,14,Math.PI),0xfffbf4,3.86,2.45,0).rotation.z=-Math.PI/2;
-      parkHoop(cup,0,4,0,3.93,.18,0xfffaf1).rotation.x=Math.PI/2;
-      parkHoop(cup,0,3.52,0,3.95,.108,0xc68b50).rotation.x=Math.PI/2;
-      for(let n=0;n<12;n++){
-        const a=n*Math.PI/6;
-        parkPebble(cup,3.78*Math.sin(a),2.22,3.78*Math.cos(a),.31,j%2?.71:.34,.32,0xfff5d6);
+      add(cup,CYL(.255,.34,2.52,10),0xb36836,0,.78,0,false);
+      for(const side of [-1,1]){
+        parkTrim(cup,side*2,2.52,0,1.7,.44,2.57,0x934738);
+        parkTrim(cup,side*2.95,2.995,0,.32,1.28,2.44,0xfaa572);
+        const person=rideSeat(cup,2.05*side,2.74,0,k*3+j+(side===1?3:0),1.18,-side*Math.PI/2);
+        person.scale.x=1.49;person.scale.z=1.4;
+        for(const arm of [person.userData.armL,person.userData.armR])arm.rotation.x=-1.27;
       }
-      add(cup, CYL(0.6, 0.6, 2.6, 8), mat(0xffffff), 0, 0.3, 0);
       cups.push(cup);
     }
     subs.push(sub);
   }
-  // teapot in the middle, a scalloped pink-and-white canopy on white posts, bulbs under the rim
-  { const pot = new THREE.Group(); pot.position.y = 1.4; teacups.add(pot);
-  Object.assign(parkParts,{pot,cups}); add(pot, SPH(4.2, 18, 14), mat(0xf7a8c4), 0, 4.6, 0).scale.set(1, 0.85, 1); add(pot, CYL(2.4, 2.8, 1, 16), mat(0xffffff), 0, 0, 0);
-    add(pot, new THREE.TorusGeometry(2.6, 0.5, 8, 16, Math.PI).rotateZ(Math.PI/2), mat(0xffffff), -4.6, 4.6, 0); add(pot, new THREE.CylinderGeometry(0.4, 0.8, 4.4, 10).rotateZ(-0.9), mat(0xffffff), 5.4, 6.6, 0);
-    add(pot, SPH(1.2, 10, 8), mat(0xffffff), 0, 8.4, 0); add(pot, CYL(0.5, 0.5, 1.4, 8), mat(0xffd400), 0, 9.4, 0);
-    poweredAnim(t=>{ pot.rotation.y = -t*0.2; }); }
+  const pot=new THREE.Group();pot.position.y=1.4;teacups.add(pot);
+  Object.assign(parkParts,{pot,cups});
+  add(pot,CYL(3.48,3.96,2.55,36),0x973953);
+  poweredAnim(t=>{pot.rotation.y=-t*.2;});
+  // Keep the full canopy and load-bearing posts when the near trim is culled.
   for(let i=0;i<8;i++){ const a = i/8*Math.PI*2; add(teacups, CYL(0.55, 0.65, 22, 10), mat(0xffffff), Math.cos(a)*24.5, 0, Math.sin(a)*24.5); }
   add(teacups, new THREE.ConeGeometry(28, 9, 16).translate(0,4.5,0), new THREE.MeshLambertMaterial({map:stripeTexI('#f7a8c4','#ffffff',16)}), 0, 22, 0);
   for(let i=0;i<16;i++){ const a = (i+0.5)/16*Math.PI*2; add(teacups, new THREE.SphereGeometry(2.8, 10, 6, 0, Math.PI*2, Math.PI/2, Math.PI/2), mat(i%2 ? 0xf7a8c4 : 0xffffff), Math.cos(a)*27, 22.2, Math.sin(a)*27);
     add(teacups, SPH(0.45, 8, 6), glowMat(0xfff0b8), Math.cos(a)*26, 21.2, Math.sin(a)*26, false); }
   add(teacups, SPH(2.2, 12, 10), mat(0xffd400), 0, 31.5, 0); add(teacups, CYL(0.4, 0.4, 3, 8), mat(0xffffff), 0, 31, 0);
-  cups.forEach((c,i)=>{
-    for(let s of [-1,1]){
-      parkTrim(c,s*2,2.61,0,1.75,.43,2.4,0xa45c52);
-      parkTrim(c,s*2.91,3.135,0,.27,1.39,2.28,0xefab75);
-      rideSeat(c,2.19*s,2.845,0,i+(s===1?3:0),1.15,-s*Math.PI/2);
-    }
-    add(c,CYL(.91,.91,.18,16),0x916047,0,3.46,0,false);
-    parkHoop(c,0,3.59,0,.95,.094,0xe1b24e).rotation.x=Math.PI/2;
-  });
   poweredAnim(t=>{ spin.rotation.y = t*0.35; subs.forEach(s=> s.rotation.y = -t*0.8); cups.forEach((c,i)=> c.rotation.y = t*(1.2 + (i%3)*0.4)); });
 }
 place(teacups, 250, 20); teacups.scale.setScalar(0.72);   /* twice the size (user, 2026-11-19) */   // swapped with the carousel (user, 2026-10-28)
@@ -6344,20 +6348,15 @@ pickable(cable, {noPop:true, n:'스카이 크루즈', c:'ride', sub:'케이블�
 // hot-air balloon drifting over the island
 const balloon = new THREE.Group();
 {
-  const env = add(balloon, SPH(1, 24, 18), new THREE.MeshLambertMaterial({map:stripeTexI('#e2574c','#ffd400',12)}), 0, 0, 0); env.scale.set(13, 15, 13);
-  add(balloon, new THREE.ConeGeometry(7, 9, 24, 1, true).rotateX(Math.PI), new THREE.MeshLambertMaterial({map:stripeTexI('#e2574c','#ffd400',12), side:THREE.DoubleSide}), 0, -16, 0);
-  add(balloon, BOX(5, 4, 5), mat(0x8a5a36), 0, -26, 0);
-  [[-2,-2],[2,-2],[-2,2],[2,2]].forEach(([x,z])=> balloon.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,-24,z), new THREE.Vector3(x*2.6,-18,z*2.6)]), new THREE.LineBasicMaterial({color:0x5a3e28}))));
+  parkParts.airships=[[balloon,0xc83838,0xffbc36,0x8e272b]];
   islAnim.push(t=>{ const a = t*0.02; balloon.position.set(-60 + Math.cos(a)*170, 175 + Math.sin(t*0.3)*6, -40 + Math.sin(a)*140); balloon.rotation.y = t*0.05; });
 }
 sceneI.add(balloon); SIM_DIM.push(balloon);   // nothing flies over the simulator
 // two more balloons on their own slow rounds
 [['#5aa0e6','#ffffff',0.016,130,210,80,-170,1.9],['#58b368','#ffd400',0.013,-200,-120,160,120,4.1]].forEach(([c1,c2,sp,cx,cz,rx,rz,ph])=>{
   const b = new THREE.Group();
-  const env = add(b, SPH(1, 24, 18), new THREE.MeshLambertMaterial({map:stripeTexI(c1, c2, 12)}), 0, 0, 0); env.scale.set(12, 14, 12);
-  add(b, new THREE.ConeGeometry(6.5, 8.5, 24, 1, true).rotateX(Math.PI), new THREE.MeshLambertMaterial({map:stripeTexI(c1, c2, 12), side:THREE.DoubleSide}), 0, -15, 0);
-  add(b, BOX(4.6, 3.8, 4.6), mat(0x8a5a36), 0, -24.5, 0);
-  [[-2,-2],[2,-2],[-2,2],[2,2]].forEach(([x,z])=> b.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,-22.5,z), new THREE.Vector3(x*2.4,-17,z*2.4)]), new THREE.LineBasicMaterial({color:0x5a3e28}))));
+  b.scale.setScalar(.915);
+  parkParts.airships.push([b,c1,c2,cx>0?0x1a4581:0x15635c]);
   islAnim.push(t=>{ const a = t*sp + ph; b.position.set(cx + Math.cos(a)*rx, 150 + Math.sin(t*0.27 + ph)*8, cz + Math.sin(a)*Math.abs(rz)); b.rotation.y = t*0.04 + ph; });
   sceneI.add(b); SIM_DIM.push(b);
 });
@@ -12160,13 +12159,175 @@ function installIslandArt(){
   }
 
 
+  function swanTrim(){
+    const feather=0xfffdf4,blue=0xc2dfed,eye=0x201e30;
+    for(const [i,boat] of D.swans.entries()){
+      const trim=mount(boat,260),accent=[0xde5372,0x297ab4,0xdf8436,0x7b60ae][i];
+      const oval=(x,y,z,w,h,d,c)=>{const o=mesh(trim,new T.SphereGeometry(1,11,7),c,x,y,z);o.scale.set(w,h,d);return o};
+      for(const [y,r,w,c] of [[.47,2.22,.14,accent],[.72,2.27,.072,gold],[1.56,2.23,.117,accent]]){
+        ring(trim,0,y,0,r,w,c).scale.x=1.81;
+      }
+      for(const s of [-1,1]){
+        oval(4.13,7.42,s*.906,.19,.244,.10,eye);
+        oval(4.2,7.51,s*.988,.061,.08,.037,feather);
+        oval(3.87,7.06,s*.943,.22,.108,.034,0xff9f95);
+        oval(2.06,2.03,s*1.13,.42,.29,.5,accent);
+        line(trim,[[1.04,1.52,s*.86],[.69,2.36,s*.86],[.06,2.48,s*.86]],.093,wood);
+        rod(trim,[.03,2.46,s*.86-.59],[.03,2.46,s*.86+.59],.085,gold);
+        oval(-.78,1.81,s*1.89,2.49,.85,.44,blue).rotation.z=-.14;
+        for(let j=0;j<3;j++){
+          oval(-1.89+.51*j,2.19-.21*j,s*(1.93+.089*j),2.24-.28*j,.53,.34,feather).rotation.z=-.41+.105*j;
+        }
+        oval(.65,1.84,s*2.08,1.32,.71,.315,feather).rotation.z=-.18;
+        oval(.58,1.83,s*2.36,.465,.465,.093,accent);
+        ring(trim,.58,1.83,s*2.38,.459,.062,gold,false);
+        const pin=group(trim,.58,1.83,s*2.48);pin.rotation.y=s<0?pi:0;badge(pin,0,0,0,.35,cream);
+        line(trim,[[-2.3,.155,s*1.82],[-4.9,.155,s*2.17],[-7.3,.155,s*2.58]],.067,0xc9f0fa);
+      }
+      oval(-3.35,1.61,0,1.55,.55,.83,feather).rotation.z=-.62;
+      const band=group(trim,3.37,3.21,0);band.rotation.z=-.39;
+      ring(band,0,0,0,.666,.143,accent);
+      for(const side of [-1,1])oval(4.02,3,side*.453,.25,.36,.46,accent).rotation.x=-.28*side;
+      oval(4.16,2.97,0,.206,.239,.207,gold);
+      const crown=group(trim,3.67,8.14,0);crown.rotation.z=.13;
+      cyl(crown,0,.15,0,.57,.49,.36,gold);ring(crown,0,.015,0,.53,.083,accent);
+      circle(crown,6,.37,.434,p=>{cyl(p,0,0,0,.046,.209,.54,gold,6);ball(p,0,.268,0,.095,gold)});
+    }
+  }
+  function airships(){
+   // The seams follow a common profile, so the lower skirt meets the ropes at every angle.
+   const profile=[[2.95,-17.5],[3.2,-15.9],[4.61,-13.94],[7.32,-10.71],[10.39,-6.52],[12.28,-2.18],[12.71,1.74],[12.32,5.35],[10.9,8.72],[8.22,11.79],[4.54,13.91],[1.69,14.59],[.02,14.66]];
+   const n=12,da=tau/n,cloth=0xfff0d3,rope=0x6c3c28,brass=0xf0aa42;
+   for(const [ship,c1,c2,shade] of D.airships){
+     const shell=mount(ship,0), rig=mount(ship,470);
+     for(let j=0;j<n;j++){
+       const geo=new T.LatheGeometry(profile.map(v=>new T.Vector2(...v)),6,j*da,da),xyz=geo.attributes.position;
+       for(let k=0;k<xyz.count;k++){
+         const f=1+.047*Math.sin(pi*Math.floor(k/profile.length)/6);
+         xyz.setXYZ(k,xyz.getX(k)*f,xyz.getY(k),xyz.getZ(k)*f);
+       }
+       geo.computeVertexNormals();
+       mesh(shell,geo,j%2?c1:c2);
+       const meridian=profile.slice(1,-1).map(([r,y])=>[Math.sin(j*da)*(r+.035),y,Math.cos(j*da)*(r+.035)]);
+       line(rig,meridian,.076,shade,26);
+     }
+     cyl(shell,0,14.52,0,1.57,2.32,.54,shade,24);
+     ring(shell,0,14.61,0,1.89,.157,brass);
+     for(let j=0;j<n;j++){
+       const border=Array.from({length:7},(_,i)=>{
+         const a=(j+i/6)*da,r=8.28*(1+.047*Math.sin(pi*i/6));
+         return [Math.sin(a)*r,11.79,Math.cos(a)*r];
+       });
+       line(shell,border,.151,cloth,8);
+     }
+     circle(shell,n,-2.21,12.38,(p,j)=>{
+       const pts=[];
+       for(let step=0;step<=10;step++){
+         const u=step/10,t=da*u,h=Math.sin(pi*u),r=(12.37-1.23*h)*(1+.047*h);
+         pts.push([Math.sin(t)*r,-2.63*h,Math.cos(t)*r-12.38]);
+       }
+       line(p,pts,.173,cloth,12);
+       ball(p,0,0,.03,.394,brass);
+       const pendant=group(p,0,-.89,-.235);
+       pendant.rotation.x=-.31;
+       cyl(pendant,0,0,0,.34,.045,1.25,shade,7);
+       ball(pendant,0,-.69,0,.174,brass);
+     });
+     circle(shell,6,2.51,13.32,p=>{
+       // Bend the appliqué to the same gore as the envelope.
+       function motif(x,y,r){
+         const geom=badge(p,0,0,0,r,cloth,4).geometry,A=geom.attributes.position;
+         for(let k=0;k<A.count;k++){
+           const u=A.getX(k)+x,v=A.getY(k)+y;
+           const depth=.024-.094*v-.097*u*u;
+           A.setXYZ(k,u,v,depth+A.getZ(k)*.48);
+         }
+         geom.computeVertexNormals();
+       }
+       motif(0,0,1.85);
+       for(const side of [-1,1])motif(side*2.18,side*.74,.43);
+     },da*1.5);
+     cyl(shell,0,-16.79,0,3.69,2.97,2.15,shade,24);
+     for(const [y,r] of [[-15.79,3.68],[-17.81,2.99]])ring(shell,0,y,0,r,.154,brass);
+     const basket=group(shell,0,-24.53,0);
+     cyl(basket,0,-.11,0,3.02,2.56,3.24,0xbd703a,12);
+     for(let i=0;i<6;i++)ring(basket,0,-1.54+.54*i,0,2.58+.078*i,.097,i%2?0x8b4629:0xefac5e,true,12);
+     for(const y of [-1.72,1.49])ring(basket,0,y,0,y>0?3:2.6,.212,rope,true,12);
+     circle(basket,12,0,0,p=>{
+       rod(p,[0,-1.71,2.58],[0,1.5,3.05],.101,rope);
+       rod(p,[0,1.5,3],[0,6.8,2.95],.069,rope);
+     });
+     circle(basket,4,0,2.91,p=>{
+       cyl(p,0,.11,0,.8,.79,.23,brass,12).rotation.x=pi/2;
+       cyl(p,0,.11,.15,.68,.68,.14,shade,12).rotation.x=pi/2;
+       badge(p,0,.11,.239,.56,cloth);
+     },pi/4);
+     cyl(basket,0,1.5,0,2.89,2.89,.12,0x543329);
+     cyl(rig,0,-19.92,0,1.21,.96,1.2,navy,10);
+     ring(rig,0,-19.47,0,1.2,.117,brass);
+     for(const s of [-1,1])rod(rig,[s*2.97,-23.1,0],[s*.78,-19.96,0],.106,navy);
+   }
+  }
   function teacups(){
    const P=mount(building('매직 티컵')),candy=0xf37292,ink=0x952c59,butter=0xffe7ad,apricot=0xf99971;
-   const potTrim=mount(pot)
-   ring(potTrim,0,5.9,0,4.07,.17,cream);ring(potTrim,0,4.51,0,4.22,.12,gold)
-   cyl(potTrim,0,8.08,0,2.87,3.7,.65,ink);cyl(potTrim,0,8.67,0,1.31,2.84,.84,candy)
-   ball(potTrim,0,9.98,0,.8,gold)
-   circle(potTrim,12,3.98,4.22,(q,i)=>badge(q,0,0,0,.42,cream));
+   // Porcelain petals and a scalloped lid. The high handle clears the cup nearest the hub.
+   const q=mount(pot,0),ivory=0xfff5de,berry=0xc92f54,leaf=0x207667;
+   const shape=(p,path,color,n=36)=>mesh(p,new T.LatheGeometry(path.map(v=>new T.Vector2(...v)),n),color);
+   function blossom(p,x,y,z,size,petals){
+     const f=group(p,x,y,z);f.scale.setScalar(size);
+     for(let i=0;i<5;i++){
+       const a=i*tau/5;
+       const o=ball(f,Math.sin(a)*.43,Math.cos(a)*.43,0,.28,petals);
+       o.scale.set(1,1.37,.58);o.rotation.z=-a;
+     }
+     ball(f,0,0,.11,.245,gold).scale.z=.73;
+   }
+   for(const [y,r,w,c] of [[1.06,3.79,.13,gold],[1.56,3.72,.13,ivory],[2.41,3.68,.18,gold],[2.86,3.84,.25,ivory],[3.22,3.22,.13,gold]])ring(q,0,y,0,r,w,c)
+   shape(q,[[0,2.52],[3.31,2.52],[3.99,2.69],[4.22,3.03],[4.15,3.23],[3.38,3.25],[0,3.19]],ivory)
+   shape(q,[[0,3.17],[2.07,3.17],[2.73,3.36],[3.73,4.15],[4.15,5.05],[4.24,5.94],[4.08,6.85],[3.74,7.71],[3.24,8.34],[2.81,8.72],[2.93,9.04],[0,9.06]],berry,44)
+   ring(q,0,3.46,0,2.79,.14,gold)
+   ring(q,0,7.6,0,3.81,.14,gold)
+   ring(q,0,4.38,0,3.91,.106,gold)
+   circle(q,10,5.97,4.21,b=>blossom(b,0,0,0,1.5,ivory))
+   circle(q,10,5.79,4.22,b=>{
+      for(const side of [-1,1]){
+         const l=ball(b,.17*side,0,0,.22,0x80d0a2);l.scale.set(.74,2,.54);l.rotation.z=-side*.6;
+      }
+   },pi/10)
+   line(q,[[-2.52,8.12,0],[-4.95,9.37,0],[-6.14,8.71,0],[-6.15,7.75,0],[-5.21,6.84,0],[-3.79,6.28,0]],.419,ivory,23)
+   line(q,[[3.33,6.82,0],[4.25,7.61,0],[4.88,8.68,0],[5.88,9.48,0],[6.88,9.77,0]],.54,ivory,16)
+   rod(q,[3.38,6.77,0],[4.53,8.05,0],.91,ivory,.51,14);
+   const lip=group(q,6.86,9.77,0);lip.rotation.z=-1.18;
+   cyl(lip,0,0,0,.82,.51,.74,ivory,18);ring(lip,0,.36,0,.79,.099,gold);
+   cyl(lip,0,.39,0,.59,.6,.035,ink,16);
+   shape(q,[[0,8.89],[3.23,8.89],[3.34,9.13],[3.1,9.51],[2.42,10.07],[1.64,10.43],[.91,10.65],[0,10.7]],ivory)
+   ring(q,0,8.99,0,3.32,.126,gold)
+   circle(q,16,9.02,3.14,p=>{ball(p,0,0,0,.61,ivory).scale.set(1.1,1,.5)})
+   ring(q,0,9.54,0,3.07,.084,gold)
+   ring(q,0,10.49,0,1.46,.093,berry)
+   ball(q,0,11.35,0,1.11,berry)
+   rod(q,[0,12.26,0],[.36,13.18,0],.13,wood,.072)
+   ball(q,-.45,12.65,0,.53,leaf).scale.set(1.45,.45,.6)
+   for (const o of cups){
+      const b=mount(o,235);
+      cyl(b,0,.24,0,3.21,3.61,.4,ivory,28);
+      ring(b,0,.31,0,3.53,.115,gold);
+      ring(b,0,3.86,0,3.91,.216,ivory);
+      ring(b,0,3.48,0,4,.085,gold);
+      ring(b,0,1.01,0,3.38,.10,gold);
+      line(b,[[3.76,3.3,0],[4.71,3.47,0],[5.03,3.04,0],[4.85,2.23,0],[4.27,1.72,0],[3.47,1.3,0]],.28,ivory,15);
+      ball(b,3.97,3.34,0,.342,gold);
+      circle(b,8,2.29,3.84,(f,j)=>{
+        if(j===2)return;
+        f.rotation.x=.235;
+        if(j%2)ball(f,0,0,0,.184,ivory);
+        else blossom(f,0,0,0,1.12,ivory)
+      })
+      cyl(b,0,3.3,0,.29,.36,.23,ink);
+      ring(b,0,3.42,0,1.13,.143,wood);
+      spin(b,3,f=>box(f,0,3.38,.59,.129,.099,1.03,gold));
+      ball(b,0,3.46,0,.28,gold);
+   }
    circle(P,8,0,24.5,(q,i)=>{
     for(const [y,a,b,h,c] of [[1,1.42,1.53,2,ink],[2.65,.93,1.22,1.42,candy],[3.5,1.08,1.08,.34,gold],[17.8,1.1,.63,1.1,candy],[18.75,1.47,1.12,.8,ink],[20,1.74,1.74,1.63,cream]])cyl(q,0,y,0,a,b,h,c,10)
     for(const s of [-1,1])line(q,[[0,15,0],[s*1.38,17.1,-.25],[s*4.33,18.67,-1.09],[s*8.85,18.93,-1.65]],.25,gold)
@@ -12190,12 +12351,7 @@ function installIslandArt(){
    const sign=group(P);sign.rotation.y=-pi/8
    box(sign,0,17.84,28.14,14.14,3.41,.69,gold)
    label(sign,0,17.84,28.56,13.69,2.91,'매직 티컵','#a1375e')
-   for(const o of cups){
-     const q=mount(o,210);cyl(q,0,.33,0,3.48,3.56,.4,cream);
-     ring(q,0,.5,0,3.56,.12,gold);ring(q,0,3.34,0,.82,.14,ink)
-   }
   }
-
   function aeroplanes(){
    const p=mount(building('스카이 플라이어')),red=0xdc4935,blue=0x206f9f;
    const control=group(p)
@@ -12965,7 +13121,7 @@ function installIslandArt(){
    })
   }
   plazaPaving();parkPennants();plazaFountain(-1);plazaFountain(1);
-  windTree();
+  windTree();swanTrim();airships();
   cable(); safari(); horse(); bumper(); carpet(); phantom(); drop(); cloud(); coaster(); canopy(); train(); maze(); domePark(); teacups(); aeroplanes(); revolve(); galaxy(); splashRiver();
   street(); sidePath(); fountain(); song(); bench(); lampPosts(); flowerBed(); woods();
   const coast=cliff(),centre=V();
