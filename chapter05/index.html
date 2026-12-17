@@ -3049,6 +3049,23 @@ function rider(parent,x,y,z,i,s=1,rot=0,seated=false){const g=new THREE.Group();
   add(g,new THREE.SphereGeometry(.48,12,7,0,Math.PI*2,0,Math.PI*.55),hair,0,2.14,-.02);
   [-1,1].forEach(side=>{add(g,SPH(.11,7,5),skin,side*.44,2.02,0);add(g,SPH(.07,6,5),mat(0x25272b),side*.17,2.05,.415).scale.set(.9,1.3,.45);add(g,SPH(.085,6,4),mat(0xf2a39c),side*.29,1.9,.335).scale.set(1,.62,.3);
     const arm=new THREE.Group();arm.position.set(side*.48,1.48,0);arm.rotation.x=-.6;g.add(arm);g.userData[side<0?"armL":"armR"]=arm;add(arm,CYL(.12,.14,.61,7),shirt,0,-.61,0);add(arm,SPH(.13,7,5),skin,0,-.68,0);
+    if(seated==='saddle'){
+      // The stirrups sit outside the horse's flanks. Both hands meet the brass pole.
+      const down=new THREE.Vector3(0,-1,0);
+      arm.quaternion.setFromUnitVectors(down,new THREE.Vector3(-side*.27,.08,.62).normalize());
+      const leg=(a,b,r)=>{
+        const axis=b.clone().sub(a);
+        const part=add(g,CYL(r,r*1.09,axis.length(),8),trousers);
+        part.position.copy(a);part.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axis.normalize());
+      };
+      const hip=new THREE.Vector3(side*.195,.86,-.02);
+      const knee=new THREE.Vector3(side*1.23,.393,.33);
+      const heel=new THREE.Vector3(side*1.32,-.32,.22);
+      leg(hip,knee,.162);leg(knee,heel,.141);
+      add(g,SPH(.168,7,5),trousers,knee.x,knee.y,knee.z);
+      add(g,SPH(.189,8,5),0x293043,heel.x,heel.y,heel.z+.067).scale.set(1,.72,1.58);
+      return;
+    }
     if(seated){
       arm.rotation.x=-1.19;
       const thigh=add(g,CYL(.16,.165,.61,7),trousers,side*.21,.85,-.03,false);
@@ -4263,7 +4280,19 @@ const gyro = new THREE.Group();
   parkParts.drop=ring;
   add(ring, CYL(11,11,4,28), mat(C.red)); add(ring, CYL(11.4, 11.4, 0.8, 28), mat(0xffffff), 0, 4, 0);
   for(let i=0;i<14;i++){ const a = i/14*Math.PI*2, st = new THREE.Group(); st.position.set(Math.cos(a)*12, 0.6, Math.sin(a)*12); st.rotation.y = Math.PI/2-a; ring.add(st);
-    add(st, BOX(2.4, 0.6, 2.4), mat(C.yellow)); add(st, BOX(2.4, 3.2, 0.6), mat(C.yellow), 0, 0, -1.1); add(st, new THREE.TorusGeometry(0.9, 0.18, 6, 12, Math.PI).rotateX(Math.PI/2), mat(0x333333), 0, 2.2, 0.4);
+    add(st,BOX(2.4,.6,2.4),C.yellow);
+    add(st,BOX(2.4,3.2,.6),C.yellow,0,0,-1.1);
+    parkTrim(st,0,2.23,-.772,1.86,1.77,.24,0x223d58);
+    parkTrim(st,0,2.53,-.628,1.24,.79,.16,0x32546b);
+    // Shoulder pads flank the passenger. The lap bar meets the seated hand height.
+    for(const s of [-1,1]){
+      const x=s*.722;
+      parkCord(st,[[x,2.49,-.72],[x,2.56,-.09],[x,2.23,.387],[x,1.45,.513]],.124,0x1e3448,9);
+      parkCord(st,[[x,2.47,.112],[x,2.22,.389],[x,1.82,.49]],.151,0xf29132,6);
+      parkPebble(st,x,1.445,.51,.19,.18,.18,0xe18f36);
+    }
+    parkTrim(st,0,1.435,.478,1.48,.177,.181,0x233949);
+    parkTrim(st,0,1.439,.503,.426,.24,.206,0xffce51);
     parkTrim(st,0,.73,0,1.98,.24,1.9,0x223d58);
     if(i%4)rideSeat(st,0,.87,-.21,i,1.04,0); }
   for(let y=8; y<80; y+=8){ add(gyro, new THREE.TorusGeometry(4.2, 0.28, 6, 16).rotateX(Math.PI/2), mat(0xffffff), 0, y, 0); for(let k=0;k<6;k++){ const a = k/6*Math.PI*2; const br = add(gyro, BOX(0.25, 8.8, 0.25), mat(0xffffff), Math.cos(a)*4, y, Math.sin(a)*4); br.rotation.set(0.35*Math.sin(a), 0, 0.35*Math.cos(a)); } }
@@ -4842,7 +4871,13 @@ const carouselSpin = new THREE.Group();
     [[-0.6, 1.7, -0.55, 0.95], [0.6, 1.7, -0.75, 1.1], [-0.65, -1.8, 0.5, 0.5], [0.65, -1.8, 0.3, 0.35]].forEach(([x, z, a1, a2])=>{ const up = new THREE.Group(); up.position.set(x, 0.8, z); up.rotation.x = a1; h.add(up);
       add(up, CYL(0.38,0.28,1.7,8), cm, 0, -1.7, 0); const lo = new THREE.Group(); lo.position.set(0, -1.7, 0); lo.rotation.x = a2; up.add(lo); add(lo, CYL(0.26,0.2,1.3,8), cm, 0, -1.3, 0); add(lo, CYL(0.27,0.32,0.4,8), mat(0x3a2f2a), 0, -1.7, 0); });
     const cloth = add(h, CYL(1.42,1.46,2.1,12), mat(0xe2574c), 0, 1.25, -1.3); cloth.rotation.x = Math.PI/2; add(h, BOX(1.5,0.35,1.5), mat(0x8a4a2c), 0, 2.55, -0.9);
-    if(i%3) rider(h, 0, 2.8, -0.6, i, 0.8, 0);
+    for(const s of [-1,1]){
+      parkCord(h,[[s*.62,2.82,-.76],[s*1.38,2.48,-.6],[s*1.51,1.86,-.49]],.067,0x683b2c,6);
+      const stirrup=parkHoop(h,s*1.51,1.78,-.49,.307,.049,C.gold);
+      stirrup.rotation.y=Math.PI/2;
+      parkTrim(h,s*1.51,1.52,-.49,.4,.072,.45,0x754329);
+    }
+    if(i%3)rider(h,0,2.925-.698*1.125,-.81,i,1.125,0,'saddle');
     horses.push(h);
   parkParts.horses=horses;
   }
@@ -6204,22 +6239,50 @@ const flume = new THREE.Group();
   }
   add(F, ICO(1, 1).scale(9, 8, 8), flat(0x8a7d6a), -16, 2, -28); add(F, ICO(1, 1).scale(8, 7, 7), flat(0xaa9e88), 20, 1, -30);
   for(let i=0;i<8;i++) add(F, ICO(1.5 + (i%3)*0.5, 1), flat([C.leaf, C.leaf2][i%2]), 2 + Math.cos(i*0.8)*18, 4 + (i%2)*5, -22 + Math.sin(i*0.8)*12);
-  // the course (local units): station → east turn → lift (straight) → top → drop (straight) → splash pool → return. y = water surface.
-  const P = [[-34,1.2,30],[-6,1.2,33],[22,1.2,30],[40,1.2,16],[40,1.2,-2],[32,1.2,-14],[20,12,-22],[8,24,-30],[-8,26,-32],[-22,25,-24],[-28,22,-14],[-36,4,2],[-40,1.2,14],[-42,1.2,24],[-34,1.2,30]];
-  const path = new THREE.CatmullRomCurve3(P.map(([x,y,z])=>new THREE.Vector3(x,y,z)), true, 'catmullrom', 0.15);
-  // trough walls and the water that fills the whole channel
-  add(F, new THREE.TubeGeometry(path, 240, 3.0, 10, true), new THREE.MeshLambertMaterial({color:0x8fa3b8, side:THREE.BackSide}));
-  add(F, new THREE.TubeGeometry(path, 240, 2.2, 8, true), new THREE.MeshLambertMaterial({color:0x4fb3d4, transparent:true, opacity:0.9}), 0, 0.4, 0, false);
-  for(const side of [-1,1]){
-    const ribbon=path.getSpacedPoints(176).slice(0,-1).map((p,j)=>{
-      const t=path.getTangentAt(j/176);
-      return p.add(new THREE.Vector3(t.z,0,-t.x).normalize().multiplyScalar(side*1.64)).add(new THREE.Vector3(0,1.91,0));
+  // the course (local units): station → east turn → lift (straight) → top → drop (straight) → splash pool → return. y is the channel datum.
+  const P = [[-34,1.2,30],[-6,1.2,33],[22,1.2,30],[40,1.2,16],[40,1.2,-2],[32,1.2,-14],[20,12,-22],[8,24,-30],[-8,26,-32],[-22,25,-24],[-28,22,-14],[-36,4,2],[-40,1.2,14],[-42,1.2,24]];
+  const path = new THREE.CatmullRomCurve3(P.map(([x,y,z])=>new THREE.Vector3(x,y,z)), true, 'catmullrom', 0.43);
+  // Match the art layer's banks, using a flat cross-section even on the drop.
+  const waterY=1.54, steps=224;
+  const sample=path.getSpacedPoints(400);
+  const atMark=n=>sample.reduce((best,p,i)=>p.distanceToSquared(path.points[n])<sample[best].distanceToSquared(path.points[n])?i:best,0)/400;
+  const uDrop=atMark(11),uLift0=atMark(5),uLift1=atMark(7),uTop=atMark(10);
+  const bed=path.getSpacedPoints(steps);
+  const normals=bed.map((_,i)=>{
+    const d=path.getTangentAt(i/steps);
+    return new THREE.Vector3(d.z,0,-d.x).normalize();
+  });
+  function riverStrip(a,h,b,k,color){
+    const pos=[],idx=[];
+    bed.forEach((p,i)=>{
+      const n=normals[i],v=i*2;
+      pos.push(p.x+a*n.x,p.y+h,p.z+a*n.z,p.x+b*n.x,p.y+k,p.z+b*n.z);
+      if(i<steps)idx.push(v,v+2,v+1,v+2,v+3,v+1);
     });
-    add(F,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribbon,true),220,.114,4,true),0xc2f6ff,0,0,0,false);
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    add(F,geo,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide}),0,0,0,false);
   }
-  path.getSpacedPoints(80).forEach((p,i)=>{ if(p.y < 3.5 || i%2) return; add(F, CYL(0.55, 0.7, p.y - 2.6, 6), mat(0xd9d4c8), p.x, 0, p.z); add(F, BOX(6.4, 0.5, 0.5), mat(0xd9d4c8), p.x, p.y - 3.0, p.z); });
-  // lift: conveyor ribs along the straight climb, a frame beside it
-  { const u0 = 5/14, u1 = 7/14; for(let k=0;k<=14;k++){ const q = path.getPointAt(u0 + (u1-u0)*k/14), t = path.getTangentAt(u0 + (u1-u0)*k/14); const rib = add(F, BOX(4.4, 0.3, 0.6), mat(0xffd400), q.x, q.y + 0.6, q.z, false); rib.rotation.y = -Math.atan2(t.z, t.x); rib.rotation.z = Math.atan2(t.y, Math.hypot(t.x, t.z)); } }
+  riverStrip(-2.29,waterY,2.29,waterY,0x47bfce);
+  riverStrip(-3.09,-.95,3.09,-.95,0x624037);
+  for(const s of [-1,1]){
+    riverStrip(2.25*s,waterY,2.91*s,-.95,0x814737);
+    riverStrip(1.84*s,waterY+.024,1.94*s,waterY+.024,0xbbf3ed);
+  }
+  bed.forEach((p,i)=>{
+    if(p.y<2.6||i%7)return;
+    const n=normals[i],h=p.y-1.14;
+    add(F,CYL(.54,.79,h,8),0x855238,p.x,0,p.z,false);
+    add(F,CYL(.95,1.04,.86,8),0x665954,p.x,0,p.z,false);
+    parkTrim(F,p.x,h,p.z,6.55,.52,.65,0x74432d).rotation.y=-Math.atan2(n.z,n.x);
+  });
+  for(let k=0;k<=23;k++){
+    const u=uLift0+(uLift1-uLift0)*k/23,p=path.getPointAt(u),t=path.getTangentAt(u);
+    const rib=parkTrim(F,p.x,p.y+waterY-.038,p.z,3.38,.13,.28,0x267b87);
+    rib.rotation.y=Math.atan2(t.x,t.z);
+    rib.rotation.x=-Math.atan2(t.y,Math.hypot(t.x,t.z));
+  }
   // splash pool at the foot of the drop, and the splash bridge beside it
   add(F, new THREE.CircleGeometry(15, 28).rotateX(-Math.PI/2), new THREE.MeshLambertMaterial({color:0x4fb3d4, polygonOffset:true, polygonOffsetFactor:-5, polygonOffsetUnits:-5}), -40, 0.3, 10, false);
   add(F, new THREE.RingGeometry(14.5, 17, 28).rotateX(-Math.PI/2), new THREE.MeshLambertMaterial({color:0xd9d4c8, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4}), -40, 0.32, 10, false);
@@ -6228,40 +6291,97 @@ const flume = new THREE.Group();
     [-2.1, 2.1].forEach(z=>{ add(br, BOX(24, 0.1, 0.1), mat(0x3a3f4a), 0, 6.2, z); for(let x=-10; x<=10; x+=4) add(br, BOX(0.12, 1.2, 0.12), mat(0x3a3f4a), x, 5.25, z, false); });
     for(let i=0;i<5;i++) rider(br, -8 + i*4, 5.25, (i%2 ? 1 : -1)*0.9, i, 0.55, i%2 ? Math.PI : 0);
     add(br, new THREE.PlaneGeometry(9, 1.3), new THREE.MeshBasicMaterial({map:signTex('물보라 다리', {bg:'#1d2f55', fg:'#ffffff', size:60, w:384, h:70}), side:THREE.DoubleSide}), 0, 8, 0, false); [-5, 5].forEach(x=> add(br, CYL(0.15, 0.15, 3, 5), mat(0x3a3f4a), x, 5, 0)); }
-  // boarding station over the home straight
-  { const st = new THREE.Group(); st.position.set(-6, 0, 33); F.add(st);
-    add(st, BOX(30, 1, 7), mat(0xd9cfba), 0, 0, 6); [[-13,3],[13,3],[-13,9],[13,9]].forEach(([x,z])=> add(st, CYL(0.4, 0.4, 8, 8), mat(0xf4efe4), x, 1, z));
-    add(st, BOX(32, 0.8, 16), mat(C.teal), 0, 9, 3); add(st, CONE(19, 4, 4).rotateY(Math.PI/4), mat(C.teal), 0, 9.8, 3);
-    add(st, new THREE.PlaneGeometry(16, 2.2), new THREE.MeshBasicMaterial({map:signTex('스플래시 리버', {bg:'#2aa7a0', fg:'#ffffff', size:70, w:512, h:80}), side:THREE.DoubleSide}), 0, 7.3, 11.3, false);
-    for(let i=0;i<7;i++) rider(st, -11 + i*3.4, 1, 7 + (i%2), i, 0.55, Math.PI); }
-  // log boats: slow on the lift, fast on the drop, a splash at the bottom
-  const boatsF = [0, 1, 2, 3].map(i=>{ const b = new THREE.Group(); add(b, BOX(2.4, 1.3, 6.4), mat(0x8a5a36), 0, 0, 0); add(b, SPH(1.2, 8, 6), mat(0x8a5a36), 0, 0.6, 3.2).scale.set(1, 0.9, 1);
-    for(let k=0;k<3;k++){ add(b, BOX(1.8, 0.5, 1), mat(0xffd400), 0, 1.3, -2 + k*1.9); rider(b, -0.5 + (k%2), 1.3, -2 + k*1.9, i + k, 0.6, Math.PI); }
-    b.userData.dynamic = true; b.rotation.order = 'YXZ'; F.add(b); return b; });   /* moves once the power is back: never baked (2026-11-17) */
+  // Timber boarding platform flush with the gunwales, under the existing boathouse.
+  {
+    const st=new THREE.Group();st.position.set(-6,0,33);F.add(st);
+    parkTrim(st,0,3.51,7.37,30.2,.64,8.13,0x774431);
+    for(let j=0;j<30;j++)parkTrim(st,j-14.5,3.86,7.37,.985,.12,8.1,j%2?0xc98b51:0xdb9e5f);
+    for(let j=-2;j<=2;j++)for(const z of [4.12,10.8]){
+      const x=j*6.38;
+      add(st,CYL(.47,.59,3.5,8),0x754533,x,0,z);
+      add(st,CYL(.72,.9,.7,8),0xd8cbb3,x,0,z);
+    }
+    for(let j=-7;j<=7;j++){
+      const x=2*j;
+      parkTrim(st,x,4.54,3.53,.17,1.32,.17,0x164a51);
+      parkTrim(st,x,5.22,3.53,.25,.13,.25,0xffca61);
+      if(j!==7)parkTrim(st,x+1,5.03,3.53,2,.116,.12,j%3?0x164a51:0xffb142);
+    }
+    for(const side of [-1,1]){
+      for(const y of [4.58,5.21])parkTrim(st,side*9.61,y,11.4,10.76,.13,.14,0x255454);
+      for(let k=0;k<=5;k++)parkTrim(st,side*(4.22+2.14*k),4.5,11.4,.16,1.45,.16,0x724530);
+      parkTrim(st,side*4,2.71,14.35,.164,.18,7.33,0x195959).rotation.x=.539;
+      for(let k=0;k<4;k++)parkTrim(st,side*4,4.11-k*1.011,12+k*1.7,.165,1.32,.165,0x734433);
+    }
+    for(let k=0;k<10;k++){
+      const h=3.93-.389*k;
+      add(st,BOX(7.91,h,.657),k%2?0xc48d54:0xc89059,0,0,11.72+k*.65);
+      parkTrim(st,0,h,12.01+k*.65,7.91,.064,.1,0xffdb89);
+    }
+    for(let i=0;i<7;i++)rider(st,-11.4+i*3.7,3.92,6.4+i%2,i,.77,Math.PI);
+  }
+  // Four carved log boats, each with three forward-facing seats.
+  const boatsF=[0,1,2,3].map(i=>{
+    const b=new THREE.Group();b.userData.dynamic=true;b.rotation.order='YXZ';F.add(b);
+    parkTrim(b,0,.007,0,2.17,.51,6.36,0x80432d);
+    parkTrim(b,0,.236,0,1.88,.09,6.07,0x58322b);
+    for(const s of [-1,1]){
+      const x=s*1.04;
+      for(const [y,r,col] of [[.36,.269,0x995230],[.738,.24,0xc57839],[.966,.081,0xffca77]]){
+        add(b,new THREE.CylinderGeometry(r,r,6.25,8).rotateX(Math.PI/2),col,x,y,0,false);
+      }
+      parkTrim(b,s*1.282,.406,0,.046,.115,6.14,0x16736f);
+      for(const z of [-2.69,2.69]){
+        parkTrim(b,x,.56,z,.529,.92,.175,0x54302a);
+        parkTrim(b,s*1.31,.64,z,.064,.131,.11,0xfbd87e);
+      }
+      add(b,SPH(1,12,7),0xb8622a,0,.36,s*3.047,false).scale.set(1.27,.73,.71);
+      parkTrim(b,0,.548,s*3.38,1.93,.73,.25,0xd9914c);
+      for(const r of [.23,.114])parkHoop(b,0,.573,s*3.77,r,.031,0xffce81);
+      parkCord(b,[[s*1.28,.03,-2.67],[s*1.45,.026,-1.66],[s*1.58,.06,1.92],[s*1.74,.017,3.38]],.06,0xc2fbf6,8);
+    }
+    for(let k=0;k<3;k++){
+      const z=-1.905+k*1.9;
+      parkTrim(b,0,.473,z,1.715,.357,.946,0x1d6266);
+      parkTrim(b,0,1.009,z+.51,1.716,.99,.196,0x165362);
+      parkTrim(b,0,1.5,z+.51,1.77,.144,.243,0x3eaaaa);
+      for(const side of [-1,1])parkTrim(b,side*.743,.872,z-.53,.119,.556,.125,0x173743);
+      parkTrim(b,0,1.117,z-.53,1.56,.128,.127,0xffb33f);
+      rideSeat(b,0,.661,z,i+k,.849,Math.PI);
+    }
+    return b;
+  });
   const N = 140, SP = new Float32Array(N*3), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(SP, 3));
-  const splash = new THREE.Points(sg, new THREE.PointsMaterial({color:0xe6f7ff, size:.77, depthWrite:false, transparent:true, opacity:0})); F.add(splash);
-  // Boat progress is arc length, so trigger the spray by the actual drop position.
-  const sample=path.getSpacedPoints(400);
-  const atMark=n=>sample.reduce((best,p,i)=>p.distanceToSquared(path.points[n])<sample[best].distanceToSquared(path.points[n])?i:best,0)/400;
-  const uDrop=atMark(11),uLift0=atMark(5),uLift1=atMark(7),uTop=atMark(10);
+  const foamTex=canvasTex(32,32,c=>{
+    c.fillStyle='#fff';c.beginPath();c.arc(16,16,14,0,Math.PI*2);c.fill();
+  });
+  const splash=new THREE.Points(sg,new THREE.PointsMaterial({map:foamTex,color:0xe6ffff,size:.438,depthWrite:false,transparent:true,opacity:0}));
+  splash.frustumCulled=false;F.add(splash);
+  const span=3.23/path.getLength();
   const speedAt = u => (u > uLift0 && u < uLift1) ? 0.35 : (u > uTop && u < uDrop) ? 2.6 : 1;
   const prog = [0, 0.25, 0.5, 0.75];
   Object.assign(parkParts,{F,path});
   let riverLogT = null;
   poweredAnim(t=>{
     let sMax = 0; const dt = Math.max(0, Math.min(0.1, t - (riverLogT ?? t))); riverLogT = t;
-    boatsF.forEach((b, i)=>{ prog[i] = (prog[i] + dt*0.02*speedAt(prog[i])) % 1; const u = prog[i], p = path.getPointAt(u), q = path.getPointAt((u + 0.004) % 1);
-      b.position.set(p.x, p.y + 1.0, p.z); { const dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z; b.rotation.set(Math.atan2(dy, Math.hypot(dx, dz) || 1e-6), Math.atan2(dx, dz) + Math.PI, 0); }   /* along the channel, in the ride's own space */
-      if(u > uDrop && u < uDrop + 0.04) sMax = Math.max(sMax, 1 - (u - uDrop)/0.04); });
+    boatsF.forEach((b,i)=>{
+      const u=prog[i]=(prog[i]+dt*.02*speedAt(prog[i]))%1;
+      const p=path.getPointAt(u),q=path.getPointAt((u+span)%1),r=path.getPointAt((u-span+1)%1);
+      const dx=q.x-r.x,dy=q.y-r.y,dz=q.z-r.z;
+      // Average the bow and stern slope and lift the hull out of concave bends.
+      b.position.set(p.x,waterY+Math.max(p.y,(q.y+r.y)*.5),p.z);
+      b.rotation.set(Math.atan2(dy,Math.hypot(dx,dz)),Math.atan2(dx,dz)+Math.PI,0);
+      if(u>uDrop&&u<uDrop+.04)sMax=Math.max(sMax,1-(u-uDrop)/.04);
+    });
     splash.visible=!simOn&&sMax>0&&(PARK_ON||RIDE_PROBE);
     if(splash.visible){
-      splash.material.opacity=Math.min(.95,2*sMax);
-      const t=1-sMax;
+      splash.material.opacity=Math.min(.94,2*sMax,(1-sMax)*10);
+      const a=1-sMax;
       for(let i=0;i<N;i++){
-        const sign=i%2?1:-1,k=(i%13)/13;
-        SP[i*3]=-37+sign*(1.46+(4+5*k)*t);
-        SP[i*3+1]=4.25-2*t+4*t*(1-t)*(2.8+i%6);
-        SP[i*3+2]=3+(5+7*k)*t+Math.sin(i*2.4)*1.5;
+        const side=i%2?1:-1,k=(i*0.618034)%1,h=(i*.3479265)%1;
+        SP[i*3]=-37.48-3.92*a+side*(1.24+(.86+6.32*k)*a);
+        SP[i*3+1]=4.24-1.91*a+4*a*(1-a)*(.25+5.38*h*h);
+        SP[i*3+2]=5.22+(1.78+5.96*((i*.1371)%1))*a+Math.sin(i*2.4)*1.06;
       }
       sg.attributes.position.needsUpdate=true;
     }
@@ -7254,8 +7374,26 @@ let TRAIN = null;   // {curve, cars, puffs, mode:'run'|'stop'|'ride', u, station
       [-2.3, 2.3].forEach(x=>{ add(c, BOX(0.3, 1.3, 17.6), mat(col), x, 2.2, 0); add(c, BOX(0.36, 0.3, 17.7), mat(CREAM), x, 3.5, 0); [-8.5, -2.85, 2.85, 8.5].forEach(z=> add(c, CYL(0.16, 0.16, 3.0, 6), mat(CREAM), x, 3.8, z, false)); });
       [-8.65, 8.65].forEach(z=> add(c, BOX(4.9, 1.3, 0.3), mat(col), 0, 2.2, z));
       add(c, BOX(5.6, 0.4, 18.3), mat(CREAM), 0, 6.6, 0); { const g = new THREE.CylinderGeometry(2.75, 2.75, 18.1, 14, 1, false, -Math.PI/2, Math.PI); g.rotateX(-Math.PI/2); g.scale(1, 0.4, 1); add(c, g, mat(col), 0, 7.0, 0); }
-      add(c, BOX(0.5, 0.4, 5.2), mat(DARK), 0, 0.9, 11);
       [-7.2, -5.2, 5.2, 7.2].forEach(z=>{ wheel(-2.2, z, 0.9, col); wheel(2.2, z, 0.9, col); });
+    }
+    // The two sockets stay on the body while the link pivots under the gangway.
+    for(const z of k?[8.61,-8.61]:[-10.39]){
+      parkTrim(c,0,1.22,z,1.12,.52,.62,0x273444);
+      add(c,CYL(.235,.235,.62,8),GOLD,0,.923,z,false);
+    }
+    if(k){
+      for(const s of [-1,1]){
+        parkTrim(c,0,2.15,s*8.82,4.73,.18,.19,CREAM);
+        parkTrim(c,0,1.28,s*8.76,3.94,.25,.28,DARK);
+        for(const x of [-1.46,1.46])parkTrim(c,x,1.28,s*8.94,.46,.365,.2,GOLD);
+      }
+      for(let j=0;j<5;j++){
+        const z=-6+j*3;
+        parkTrim(c,0,2.51,z,3.62,.59,1.15,0x995634);
+        parkTrim(c,0,2.84,z,3.67,.18,1.19,0xe2a561);
+        parkTrim(c,0,3.29,z-.54,3.58,.88,.17,0xb16b40);
+        parkTrim(c,0,3.76,z-.54,3.67,.16,.22,0xf2c37a);
+      }
     }
     c.userData.dynamic = true; islRoot.add(c); train.push(c);
   parkParts.train=train;
@@ -7269,11 +7407,29 @@ let TRAIN = null;   // {curve, cars, puffs, mode:'run'|'stop'|'ride', u, station
     o.rotation.set(0, 0, 0); o.position.set(ca*r, G + TRACK_H + 0.4, sa*r); o.updateMatrix(); lPost.setMatrixAt(nl, o.matrix);
     o.position.set(ca*r, G + TRACK_H + 2.0, sa*r); o.updateMatrix(); lamps.setMatrixAt(nl++, o.matrix); });
   lamps.count = lArm.count = lPost.count = nl; islRoot.add(lamps, lArm, lPost);
-  TRAIN = {curve, cars:train, puffs, lamps, mode:'run', u:0, stationU:0, lit:false};
+  // One draw for four swivelling couplers, shared by free travel and mission rides.
+  const couplers=new THREE.InstancedMesh(new THREE.BoxGeometry(.46,.34,1),mat(0x293243),train.length-1);
+  couplers.frustumCulled=false;couplers.userData.noShadow=true;islRoot.add(couplers);
+  const pinA=new THREE.Vector3(),pinB=new THREE.Vector3(),link=new THREE.Object3D();
+  function placeTrain(u0){
+    for(let k=0;k<train.length;k++){
+      const c=train[k],u=(u0-k*.0075+1)%1;
+      const p=curve.getPointAt(u),q=curve.getPointAt((u+.002)%1);
+      c.position.copy(p);c.position.y+=.8;c.lookAt(q.x,c.position.y,q.z);
+      if(!k)continue;
+      const prev=train[k-1];
+      pinA.set(0,1.19,k===1?-10.39:-8.6).applyQuaternion(prev.quaternion).add(prev.position);
+      pinB.set(0,1.19,8.6).applyQuaternion(c.quaternion).add(c.position);
+      link.position.lerpVectors(pinA,pinB,.5);link.scale.z=pinA.distanceTo(pinB);
+      link.lookAt(pinB);link.updateMatrix();couplers.setMatrixAt(k-1,link.matrix);
+    }
+    couplers.instanceMatrix.needsUpdate=true;
+  }
+  TRAIN = {curve, cars:train, place:placeTrain, puffs, lamps, mode:'run', u:0, stationU:0, lit:false};
   islAnim.push(t=>{
     const T = TRAIN, u0 = T.mode === 'ride' ? T.u : T.mode === 'stop' ? T.stationU : (t*0.006) % 1;
     lamps.material.color.set(T.lit || T.mode === 'run' ? 0xffe08a : 0x334455);
-    (T.place = T.place || (uu=>{ train.forEach((c,k)=>{ const u = (uu - k*0.0075 + 1) % 1; const p = curve.getPointAt(u), q = curve.getPointAt((u + 0.002) % 1); c.position.copy(p).y += 0.8; c.lookAt(q.x, p.y + 0.8, q.z); }); }))(u0);
+    T.place(u0);
     const head = train[0].localToWorld(_puff.set(0, 0.6, 6.4)), on = T.mode !== 'stop'; puffs.forEach((p,i)=>{ p.visible = on; const ph = (t*0.8 + i/6) % 1; p.position.set(head.x, head.y + 7 + ph*10, head.z);   /* out of the chimney, which sits ahead of the engine's origin now */ p.scale.setScalar(0.6 + ph*1.6); p.material.opacity = 0.7*(1-ph); });
   });
 }
@@ -7501,14 +7657,25 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
   const g = at(262, 130); g.scale.setScalar(0.675);   /* 1.5 times the size (user, 2026-11-19) */
   add(g, CYL(14, 15, 1.6, 30), mat(0xd6e4ff));
   add(g, CYL(1.6, 2, 16, 12), mat(0xffd400), 0, 1.6, 0);
-  const spin = new THREE.Group(); spin.position.y = 9; g.add(spin);
+  const spin = new THREE.Group(); spin.position.y = 9.78; g.add(spin);
   const planes = [], props = [];
   parkParts.planes=planes;
+  // Hinge each arm under its own aircraft. The wing banks about the same joint.
+  const struts=[],pivot=new THREE.Vector3(),mount=new THREE.Vector3();
+  const vertical=new THREE.Vector3(0,1,0),axis=new THREE.Vector3();
+  add(spin,CYL(2.61,2.61,.83,18),0x234973,0,-1.94,0);
   for(let i=0;i<8;i++){
-    const a = i/8*Math.PI*2, arm = add(spin, BOX(12, 0.5, 0.5), mat(0x5aa0e6), Math.cos(a)*6, 0, Math.sin(a)*6); arm.rotation.y = -a;
-    const p = new THREE.Group(); p.position.set(Math.cos(a)*12, 0, Math.sin(a)*12); p.rotation.y = -a + Math.PI/2; spin.add(p); planes.push(p);
+    const a=i/8*Math.PI*2;
+    const arm=new THREE.Group();arm.userData.dynamic=true;spin.add(arm);struts.push(arm);
+    parkTrim(arm,0,.5,0,.49,1,.5,0x306595);
+    parkTrim(arm,0,.52,0,.528,.51,.53,0x5abbdf);
+    for(const y of [.164,.864])parkTrim(arm,0,y,0,.57,.063,.57,0xffc04b);
+    const p=new THREE.Group();p.position.set(Math.cos(a)*12,0,Math.sin(a)*12);
+    p.rotation.y=Math.PI-a;spin.add(p);planes.push(p);
+    add(p,SPH(.546,10,6),0x203e60,0,-1.087,0,false);
+    add(p,CYL(.343,.343,.72,10),0xf5ae31,0,-1.39,0,false);
     add(p, new THREE.CapsuleGeometry(1.2, 4, 4, 10).rotateX(Math.PI/2), mat([0xe2574c, 0xffd400, 0x58b368, 0xff9fcf][i%4]));
-    add(p, BOX(7, 0.3, 1.6), mat(0xffffff), 0, 0.4, 0); add(p, BOX(2.6, 0.3, 1), mat(0xffffff), 0, 0.6, -2.8); add(p, BOX(0.3, 1.6, 1), mat(0xffffff), 0, 1.4, -2.8);
+    add(p, BOX(7, 0.3, 1.6), mat(0xffffff), 0, 0.4, 0); add(p, BOX(2.6, 0.3, 1), mat(0xffffff), 0, 0.6, -2.8); add(p, BOX(0.3, 1.97, 1.08), mat(0xffffff), 0, .79, -2.8);
     add(p, SPH(0.9, 8, 6), new THREE.MeshLambertMaterial({color:0x9fd3f5, transparent:true, opacity:0.7}), 0, 1.1, 0.6);
     const tip=[0x18599c,0xd44e3d,0xed9a41,0x36a698][i%4];
     const num=signTex(String(i+1),{size:90,w:128,h:128,bg:'#1e3452',fg:'#ffffff'});
@@ -7517,17 +7684,32 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
       const badge=add(p,new THREE.PlaneGeometry(.91,1),new THREE.MeshBasicMaterial({map:num}),s*.17,2.16,-2.8,false);
       badge.rotation.y=s*Math.PI/2;
     }
+    add(p,new THREE.CylinderGeometry(.16,.16,.51,9).rotateX(Math.PI/2),0x253549,0,0,3.21,false);
     const prop=new THREE.Group();prop.position.z=3.35;p.add(prop);props.push(prop);
     parkTrim(prop,0,0,0,.23,3.84,.27,0x26354a);
     for(const s of [-1,1])parkTrim(prop,0,1.7*s,0,.28,.49,.32,0xfff9dd);
     add(p,SPH(.4,6,5),0xffd400,0,0,3.54);
-    rider(p, 0, 0.6, -0.4, i, 0.55, 0);
+    parkTrim(p,0,1.125,-.55,1.08,.18,1.04,0x253650);
+    parkTrim(p,0,1.42,-1.024,.97,.76,.16,0x274867);
+    parkTrim(p,0,1.54,-.063,.878,.105,.127,0x253650);
+    rideSeat(p,0,1.211,-.492,i,.643,0);
   }
   for(let y=3; y<16; y+=3) add(g, new THREE.TorusGeometry(2.2, 0.25, 6, 16).rotateX(Math.PI/2), mat(0xe2574c), 0, y, 0);
   add(g, CYL(5, 5, 1.2, 16), mat(0xffffff), 0, 17.4, 0); add(g, CONE(5, 5, 12), mat(0xe2574c), 0, 18.6, 0);
   for(let i=0;i<12;i++){ const a = i/12*Math.PI*2; add(g, SPH(0.4, 6, 5), glowMat([0xff6b6b, 0xffd400, 0x7fd7ff][i%3]), Math.cos(a)*5, 17.4, Math.sin(a)*5, false); add(g, CYL(0.3, 0.3, 3.2, 6), mat(0xffffff), Math.cos(a)*13.6, 1.6, Math.sin(a)*13.6); }
   add(g, new THREE.TorusGeometry(13.6, 0.3, 6, 36).rotateX(Math.PI/2), mat(0x5aa0e6), 0, 4.8, 0);
-  poweredAnim(t=>{ spin.rotation.y = t*0.6; planes.forEach((p,i)=>{ p.position.y = 2.5*Math.sin(t*0.9 + i); p.rotation.z = 0.25*Math.cos(t*0.9 + i); }); props.forEach(pr=> pr.rotation.z = t*18); });
+  poweredAnim(t=>{
+    spin.rotation.y=t*.6;
+    planes.forEach((p,i)=>{
+      p.position.y=2.5*Math.sin(t*.9+i);
+      p.rotation.z=.25*Math.cos(t*.9+i);
+      pivot.set(p.position.x*.181,-1.51,p.position.z*.181);
+      mount.set(0,-1.15,0).applyQuaternion(p.quaternion).add(p.position);
+      const arm=struts[i];arm.position.copy(pivot);arm.scale.y=axis.subVectors(mount,pivot).length();
+      arm.quaternion.setFromUnitVectors(vertical,axis.normalize());
+    });
+    props.forEach(pr=>pr.rotation.z=t*18);
+  });
   pickable(g, {abs:true, n:'스카이 플라이어', c:'ride', sub:'회전 비행기', cx:262, cz:130, h:20, r:16, desc:'작은 비행기들이 오르내리며 빙글빙글 도는 어린이 인기 놀이기구.', facts:[['위치','회전목마 동쪽']]});
 }
 // 4D dome theater between the safari and the castle
@@ -12868,12 +13050,12 @@ function installIslandArt(){
    }
    for(const s of [-1,1]){
      for(let i=0;i<18;i++){
-       const x=-37+s*(2.5+R()*6),y=.9+R()*3,z=5+R()*5;
+       const x=-39+s*(4.86+R()*4),y=.9+R()*3,z=5+R()*5;
        ball(waterfall,x,y,z,.1+R()*.31,i%2?foam:0x5bc6dd);
      }
      for(let i=0;i<12;i++){
        const z=4+i*.83;
-       stone(waterfall,-37-(z-4)*.27+s*(2.54+R()*3),2.79+R()*.91,z,1.11+R(),.47+R(),1.68,i%2?foam:aqua);
+       stone(waterfall,-37.14-(z-4)*.3+s*(4.54+R()*2.5),2.79+R()*.91,z,1.11+R(),.47+R(),1.68,i%2?foam:aqua);
      }
    }
    const axle=mount(F,650);axle.position.set(10,7.55,3.9);axle.rotation.y=-.46;
