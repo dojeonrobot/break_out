@@ -21,6 +21,39 @@ window.wheelTest = {
   light:()=>parkScenery.root.children.filter(m=>m.isPointLight).map(m=>m.intensity),
   on:()=>parkScenery.root.visible,
   pavilion:()=>parkScenery.root.getObjectByName('moon-pavilion').visible,
+  access:()=>{
+    const bad=[];
+    function check(name,x,z,blocked=false){
+      if(walkBlocked(x,z)!==blocked && !bad.some(b=>b.name===name))bad.push({name,x,z,blocked});
+    }
+    PATHS.forEach((path,i)=>path.forEach(([x,z])=>check('path '+i,x,z)));
+    function checkSpur(name,pts){
+      const curve=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)));
+      for(const p of curve.getSpacedPoints(100))check(name,p.x,p.z);
+    }
+    islRoot.userData.spurs.forEach((p,i)=>checkSpur('spur '+i,p));
+    for(const name of ['food-counter','dorm-entry','canopy-exit']){
+      const link=parkPolish.links.find(l=>l.name===name);
+      if(link)checkSpur(name,link.points);
+      else bad.push({name,missing:true});
+    }
+    check('closed warehouse',shed.position.x,shed.position.z,true);
+    const gateZ=PARK_ENTRY.z+20*gate.scale.x;
+    for(let i=-11;i<=11;i++)check('turnstiles',i*1.8*gate.scale.x,gateZ,!!(i%2));
+    for(let i=0;i<=100;i++){
+      const t=i/100;
+      const p=castle.localToWorld(new THREE.Vector3(-3+3*t*t,0,9.1+25.805*t));
+      check('phantom walk',p.x,p.z);
+      const x=lake.position.x-46+52*t-4*t*t,z=lake.position.z+18-20*t;
+      check('lake bridge',x,z);
+      if(Math.abs(groundY(x,z)-(G+1.1+16.8*t-15.8*t*t))>.15){
+        bad.push({name:'bridge deck height',x,z});break;
+      }
+    }
+    for(let d=0;d<=150;d++)check('pier',0,pier.position.z+d);
+    check('pier rail',11.5,pier.position.z+34,true);
+    return bad;
+  },
   paving:()=>{
     const edge=islRoot.getObjectByName('walk-borders');
     const paths=islRoot.children.filter(o=>o.material?.map===parkPaving.stone);
@@ -257,6 +290,9 @@ def test(br):
     print('OK continuous paving and lawn coordinates, upward-facing borders', flush=True)
     tap('#tpSkip')
     until('wheelTest.visiting()')
+    blocked = ev('wheelTest.access()')
+    assert not blocked, blocked
+    print('OK walkways, warehouse, turnstiles, arched bridge, pier and Phantom House', flush=True)
     shot('explore')
     pos = ev('wheelTest.pos()')
     pg.keyboard.down('ArrowUp')

@@ -3478,6 +3478,7 @@ const parkLights=(()=>{
     all.push({m,r,g,b});return m;
   }
   return {
+    tint,
     warm:tint(0x91bccc,.83,.41,.103),
     dim:tint(0x586977,.39,.21,.085),
     bulb:tint(0xffe09f,1,.72,.34),
@@ -4030,8 +4031,11 @@ const stars = (()=>{
 // paths from the plaza out to every zone
 // The harbour is outside the park. This boundary has one opening, at the main gate.
 const PARK_ENTRY={z:390,half:22,segments:[[[-255,560],[-255,390]],[[-255,390],[-22,390]],[[22,390],[60,390]],[[60,390],[130,490]],[[130,490],[700,490]]]};
+const ENTRY_SCALE=.55, ENTRY_LANE=3*3.6*ENTRY_SCALE;
 function entryBoundaryZ(x){return x<=60?390:x>=130?490:390+(x-60)*100/70;}
-function portFenceBlocked(x,z){if(Math.abs(z-410)<.8&&Math.abs(x)<22.3&&Math.abs(x-Math.round(x/4.32)*4.32)<.65)return true;return PARK_ENTRY.segments.some(([a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-dx*u,z-a[1]-dz*u)<1.8;});}
+function portFenceBlocked(x,z){const u=x/ENTRY_SCALE;
+  if(Math.abs(z-PARK_ENTRY.z-20*ENTRY_SCALE)<.64&&Math.abs(u)<=20.6&&Math.abs(u-(Math.floor(u/3.6)+.5)*3.6)<.81)return true;
+  return PARK_ENTRY.segments.some(([a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-dx*u,z-a[1]-dz*u)<1.8;});}
 const PATHS = [
   [[0,95],[0,150],[0,250],[0,300],[0,333]],           // fountain → main street → gate → gate plaza
   [[-60,40],[-100,10],[-120,-10]],                     // → safari
@@ -4100,6 +4104,9 @@ PATHS.forEach((pts,i)=>{
   }
   PATHS[i]=samples.map(p=>[p.x,p.z]);
 });
+// End the warehouse walk at the threshold. Preserve the approach curve and flower beds.
+const warehouseVerge=PATHS[10];
+PATHS[10]=warehouseVerge.filter(([x])=>x>=-386.35);
 // Local seeds keep paving independent of tree and visitor placement.
 function makeParkPaving(){
   let seed=265013646;
@@ -4432,7 +4439,7 @@ for(let i=0;i<40;i++){
 {
   const lamps = [], benches = [];
   PATHS.forEach((pts, bpi)=>{
-    const curve = new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)));
+    const curve = new THREE.CatmullRomCurve3((bpi===10?warehouseVerge:pts).map(([x,z])=>new THREE.Vector3(x,0,z)));
     const L = curve.getLength(), n = Math.floor(L/36);
     for(let i=1;i<=n;i++){
       const u = i/(n+1), p = curve.getPointAt(u), tg = curve.getTangentAt(u), side = i%2 ? 1 : -1;
@@ -4609,7 +4616,7 @@ const gate = new THREE.Group();
     islAnim.push(t=>{ f.rotation.x = Math.sin(t*3+x)*0.25; });
   });
 }
-place(gate, 0, 300); gate.scale.setScalar(0.55);
+place(gate, 0, 300); gate.scale.setScalar(ENTRY_SCALE);
 {
   const booth = new THREE.Group();
   add(booth, BOX(8,9,8), mat(0xe2574c));
@@ -4632,7 +4639,7 @@ const pier = new THREE.Group();
 pier.position.set(0, 0, 395); islRoot.add(pier);
 
 // boats
-function boat(color=0xf7f7f2, stripe=0x1d2f55){
+function boat(color=0xf7f7f2, stripe=0x1d2f55, boarding=false){
   const g = new THREE.Group();
   const hull = new THREE.Shape(); hull.moveTo(-9,0); hull.lineTo(9,0); hull.quadraticCurveTo(15,0,18,4); hull.lineTo(-11,4); hull.quadraticCurveTo(-11,0,-9,0);
   const hg = new THREE.ExtrudeGeometry(hull, {depth:8, bevelEnabled:false}); hg.translate(0,-1.5,-4);
@@ -4643,8 +4650,17 @@ function boat(color=0xf7f7f2, stripe=0x1d2f55){
   add(g,BOX(.16,2,4.9),mat(0x517a8a),1.55,4.5,0,false);
   [-1,1].forEach(side=>{
     for(let k=0;k<3;k++)add(g,BOX(1.7,1.8,.12),mat(0x517a8a),-6+k*2.8,4.5,side*3.06,false);
-    for(let k=0;k<6;k++){add(g,CYL(.06,.06,1.5,5),mat(0xd5dcd4),-8+k*4,2.2,side*3.8);add(g,SPH(.42,7,5),mat(0x4a5259),-7+k*4,1.4,side*4.1,false);}
-    add(g,BOX(21,.1,.1),mat(0xd5dcd4),2,3.7,side*3.8,false);
+    for(let k=0;k<6;k++){if(!(boarding&&side<0&&k===2))add(g,CYL(.06,.06,1.5,5),mat(0xd5dcd4),-8+k*4,2.2,side*3.8);add(g,SPH(.42,7,5),mat(0x4a5259),-7+k*4,1.4,side*4.1,false);}
+    if(boarding&&side<0){
+      const white=mat(0xd5dcd4);
+      for(const [a,b] of [[-8.5,-1.25],[1.25,12.5]]){
+        add(g,BOX(b-a,.1,.1),white,(a+b)/2,3.7,-3.8,false);
+      }
+      for(const x of [-1.25,1.25])add(g,CYL(.06,.06,1.5,6),white,x,2.2,-3.8);
+      const latch=parkNode(g,-1.25,3.73,-3.8);latch.userData.dynamic=true;
+      parkTrim(latch,1.25,0,0,2.5,.115,.12,white);
+      g.userData.latch=latch;
+    }else add(g,BOX(21,.1,.1),mat(0xd5dcd4),2,3.7,side*3.8,false);
   });
   add(g,CYL(.1,.15,3.2,5),mat(0xd5dcd4),-3,8.3,0);add(g,SPH(.22,6,4),glowMat(0xffe7ad),-3,11.6,0,false);
   return g;
@@ -4804,6 +4820,8 @@ const castle = new THREE.Group();
   add(sign, CYL(0.18, 0.2, 4, 6), mat(0x3b322c)); add(sign, BOX(6, 2, 0.3), mat(0x3b322c), 1.6, 3.4, 0);
   add(sign, new THREE.PlaneGeometry(5.6, 1.6), new THREE.MeshBasicMaterial({map:canvasTex(384, 110, g=>{ g.fillStyle = '#2a1a14'; g.fillRect(0,0,384,110); g.fillStyle = '#d6202a'; g.font = '800 56px "IBM Plex Sans KR", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('귀신의 집', 192, 50);
     for(let i=0;i<9;i++){ const x = 60 + i*32; g.fillRect(x, 78, 4, 8 + (i%3)*10); } })}), 1.6, 4.4, 0.16, false);
+  parkTrim(sign,1.6,2.64,0,5.91,1.34,.28,0xb89969);
+  parkBoard(sign,1.6,2.64,.151,5.69,1.15,'팬텀 하우스','#352424','#ffe0b7');
   poweredAnim(t=>{
     wins.forEach((w,i)=> w.color.setHSL(i%3 ? 0.045 : 0.015, 0.62, 0.19+0.10*(0.5+0.5*Math.sin(t*0.8+i*2.3))));
     flame.scale.y=.51+.13*Math.sin(t*6.2)+.07*Math.sin(t*11.3);
@@ -4870,7 +4888,7 @@ const shop = new THREE.Group();
   parkBoard(shop,0,8.77,7.4,14.48,2.78,'스위트 스쿱','#fff4d2','#753734');
   // café corner in front: striped awning, three umbrella tables with guests, a chalk menu board and a short queue at the window
   add(shop, BOX(22, 0.4, 6), new THREE.MeshLambertMaterial({map:stripeTexI('#ff9fcf', '#ffffff', 8)}), 0, 11.8, 9.6).rotation.x = 0.35;
-  [[-14, 16, 0xff9fcf],[0, 20, 0xffd400],[14, 16, 0x7fd7ff]].forEach(([x,z,c],i)=>{ add(shop, CYL(0.3, 0.3, 7, 6), mat(0xffffff), x, 0, z); add(shop, CONE(4.2, 1.8, 10), mat(c), x, 7, z); add(shop,CYL(2.6,2.6,.24,16),0xfff4d7,x,1.83,z);
+  [[-22, 11, 0xff9fcf],[4, 25, 0xffd400],[21, 14, 0x7fd7ff]].forEach(([x,z,c],i)=>{ add(shop, CYL(0.3, 0.3, 7, 6), mat(0xffffff), x, 0, z); add(shop, CONE(4.2, 1.8, 10), mat(c), x, 7, z); add(shop,CYL(2.6,2.6,.24,16),0xfff4d7,x,1.83,z);
     for(let k=0;k<3;k++){
       const a=k/3*Math.PI*2+i,px=x+Math.cos(a)*3.38,pz=z+Math.sin(a)*3.38;
       add(shop,CYL(.22,.47,.66,9),0x83523b,px,0,pz);
@@ -5531,6 +5549,13 @@ const ferrisHill = new THREE.Group();
     for(let i=0;i<=STEPS;i++){
       const u = i/STEPS, a = FERRIS_A0 + u*FERRIS_SWEEP, y = u*FERRIS_BASE, r = ferrisClimbR(y), cx = Math.cos(a), cz = Math.sin(a);
       add(ferrisHill, BOX(7.4, 9, 6.6), stone, cx*r, y - 9.3, cz*r).rotation.y = -a; add(ferrisHill, BOX(7.8, 0.5, 6.8), tread, cx*r, y - 0.4, cz*r).rotation.y = -a;
+      // A stone curb fits into the slope instead of narrowing the tread.
+      if(i&&i<STEPS-1){
+        const inner=r-1.51;
+        const curb=add(ferrisHill,BOX(.57,1.16,r*FERRIS_SWEEP/STEPS+.19),stone,cx*inner,y-.53,cz*inner);
+        curb.rotation.y=-a;
+        add(ferrisHill,BOX(.73,.13,r*FERRIS_SWEEP/STEPS+.16),tread,cx*inner,y+.62,cz*inner).rotation.y=-a;
+      }
       if(i%2 === 0){ const p = [cx*(r + 3.6), y + 0.1, cz*(r + 3.6)]; add(ferrisHill, CYL(0.2, 0.2, 2.3, 6), white, p[0], p[1], p[2]); if(prev){ rail(prev, p, 2.2); rail(prev, p, 1.2); } prev = p; }
       if(i%8 === 4){ add(ferrisHill, CYL(0.2, 0.28, 5.4, 6), dark, cx*(r + 3.7), y + 0.1, cz*(r + 3.7)); add(ferrisHill, SPH(0.6, 8, 6), glowMat(0xfff0b8), cx*(r + 3.7), y + 5.7, cz*(r + 3.7), false); } }
     const aE = FERRIS_A0 + FERRIS_SWEEP; add(ferrisHill, BOX(13, 0.3, 8), tread, Math.cos(aE)*46.5, FERRIS_BASE - 0.1, Math.sin(aE)*46.5).rotation.y = -aE;
@@ -5843,9 +5868,11 @@ const coaster = new THREE.Group();
       const y=deck*(i+1)/steps,x=13-(i+.5)*7/steps;
       box(st,x,y*.5,-9.9,7/steps,y,6.55,wood);
       box(st,x,y,-9.9,.49,.094,6.55,ivory);
+      if(i===0||i===steps-1)box(st,x+.231,y-.045,-9.9,.075,.156,6.45,parkLights.cream);
       if(i%3===0)for(const z of [-13.13,-6.67])box(st,x,y+.78,z,.21,1.58,.21,pine);
     }
     for(const z of [-13.13,-6.67])beam(V(13,1.71,z),V(6,8.83,z),.22,.24,gold,st);
+    for(const z of [-13.13,-6.67])beam(V(13,1.534,z),V(6,8.654,z),.134,.118,parkLights.cream,st);
     for(const z of [-19.7,-15.42,15.42,19.7])for(const s of [-1,1]){
       const x=14.27*s;
       box(st,x,14.16,z,.16,1.82,.16,iron);
@@ -6790,7 +6817,7 @@ const lake = new THREE.Group();
   add(lake, wg, new THREE.MeshLambertMaterial({color:0x4fb3d4, transparent:true, opacity:0.86, polygonOffset:true, polygonOffsetFactor:-5, polygonOffsetUnits:-5}), 0, -1.9, 0, false);
   add(lake, new THREE.ShapeGeometry(shapeOf(pts.map(([x,z])=>[x*0.55, z*0.55]))).rotateX(-Math.PI/2), new THREE.MeshLambertMaterial({color:0x2f8fb8, transparent:true, opacity:0.5, polygonOffset:true, polygonOffsetFactor:-6, polygonOffsetUnits:-6}), 6, -1.85, 4, false);
   // reeds, rocks and lily pads round the shore, ducks on the water, a willow, a fishing deck, lanterns
-  for(let i=0;i<48;i++){ const [x,z] = pts[i]; if(i%3) continue; for(let k=0;k<5;k++) add(lake, CONE(0.22, 2.2 + (k%3)*0.6, 4), mat(k%2 ? 0x7fae4c : 0x9cbf5a), x*0.98 + (rr()-0.5)*3, -2.0, z*0.98 + (rr()-0.5)*3); }
+  for(let i=0;i<48;i++){ const [x,z] = pts[i]; if(i%3) continue; for(let k=0;k<5;k++) add(lake, CONE(0.22, 2.2 + (k%3)*0.6, 4), mat(k%2 ? 0x7fae4c : 0x9cbf5a), x*(x< -42&&z>12?0.83:0.98) + (rr()-0.5)*3, -2.0, z*(x< -42&&z>12?0.83:0.98) + (rr()-0.5)*3); }
   for(let i=0;i<14;i++){ const [x,z] = pts[(i*7)%48]; add(lake, ICO(1 + rr()*1.4, 0), flat(i%2 ? 0x9c9486 : 0xb0a898), x*1.06, -0.6 + rr()*0.4, z*1.06).rotation.set(rr()*3, rr()*3, 0); }
   for(let i=0;i<22;i++){ const a = rr()*Math.PI*2, r = 20 + rr()*24; const pad = add(lake, new THREE.CircleGeometry(1.1 + rr()*0.8, 10).rotateX(-Math.PI/2), mat(0x4f8a3c), Math.cos(a)*r, -1.84, Math.sin(a)*r, false); if(i%4===0) add(lake, SPH(0.4, 6, 5), mat(0xff9fcf), Math.cos(a)*r, -1.6, Math.sin(a)*r, false); }
   for(let i=0;i<5;i++){ const d = new THREE.Group(); lake.add(d); const a = rr()*Math.PI*2, r = 10 + rr()*26; d.position.set(Math.cos(a)*r, -1.9, Math.sin(a)*r); d.rotation.y = rr()*6; d.scale.setScalar(0.5);
@@ -6821,6 +6848,12 @@ const lake = new THREE.Group();
   add(gz, CONE(8.4, 5, 6), mat(0xc0392b), 0, 7.8, 0); add(gz, SPH(0.8, 8, 6), mat(0xffd400), 0, 13.2, 0);
   const arc = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-46, 0.6, 18), new THREE.Vector3(-20, 9, 8), new THREE.Vector3(2, 1.6, -2));
   arc.getPoints(22).forEach((p,i,a)=>{ if(i===a.length-1) return; const q = a[i+1], pl = add(lake, BOX(2.4, 0.5, 6), mat(0xc0392b), (p.x+q.x)/2, (p.y+q.y)/2, (p.z+q.z)/2); pl.rotation.y = -Math.atan2(q.z-p.z, q.x-p.x); pl.rotation.z = Math.atan2(q.y-p.y, Math.hypot(q.x-p.x, q.z-p.z)); });
+  for(let i=0;i<4;i++){
+    const slab=parkTrim(lake,-46.39-i*.74,.72-i*.226,18.3+i*.605,1.05,.35,4.64,0xa45340);
+    slab.rotation.y=.685;
+  }
+  for(let i=0;i<3;i++)parkTrim(lake,3+i*1.63,1.85+i*.15,-2.4-i*.652,1.83,.3,4.1,0xeee3c8).rotation.y=.381;
+  for(let j=0;j<6;j++)parkPebble(lake,-44+j*.95,-1.36,22-j*.37,1.56,1.68,1.23,j%2?0xa99f8b:0x968e7b);
   const swans = [];
   for(let i=0;i<4;i++){
     const s = new THREE.Group(); lake.add(s);
@@ -7322,7 +7355,7 @@ const foodStand=parkNode(food,4.8,0,0);
   add(foodStand, BOX(23, 1.4, 11), mat(0xf39a3b), 0, 10, -12);
   add(foodStand, new THREE.PlaneGeometry(16, 3), new THREE.MeshBasicMaterial({map:signTex('FOOD COURT', {bg:'#f39a3b', fg:'#ffffff', size:70, w:512, h:96})}), 0, 8, -6.9, false);
   for(let i=0;i<6;i++){   /* 2026-12-09: the left column stood inside the staff building wall — three columns now */
-    const x = 10.55 + (i%3)*8.75, z = 2 + Math.floor(i/3)*10, g = new THREE.Group(); g.position.set(x, 0, z); food.add(g);
+    const x = 10.55 + (i%3)*8.75, z = 4.37 + Math.floor(i/3)*10, g = new THREE.Group(); g.position.set(x, 0, z); food.add(g);
     add(g,CYL(.49,.72,2.43,10),0x695040);
     add(g,CYL(1.99,1.94,.28,16),0xc88854,0,2.32,0);
     for(let k=0;k<4;k++){
@@ -7407,6 +7440,13 @@ const cable = new THREE.Group();
     add(g, BOX(12.2, 0.7, 10.2), mat(0x2f62b8), 0, h - 1.4, 0); add(g, BOX(12.6, 0.5, 10.6), mat(0xcfc6b4), 0, -0.1, 0); add(g, BOX(3.4, 1.4, 2.6), mat(0xd9dde3), -3.4, h + 1.2, -2.6); add(g, CYL(0.12, 0.12, 4, 5), mat(0x8a93a3), 4.6, h + 1.2, -4);
     const high=deck<6;
     if(!high){
+      const back=parkNode(g,0,7.54,-5.19,Math.PI);
+      parkTrim(back,0,0,0,9.67,2.62,.34,0x224a71);
+      parkBoard(back,1.11,0,.182,7.14,1.93,'탑승구  →','#224a71','#fff0bf');
+      parkTrim(back,-3.44,-.11,.21,1.62,1.28,.18,0xffbf53);
+      parkTrim(back,-3.44,.85,.21,.17,.61,.15,0xffe2ad);
+      parkTrim(back,-3.44,1.12,.21,1.81,.1,.15,0xffe2ad);
+      for(const s of [-1,1])parkTrim(back,-3.44+s*.348,.046,.317,.56,.67,.08,0x255079);
       const lobby=parkNode(g,0,.4,5.18);
       parkTrim(lobby,-2.44,2.67,0,4.1,5.42,.49,0x21436e);
       for(const s of [-1,1]){
@@ -7745,7 +7785,7 @@ function visitorBatch(parent,count,prefix){
       o.position.set(x,G+.12+(moving?Math.abs(Math.sin(t*7+i))*.08:0),z);
       let yaw=Math.atan2(dx,dz); { const p=positions[i]; if(p){ const mx=x-p[0],mz=z-p[1]; if(mx*mx+mz*mz>4e-4&&mx*mx+mz*mz<4) yaw=Math.atan2(mx,mz); else if(p[2]!=null) yaw=p[2]; } }
       if(!moving){const p=w.legs[(w.legs.indexOf(l)+w.legs.length-1)%w.legs.length],from=Math.atan2(p.b.x-p.a.x,p.b.z-p.a.z),q=Math.min(1,(clock-l.start)/Math.max(.1,l.wait));yaw=from+Math.atan2(Math.sin(yaw-from),Math.cos(yaw-from))*q;}
-      if(Math.abs(z-410)<18&&Math.abs(x)<12){const blend=1-Math.min(1,Math.max(0,(Math.abs(z-410)-4)/14));x+=((x<0?-1:1)*6.48-x)*blend*blend*(3-2*blend);}positions[i]=[x,z,yaw];guests.set(i,x,groundY(x,z)+.04,z,yaw,t,moving,walk&&!walk.fly&&Math.hypot(x-walk.x,z-walk.z)>230?0:.4);
+      if(Math.abs(z-(PARK_ENTRY.z+20*ENTRY_SCALE))<18&&Math.abs(x)<12){const blend=1-Math.min(1,Math.max(0,(Math.abs(z-(PARK_ENTRY.z+20*ENTRY_SCALE))-4)/14));x+=((x<0?-1:1)*ENTRY_LANE-x)*blend*blend*(3-2*blend);}positions[i]=[x,z,yaw];guests.set(i,x,groundY(x,z)+.04,z,yaw,t,moving,walk&&!walk.fly&&Math.hypot(x-walk.x,z-walk.z)>230?0:.4);
     });
     guests.flush();
   });
@@ -7811,6 +7851,7 @@ const opA = u => OPEN[0] + u*(OPEN[1] - OPEN[0]);
   islAnim.push(t=> buoys.forEach((b,i)=>{ b.position.y = -1 + Math.sin(t*1.5 + i)*0.6; b.rotation.z = Math.sin(t + i)*0.12; }));
   for(let i=0;i<10;i++){
     const u = i < 5 ? 0.06 + i*0.06 : 0.62 + (i-5)*0.06, q = coveAt(opA(u), 14 + (i%2)*7), g = new THREE.Group();
+    if(q.x<0&&q.z>445)continue;
     add(g, CYL(0.3, 0.3, 9, 6), mat(0xffffff));
     add(g, new THREE.ConeGeometry(6, 2.8, 10, 1, true).translate(0,1.4,0), new THREE.MeshLambertMaterial({map:stripeTexI(i%2 ? '#ff8a5c' : '#5aa0e6', '#ffffff', 10), side:THREE.DoubleSide}), 0, 8.4, 0);
     const lounger = add(g, BOX(3, 0.6, 7), mat(0xffffff), 4.5, 0.8, 1); lounger.rotation.x = -0.15;
@@ -8035,6 +8076,7 @@ hut(-82, 452, 0.5, '안내소', 0xfff3d6, 0x1d2f55); hut(-118, 432, 0.7, '화장
   // Reserve the station forecourt and keep the seeded gardens after it unchanged.
   OCC.push([-100,322,13]); for(let i=0;i<20;i++)rr();
   [190, 312].forEach(z=>{ const arc = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-14, 0, z), new THREE.Vector3(0, 37, z), new THREE.Vector3(14, 0, z));   // 312: clear of the mini train crossing at z 338
+    const blush=parkLights.tint(0xffbfc6,.192,.068,.052),cream=parkLights.tint(0xffeed0,.222,.149,.068);
     for(const s of [-1,1]){
       parkTrim(islRoot,s*14,G+1.25,z,3.51,2.52,3.5,0x166f68);
       parkTrim(islRoot,s*14,G+2.43,z,3.82,.48,3.83,0xf1b856);
@@ -8043,7 +8085,7 @@ hut(-82, 452, 0.5, '안내소', 0xfff3d6, 0x1d2f55); hut(-118, 432, 0.7, '화장
     arc.getPoints(36).forEach(({x,y},i)=>{
       parkPebble(islRoot,x,G+y,z,1.65,1.62,1.44,i%2?0x318565:0x6b9f48);
       for(const s of [-1,1]){
-        const color=[0xf47889,0xffbfc6,0xffeed0,0xf9ba47][(i+1)%4];
+        const color=[0xf47889,z===312?blush:0xffbfc6,z===312?cream:0xffeed0,0xf9ba47][(i+1)%4];
         for(let j=0;j<4;j++)parkPebble(islRoot,x+.39*Math.cos(j*1.57+i),G+y+.39*Math.sin(j*1.57+i),z+s*1.17,.46,.47,.44,color);
         parkPebble(islRoot,x,G+y,z+s*1.56,.29,.27,.22,0xffd765);
       }
@@ -8355,7 +8397,7 @@ const village = new THREE.Group();
     const pt=(side,u,h)=>new THREE.Vector3(side,14.72+h-4.76*u*(1-u),6.33+(len-12.66)*u);
     for(let j=0;j<n;j++){
       const p=pt(0,j/n,0),q=pt(0,(j+1)/n,0);
-      const m=parkTrim(span,0,(p.y+q.y)/2,(p.z+q.z)/2,3.22,.21,p.distanceTo(q)-.039,j%3?0xb87843:0xde9c58);
+      const m=parkTrim(span,0,(p.y+q.y)/2,(p.z+q.z)/2,3.22,.21,p.distanceTo(q)-.039,(!j||j===n-1)?parkLights.oak:j%3?0xb87843:0xde9c58);
       m.rotation.x=-Math.atan2(q.y-p.y,q.z-p.z);
     }
     for(const s of [-1,1]){
@@ -8366,7 +8408,8 @@ const village = new THREE.Group();
       for(let j=0;j<=8;j++){
         const p=pt(s*1.38,j/8,0);
         parkTrim(span,p.x,p.y+.79,p.z,j%8?.099:.261,1.96,j%8?.108:.273,j%8?0xf2c368:0x733f24);
-        if(!j||j===8)parkPebble(span,p.x,p.y+1.86,p.z,.213,.193,.219,0xffbf64);
+        if(!j||j===8)parkPebble(span,p.x,p.y+1.86,p.z,.213,.193,.219,parkLights.cream);
+        else if(j%2===0)parkPebble(span,p.x,p.y+1.62,p.z,.161,.161,.161,parkLights.cream);
       }
     }
   }
@@ -8527,6 +8570,7 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
     add(p, new THREE.CapsuleGeometry(1.2, 4, 4, 10).rotateX(Math.PI/2), mat([0xe2574c, 0xffd400, 0x58b368, 0xff9fcf][i%4]));
     add(p, BOX(7, 0.3, 1.6), mat(0xffffff), 0, 0.4, 0); add(p, BOX(2.6, 0.3, 1), mat(0xffffff), 0, 0.6, -2.8); add(p, BOX(0.3, 1.97, 1.08), mat(0xffffff), 0, .79, -2.8);
     add(p, SPH(0.9, 8, 6), new THREE.MeshLambertMaterial({color:0x9fd3f5, transparent:true, opacity:0.7}), 0, 1.1, 0.6);
+    parkHoop(p,0,1.185,.6,.897,.071,parkLights.cream).rotation.x=Math.PI/2;
     const tip=[0x18599c,0xd44e3d,0xed9a41,0x36a698][i%4];
     const num=signTex(String(i+1),{size:90,w:128,h:128,bg:'#1e3452',fg:'#ffffff'});
     for(const s of [-1,1]){
@@ -8964,13 +9008,20 @@ function at(x, z, rot=0){ const g = new THREE.Group(); g.position.set(x, G, z); 
     add(t, BOX(11, 0.5, 11), mat(0xb08a5a), 0, 0, 0); for(let i=0;i<6;i++) add(t, BOX(11, 0.08, 0.12), WOODD, 0, 0.5, -4.5 + i*1.8, false);
     add(t, CYL(3.6, 3.8, 2.4, 18), mat(c), 0, 0.5, 0); add(t, CONE(4.4, 4.6, 18), mat(c), 0, 2.9, 0); add(t, CYL(0.14, 0.14, 8, 6), WOODD, 0, 0.5, 0); add(t, SPH(0.3, 6, 5), mat(0xffd400), 0, 8.6, 0);
     add(t, new THREE.PlaneGeometry(1.8, 2.3), mat(0x3a2f28), 0, 1.65, 3.78, false);
+    if(z===27){
+      parkTrim(t,0,1.606,3.827,1.32,2.13,.058,parkLights.oak);
+      for(const s of [-1,1]){
+        parkTrim(t,s*.69,1.69,3.89,.64,2.262,.077,c).rotation.z=s*.235;
+        parkTrim(t,s*.41,1.68,3.94,.056,2.243,.064,0xb48157).rotation.z=s*.235;
+      }
+    }
     for(let i=0;i<6;i++){ const a = i/6*Math.PI*2 + 0.3; const l = add(t, BOX(0.06, 0.06, 3.4), mat(0xd9cfba), Math.cos(a)*5.1, 1.5, Math.sin(a)*5.1); l.rotation.set(0.95, -a + Math.PI/2, 0, 'YXZ'); add(t, CYL(0.1, 0.1, 0.5, 4), WOODD, Math.cos(a)*6.4, 0.5, Math.sin(a)*6.4); }
     add(t, CYL(0.12, 0.12, 2.2, 5), mat(0x2f3540), 4.3, 0.5, 4.3); add(t, BOX(0.7, 0.9, 0.7), glowMat(0xfff0b8), 4.3, 2.7, 4.3, false);
     add(t,CONE(.71,.54,6),0x61412d,4.3,3.6,4.3,false);
     for(const s of [-1,1])parkTrim(t,4.3+s*.36,3.15,4.3,.08,1,.77,0x53301c);
     [-3.4, -1.8].forEach(dx=> add(t, CYL(0.8, 0.8, 0.9, 10), mat(0x9a6b45), dx, 0.5, 4.4));
     return t; };
-  bell(24, -12, -0.3, CANVAS[0]); bell(25, 12, -0.5, CANVAS[1]); bell(12, 27, -0.9, CANVAS[2]); bell(-14, 27, 0.9, CANVAS[3]);
+  bell(24, -12, -0.3, CANVAS[0]); bell(25, 12, -0.5, CANVAS[1]); bell(12, 27, -2.67, CANVAS[2]); bell(-14, 27, 2.62, CANVAS[3]);
   // two timber cabins on the west side, porches toward the fire
   const cabin = (x, z, rot, c)=>{ const k = new THREE.Group(); k.position.set(x, 0, z); k.rotation.y = rot; g.add(k);
     add(k, BOX(12, 0.5, 12), mat(0xb08a5a), 0, 0, 1); add(k, BOX(10, 5.5, 8), mat(c), 0, 0.5, 0);
@@ -9146,17 +9197,18 @@ place(course, 472/K, 75/K, 0.1);
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setIndex(idx); rg.computeVertexNormals();
   rg.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*2), 2));
   const road = new THREE.Mesh(rg, new THREE.MeshLambertMaterial({color:0xb08a5a, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3})); road.receiveShadow = true; course.add(road);
-  for(let i=0;i<N;i+=4){ const u = i/N, p = loop.getPointAt(u), t = loop.getTangentAt(u); const d = add(course, BOX(0.38, 0.05, 1.82), mat(0xffffff), p.x, 0.3, p.z, false); d.rotation.y = Math.atan2(t.x, t.z); }
+  const chalk=parkLights.tint(0xffffff,.159,.149,.112),stripe=parkLights.tint(0xffdc71,.197,.111,.016);
+  for(let i=0;i<N;i+=4){ const u = i/N, p = loop.getPointAt(u), t = loop.getTangentAt(u); const d = add(course, BOX(0.38, 0.05, 1.82), Math.abs(loop.getTangentAt((u+.02)%1).dot(t))<.951?chalk:mat(0xffffff), p.x, 0.3, p.z, false); d.rotation.y = Math.atan2(t.x, t.z); }
   const at_ = u => ({p:loop.getPointAt(u), t:loop.getTangentAt(u)});
   for(const u of [.035,.163,.228,.376,.58,.74,.89]){
     const {p,t}=at_(u),arrow=new THREE.Group();
     arrow.position.set(p.x,.4,p.z);arrow.rotation.y=Math.atan2(t.x,t.z);course.add(arrow);
-    parkTrim(arrow,0,0,-.44,.44,.045,2.88,0xffdc71);
-    for(const s of [-1,1])parkTrim(arrow,s*.53,0,.78,.46,.045,1.88,0xffdc71).rotation.y=-s*.69;
+    parkTrim(arrow,0,0,-.44,.44,.045,2.88,stripe);
+    for(const s of [-1,1])parkTrim(arrow,s*.53,0,.78,.46,.045,1.88,stripe).rotation.y=-s*.69;
   }
   for(const u of [.254,.981]){
     const {p,t}=at_(u);
-    parkTrim(course,p.x,.38,p.z,6.6,.05,.71,0xffffff).rotation.y=Math.atan2(t.x,t.z);
+    parkTrim(course,p.x,.38,p.z,6.6,.05,.71,chalk).rotation.y=Math.atan2(t.x,t.z);
   }
   // crosswalk
   { const {p, t} = at_(0.08), r = Math.atan2(t.x, t.z); for(let k=-3;k<=3;k++){ const s = add(course, BOX(0.6, 0.06, 6.6), mat(0xffffff), p.x + t.z*k*1.1, 0.32, p.z - t.x*k*1.1, false); s.rotation.y = r + Math.PI/2; } }
@@ -9211,7 +9263,7 @@ place(course, 472/K, 75/K, 0.1);
     // crosswalks on all four arms, stop lines, traffic lights on the corners
     [[2, 6.2, 0],[2, 17.8, 0],[-3.8, 12, Math.PI/2],[7.8, 12, Math.PI/2]].forEach(([x,z,r])=>{ for(let k=-3;k<=3;k++){ const st = add(course, BOX(0.6, 0.05, 2.4), mat(0xffffff), x + Math.cos(r)*k*1.0, 0.32, z + Math.sin(r)*k*1.0, false); st.rotation.y = r; }
     const dx=r?(x<2?-1.81:1.81):0,dz=r?0:(z<12?-1.81:1.81);
-    parkTrim(course,x+dx,.4,z+dz,7,.06,.6,0xffffff).rotation.y=r;
+    parkTrim(course,x+dx,.4,z+dz,7,.06,.6,chalk).rotation.y=r;
   });
     [[6.5,7.5],[-2.5,7.5],[6.5,16.5],[-2.5,16.5]].forEach(([x,z],i)=>{ const tl = new THREE.Group(); tl.position.set(x, 0, z); tl.rotation.y = i*Math.PI/2; course.add(tl);
       add(tl, CYL(0.1, 0.1, 4.2, 6), mat(0x333333)); add(tl, BOX(0.5, 1.4, 0.4), mat(0x222222), 0, 4.2, 0); [0xff4a3b, 0xffd400, 0x4cd96a].forEach((c,k)=> add(tl, SPH(0.15, 6, 5), new THREE.MeshBasicMaterial({color:c}), 0, 5.2 - k*0.45, 0.22, false)); });
@@ -9345,6 +9397,16 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
   const spurs = [], entries = [];
   IB.forEach(b=>{
     if(b.c==='char' || SKIP.has(b.label)) return;
+    if(b.mesh===shed)return;
+    if(b.label==='관리동 · 정비동'){
+      const approach=PATHS[10];
+      spurs.push([approach[approach.length-5],[-378,90],[-390,101],[-397.94,123.58]]);
+      return;
+    }
+    if(b.mesh===shop){
+      const lane=[[326,-218],[329.5,-222],[329,-228.3],[327.9,-232.1]];
+      spurs.push(lane);b.entry={x:327.9,z:-232.1,dx:.78,dz:.62,b};entries.push(b.entry);return;
+    }
     const step={'대강당':21.26,'범죄수사과 본부':16.16,'4D 시네마 돔':23.7,'츄러스 하우스':10.6}[b.label];
     if(step){
       const dx=Math.sin(b.mesh.rotation.y),dz=Math.cos(b.mesh.rotation.y);
@@ -9451,7 +9513,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
 
 // ---------- fillers: small vignettes in every remaining empty patch ----------
 {
-  const used = [[-150,100,48],[262,130,12],[-150,-160,22],[-6,-172,30],[-60,230,18],[275,-115,32],[258,392,27]];
+  const used = [[-150,100,48],[-409,109,9],[262,130,12],[-150,-160,22],[-6,-172,30],[-60,230,18],[275,-115,32],[258,392,27]];
   const free = (x,z,r)=> !occupied(x,z,r) && !used.some(([a,b,c])=> Math.hypot(x-a,z-b) < c + r) && !nearPath(x,z,r+7) && Math.abs(Math.hypot(x,z) - trackR(Math.atan2(z,x))) > r + 6 && Math.hypot(x,z) < edgeR(x,z) - 26 - r;
   const flowerSpots = [], bushSpots = [], FCOL = [0xe2574c, 0xffd400, 0xff9fcf, 0xb07ad8, 0xffffff, 0xf39a3b].map(c=>new THREE.Color(c));
   let sd2 = 77; const r3 = ()=> (sd2 = (sd2*16807) % 2147483647) / 2147483647;
@@ -9573,6 +9635,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
   flowerSpots.forEach(([x,z,c],i)=>{ o.position.set(x, G+2.1, z); o.scale.setScalar(0.75); o.updateMatrix(); fl.setMatrixAt(i, o.matrix); fl.setColorAt(i, c); }); o.scale.setScalar(1);
   for(let i=bushSpots.length-1;i>=0;i--){
    const [x,z,r]=bushSpots[i];
+   if(Math.hypot(x-396,z+82)<10||Math.hypot(x+318,z+280)<11){bushSpots.splice(i,1);continue;}
    if(planters.some(b=>inRect(b,x,z,r+.3))||inRect(enclosure,x,z,r+.9)||Math.hypot(x-399.48,z+84)<r+1.2){bushSpots.splice(i,1);layout.mixed++}
   }
   const bu = new THREE.InstancedMesh(ICO(1, 1), new THREE.MeshLambertMaterial({color:0xffffff, flatShading:true}), bushSpots.length), BC = [0x4f8a3c, 0x5d9e48, 0x6aa452].map(c=>new THREE.Color(c));
@@ -9690,6 +9753,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
   // The safari is wider than its original reserved footprint on the west side.
   for(let i=mounds.length-1;i>=0;i--){
     const [x,z,r]=mounds[i];
+    if(Math.hypot(x-248,z+11)<r*1.3+4){mounds[i][2]=Math.max(4,Math.min(r,(Math.hypot(x-248,z+11)-6)/1.45));mounds[i][3]*=.45;}
     if(Math.hypot(x+386,z+178)<r+4)mounds.splice(i,1);
   }
   islRoot.userData.mounds = mounds;   // walk mode reads the ground height from these
@@ -9707,7 +9771,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
     safari.children.forEach(o=>{ if(o.isGroup && o.position.y === 0 && o.scale.x < 0.555){ o.scale.multiplyScalar(1.55); } });   // the herds read from a distance now
     const S = safari;
     const rock = (x, z, r, n=5)=>{ for(let i=0;i<n;i++){ const a = i/n*Math.PI*2 + rr(), d = rr()*r*0.6; const k = add(S, ICO(r*(0.35 + rr()*0.45), 0), flat(i%2 ? 0x9c9486 : 0xb0a898), x + Math.cos(a)*d, 0.2, z + Math.sin(a)*d*0.8); k.rotation.set(rr()*3, rr()*3, 0); } };
-    rock(52, -52, 9, 7); rock(-62, 30, 7, 5); rock(20, 50, 6, 4);
+    rock(48, -49, 5.4, 7); rock(-62, 30, 7, 5); rock(20, 50, 6, 4);
     // termite mounds
     [[-30,-55],[-24,-50],[48,40],[56,36],[-66,-8]].forEach(([x,z],i)=>{ const t = add(S, CONE(2.2 + (i%2), 6 + (i%3)*1.5, 7), flat(0xb98f62), x, 0, z); t.rotation.y = i; });
     // baobab
@@ -9734,7 +9798,24 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
     // meerkats on a sand mound
     { add(S, SPH(5, 12, 8), flat(0xd9c58c), 36, -1.5, -44).scale.set(1.3, 0.6, 1);
       for(let i=0;i<5;i++){ const a = i/5*Math.PI*2, g = new THREE.Group(); g.position.set(36 + Math.cos(a)*3, 1.4, -44 + Math.sin(a)*2.4); g.rotation.y = -a; S.add(g);
-        add(g, CAP(0.45, 1.6).translate(0, 1.2, 0), mat(0xc9a877)); add(g, SPH(0.45, 8, 6), mat(0xc9a877), 0, 2.6, 0); [-0.2, 0.2].forEach(s=> add(g, SPH(0.1, 5, 4), mat(0x111111), 0.38, 2.7, s, false)); } }
+        add(g,CAP(.45,1.6).translate(0,1.2,0),0xc9a877);
+        const head=parkNode(g,0,2.6,0,i===2?1.04:0);
+        add(head,SPH(.46,10,7),0xcb9c64);
+        parkPebble(head,.38,-.09,0,.24,.19,.23,0xf6ddad);
+        parkPebble(head,.58,-.04,0,.086,.075,.093,0x30261d);
+        parkPebble(g,.28,1.36,0,.21,.78,.34,0xf2d6a4);
+        for(const s of [-1,1]){
+          parkPebble(head,-.114,.18,s*.42,.13,.152,.085,0x6d4831);
+          parkPebble(head,.34,.073,s*.214,.12,.148,.14,0x593f32);
+          parkPebble(head,.411,.087,s*.217,.094,.088,.077,0x1c2021);
+          parkPebble(g,.418,1.66,s*.31,.139,.39,.135,0x97603f).rotation.z=.51;
+          parkPebble(g,.59,1.352,s*.31,.137,.142,.118,0x6d4831);
+          parkPebble(g,.172,-.045,s*.22,.34,.183,.155,0x9a734d);
+        }
+        parkBeam(g,new THREE.Vector3(-.21,.81,0),new THREE.Vector3(-.89,.1,.06),.115,0xb48651);
+        parkBeam(g,new THREE.Vector3(-.89,.1,.06),new THREE.Vector3(-1.43,.06,.22),.079,0x775036);
+      }
+    }
     // more acacias and bushes
     const bush = (x, z, s)=> add(S, ICO(2.4*s, 0), flat([0x6f9c42, 0x7fae4c, 0x5f8f3a][Math.floor(rr()*3)]), x, 0.8, z).scale.set(1.3, 0.8, 1.1);
     [[-70,10],[72,-10],[-8,-66],[12,62],[-50,52],[50,56],[-72,-32],[70,32],[0,-60]].forEach(([x,z])=> bush(x, z, 0.8 + rr()*0.6));
@@ -9751,7 +9832,12 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
       [[-6,-2],[6,-2],[-6,2],[6,2]].forEach(([a,b])=> add(g, CYL(0.35, 0.45, 6, 6), mat(0x8a6243), a, 0, b)); add(g, BOX(14, 0.6, 6), mat(0x9a6b45), 0, 6, 0);
       [[0,3.2],[0,-3.2]].forEach(([a,b])=> add(g, BOX(14, 1.4, 0.25), mat(0x9a6b45), a, 6.6, b)); add(g, BOX(0.25, 1.4, 6), mat(0x9a6b45), -7, 6.6, 0); add(g, BOX(0.25, 1.4, 6), mat(0x9a6b45), 7, 6.6, 0);
       add(g, BOX(3, 0.4, 7), mat(0x9a6b45), 9.5, 2.9, 0).rotation.z = 0.7;
-      [[-4,0],[-1,0.5],[2,-0.6],[5,0.3]].forEach(([x,z],i)=> pill(g, x, z, [0xe2574c, 0x5aa0e6, 0xffd400, 0xff9fcf][i], 0.75, Math.PI).position.y = 6.3); }
+      for(const [x,z,i,yaw] of [[-4,-2.33,1,2.93],[-1,-2.33,5,3.32],[2,2.38,2,.26],[5,2.37,3,-.38]]){
+        const guest=rider(g,x,6.6,z,i,1.3,yaw);
+        guest.userData.armL.rotation.x=-1.16;
+        guest.userData.armR.rotation.x=-1.14;
+      }
+    }
     // a second safari jeep with riders, parked by the ranger post
     { const j = new THREE.Group(); j.position.set(62, 0, -46); j.rotation.y = 0.9; j.scale.setScalar(0.62); S.add(j);
       add(j, BOX(12, 3.2, 6.4), mat(0x8fae4c), 0, 1.6, 0); add(j, BOX(0.3, 3.4, 6), mat(0x2b3a4a), 1.7, 4.8, 0).rotation.z = 0.25; [-1, 0.9].forEach(x=> add(j, BOX(2, 2, 5), mat(0x6b4a2c), x*2 - 2.4, 4.8, 0));
@@ -9798,6 +9884,8 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
         add(g, BOX(9, 7.2, 0.3), mat(0xffffff), 0, 0, -9.02); add(g, BOX(8, 6.6, 0.3), mat(0x5a3e28), 0, 0, -9.1, false); add(g, BOX(0.15, 6.6, 0.3), mat(0x3a2a1c), 0, 0, -9.18, false); add(g, BOX(10, 0.4, 3), mat(0x1d2f55), 0, 7.4, -10.4); add(g, BOX(10, 0.5, 2.6), mat(0xd9d4c8), 0, 0, -10.4);
         [-30.5, 30.5].forEach(x=> add(g, CYL(0.25, 0.25, 22, 6), mat(0x8a93a3), x, 0, -9.3)); [-18, 16].forEach(x=>{ add(g, BOX(2.4, 6, 2.4), mat(0xb5654a), x, 26, -3); add(g, BOX(2.9, 0.6, 2.9), mat(0x6e4a3a), x, 32, -3); });
         add(g, BOX(64.8, 0.8, 18.8), mat(0xd9d4c8), 0, -0.1, 0); } add(g, BOX(14, 0.6, 6), mat(0x1d2f55), 0, 7.2, 12); [-6, 6].forEach(x=> add(g, CYL(0.3, 0.3, 7.2, 8), mat(0xffffff), x, 0, 14.6));
+        parkTrim(g,0,.176,-12.14,9.7,.35,1.06,0xd1c8b5);
+        parkTrim(g,0,.128,-13.04,9.4,.257,.95,0xdad5ca);
       parkTrim(g,0,7.19,14.93,11.83,.44,.32,parkLights.bulb);
       add(g, new THREE.CylinderGeometry(2.6, 2.6, 0.5, 20).rotateX(Math.PI/2), mat(0xffffff), 0, 17.5, 9.2); add(g, BOX(0.3, 2, 0.2), mat(0x1d2f55), 0, 17.5, 9.6); add(g, BOX(1.5, 0.3, 0.2), mat(0x1d2f55), 0.6, 17.5, 9.6);
       add(g, new THREE.PlaneGeometry(26, 3.2), new THREE.MeshBasicMaterial({map:signTex('도로랜드 직원 기숙사', {bg:'#1d2f55', fg:'#ffd400', size:60, w:768, h:96})}), 0, 25, 1, false).rotation.x = -0.15;
@@ -9822,8 +9910,24 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
       for(let k=0;k<6;k++) add(D, BOX(1.6, 2, 0.08), mat([0xffffff, 0x9fd3f5, 0xffd400, 0xff9fcf, 0xa8e6c1, 0xc7b8f2][k]), x - 6.5 + k*2.6, 2.6, z, false); });
     { const g = new THREE.Group(); g.position.set(-14, 0, -62); g.rotation.y = Math.PI; D.add(g); [-3, 3].forEach(x=> add(g, CYL(0.2, 0.2, 5, 6), mat(0x8a6243), x, 0, 0)); add(g, BOX(7.4, 3.4, 0.3), mat(0xf4efe4), 0, 2.4, 0);
       add(g, new THREE.PlaneGeometry(7, 3), new THREE.MeshBasicMaterial({map:signTex('오늘의 공지 · 소등 22:00', {bg:'#f4efe4', fg:'#1d2f55', size:40, w:512, h:220})}), 0, 2.6, 0.2, false); }
-    for(let i=0;i<6;i++){ const b = new THREE.Group(); b.position.set(-30 + i*3, 0, 62); b.rotation.y = 0.2; D.add(b);
-      [-0.9, 0.9].forEach(x=> add(b, new THREE.TorusGeometry(0.55, 0.1, 6, 14).rotateY(Math.PI/2), mat(0x333333), x, 0.55, 0)); add(b, BOX(2, 0.12, 0.12), mat([0xe2574c, 0x5aa0e6, 0xffd400][i%3]), 0, 1.1, 0); add(b, CYL(0.08, 0.08, 0.8, 5), mat(0x333333), 0.5, 1.1, 0); }
+    for(const [i,x] of [-38,-35,-32,-21,-18,-15].entries()){
+      const b=parkNode(D,x,.07,61,.16),frame=[0xcc453e,0x437caa,0xde9a30][i%3];
+      const tube=(ax,ay,bx,by,color=frame)=>{
+        const q=parkTrim(b,(ax+bx)/2,(ay+by)/2,0,Math.hypot(ax-bx,ay-by),.095,.1,color);
+        q.rotation.z=Math.atan2(by-ay,bx-ax);
+      };
+      for(const dx of [-.89,.89]){
+        add(b,new THREE.TorusGeometry(.51,.075,6,16),0x2d3841,dx,.57,0);
+        parkTrim(b,dx,.57,0,.92,.036,.037,0x9ea3a7);
+        parkTrim(b,dx,.57,0,.04,.93,.04,0x9ea3a7);
+      }
+      tube(-.89,.57,-.2,1.26);tube(-.89,.57,0,.52);tube(0,.52,.58,1.26);tube(.58,1.26,-.2,1.26);
+      tube(-.22,1.47,0,.52);tube(.89,.57,.48,1.56);
+      parkTrim(b,-.24,1.47,0,.47,.12,.27,0x52392a);
+      parkTrim(b,.46,1.58,0,.13,.1,.69,0x333333);
+      parkTrim(b,0,.25,0,.075,.56,.08,0x424854).rotation.z=-.25;
+    }
+
     flowerBed(D, 0, -56, 3, [0xff9fcf, 0xffd400, 0xffffff, 0xa8e6c1]); flowerBed(D, 0, 56, 3, [0xc7b8f2, 0xffd400, 0xff9fcf]);
   }
 
@@ -9853,18 +9957,18 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
       for(let i=0;i<4;i++){ const x = s*(52 + i*16); add(Gt, BOX(8, 3, 4), mat(0x9a6b45), x, 0, 8); for(let k=0;k<6;k++) add(Gt, ICO(1, 0), flat([0xff9fcf, 0xffd400, 0xffffff, 0x58b368][k%4]), x - 3 + k*1.2, 3.6, 7.2 + (k%2)*1.4, false); }
     });
     // turnstiles in front of the gate
-    for(let i=0;i<11;i++){ const x = -18 + i*3.6;
+    for(let i=0;i<12;i++){ const x = -19.8 + i*3.6;
       add(Gt, BOX(.8, 1.8, 1.1), mat(0xf4efe4), x, 0, 20); add(Gt, BOX(.95, .18, 1.25), mat(C.navy), x, 1.8, 20); add(Gt, BOX(.26, .3, .08), glowMat(0x4cd96a), x, 1.2, 20.59, false);
       parkTrim(Gt,x,.66,20,.845,.56,1.14,C.navy);
       for(const side of [-1,1])parkTrim(Gt,x+side*.147,1.993,19.92,.12,.035,.485,0xffe178).rotation.y=side*.78;
       parkTrim(Gt,x,1.993,20.14,.124,.033,.49,0xffe178);
-      if(i < 10){ const hinge = new THREE.Group(); hinge.name='entrance-barrier-'+i; hinge.position.set(x+.45,1.25,20.5); hinge.userData.dynamic=true; Gt.add(hinge);
+      if(i < 11){ const hinge = new THREE.Group(); hinge.name='entrance-barrier-'+i; hinge.position.set(x+.45,1.25,20.5); hinge.userData.dynamic=true; Gt.add(hinge);
         const bar=add(hinge,BOX(2.65,.15,.18),mat(0xf4efe4),1.325,-.075,0);
         for(let j=0;j<4;j++)add(hinge,BOX(.26,.17,.2),mat(0xd55746),.3+j*.65,-.085,0);
         add(Gt,CYL(.18,.18,.28,12).rotateX(Math.PI/2),mat(C.navy),x+.45,1.25,20.5);
         const animate=t=>{const phase=(t+i*1.4)%12,ease=u=>u*u*(3-2*u);let open=phase<2?ease(phase/2):phase<7?1:phase<9?1-ease((phase-7)/2):0;
           if(walk){const wp=new THREE.Vector3();hinge.getWorldPosition(wp);if(Math.hypot(walk.x-wp.x,walk.z-wp.z)<5)open=1;}
-          const wp=new THREE.Vector3();hinge.getWorldPosition(wp);if(islRoot.userData.visitorAudit?.positions?.some(p=>p&&Math.abs(p[0]-(wp.x+1.6))<2&&Math.abs(p[1]-wp.z)<4))open=1;hinge.rotation.set(0,0,open*Math.PI*.48);}; islAnim.push(animate); hinge.userData.animate=animate;
+          const wp=new THREE.Vector3();hinge.getWorldPosition(wp);if(islRoot.userData.visitorAudit?.positions?.some(p=>p&&Math.abs(p[0]-(wp.x+1.35*ENTRY_SCALE))<2&&Math.abs(p[1]-wp.z)<4))open=1;hinge.rotation.set(0,0,open*Math.PI*.48);}; islAnim.push(animate); hinge.userData.animate=animate;
       } }
     add(Gt, BOX(44, 5.6, 1.2), mat(0x3b4c78), 76, 17.6, 3.2); add(Gt, new THREE.PlaneGeometry(40, 5), new THREE.MeshBasicMaterial({map:signTex('WELCOME TO DOROLAND', {bg:'#1d2f55', fg:'#ffd400', size:60, w:1024, h:128})}), 76, 20.4, 3.9, false);
     // lamp posts and benches round the plaza outside, flagpoles with rainbow flags, a balloon arch at the pier head
@@ -10133,21 +10237,32 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
   function woodFence(cx, cz, R, gapA, gapHalf){
     const N = Math.max(12, Math.round(2*Math.PI*R/4.2)), posts = new THREE.InstancedMesh(CYL(0.3, 0.36, 3.2, 6), mat(0x8a6243), N), rails = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.34, 0.3), mat(0x9a6b45), N*2);
     let k = 0, pc = 0;
+    const ends=new Set();
     for(let i=0;i<N;i++){
       const a = i/N*Math.PI*2, b = (i+1)/N*Math.PI*2;
       const da = Math.atan2(Math.sin(a - gapA), Math.cos(a - gapA)), db = Math.atan2(Math.sin(b - gapA), Math.cos(b - gapA));
       if(Math.abs(da) < gapHalf || Math.abs(db) < gapHalf) continue;
       const x = cx + Math.cos(a)*R, z = cz + Math.sin(a)*R, x2 = cx + Math.cos(b)*R, z2 = cz + Math.sin(b)*R;
+      if(cx===-222&&cz===-14&&Math.hypot((x+x2)/2+257,(z+z2)/2-38)<5.8)continue;
       if([0,0.25,0.5,0.75,1].some(t=>nearPath(x+(x2-x)*t,z+(z2-z)*t,9.3))) continue;
       o.position.set(x, G, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); posts.setMatrixAt(pc++, o.matrix);
+      ends.delete(i);if(Math.hypot(x2+257,z2-38)<14)ends.add(i+1);
       [1.3, 2.5].forEach(h=>{ o.position.set((x+x2)/2, G + h, (z+z2)/2); o.rotation.set(0, -Math.atan2(z2-z, x2-x), 0); o.scale.set(Math.hypot(x2-x, z2-z), 1, 1); o.updateMatrix(); rails.setMatrixAt(k++, o.matrix); });
+    }
+    for(const i of ends){
+      const a=i/N*Math.PI*2;
+      o.position.set(cx+Math.cos(a)*R,G,cz+Math.sin(a)*R);o.rotation.set(0,0,0);o.scale.set(1,1,1);
+      o.updateMatrix();posts.setMatrixAt(pc++,o.matrix);
     }
     posts.count = pc; rails.count = k; posts.castShadow = rails.castShadow = true; islRoot.add(posts, rails);
   }
   function gateSign(x, z, rot, name){
+    const bumperArch=name==='범퍼 아레나';
+    if(bumperArch)x-=5.91;
+    const half=bumperArch?7.55:6;
     const g = new THREE.Group(); g.position.set(x, G, z); g.rotation.y = rot; islRoot.add(g);
-    [-6, 6].forEach(px=>{ add(g, CYL(0.5, 0.6, 7.5, 8), mat(0x8a6243), px, 0, 0); add(g, ICO(1.6, 1), flat(px < 0 ? C.leaf : C.leaf2), px, 8, 0); });
-    add(g, BOX(13.4, 1.8, 0.7), mat(0x9a6b45), 0, 6.6, 0);
+    [-half, half].forEach(px=>{ add(g, CYL(0.5, 0.6, 7.5, 8), mat(0x8a6243), px, 0, 0); add(g, ICO(1.6, 1), flat(px < 0 ? C.leaf : C.leaf2), px, 8, 0); });
+    add(g, BOX(2*half+1.4, 1.8, 0.7), mat(0x9a6b45), 0, 6.6, 0);
     const stx = signTex(name, {bg:'#9a6b45', fg:'#fff7d6', size:64, w:512, h:70}); GATE_SIGNS[name] = stx;
     add(g, new THREE.PlaneGeometry(12.6, 1.5), new THREE.MeshBasicMaterial({map:stx, side:THREE.DoubleSide}), 0, 6.75, 0.4, false);
     for(let i=0;i<7;i++) add(g, new THREE.ConeGeometry(0.45, 1.1, 3).rotateX(Math.PI), mat([0xe2574c, 0xffd400, 0x5aa0e6, 0xff9fcf][i%4]), -5.4 + i*1.8, 5.6, 0.35, false);
@@ -10174,6 +10289,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
 
   // ----- 2. lamps along every path, lit at night: a warm pool on the ground and a glow on the bulb that fade in as the sun goes down -----
   const lampPost = (x, z, h=7, px=x+1, pz=z)=>{
+    if(Math.hypot(x-480.23,z+20.31)<1){x=462;z=-47;px=453;pz=-51;}
     if(occupied(x, z, 0) || Math.hypot(x, z) > edgeR(x, z) - 12 || nearPath(x, z, 8)) return;   // its own path is 10.8 away; anything closer is another path or a junction
     const g = new THREE.Group(); g.position.set(x, G, z); const rot = Math.atan2(-(pz - z), px - x); g.rotation.y = rot;   /* 2026-12-09: the arm reaches toward its path */ islRoot.add(g);
     add(g, CYL(0.22, 0.3, h, 8), mat(0x2f3540)); add(g, BOX(1.6, 0.25, 0.25), mat(0x2f3540), 0.6, h, 0);
@@ -10295,7 +10411,7 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
       [-4.5, 0, 4.5].forEach(x=> add(g, BOX(3, 3, 0.3), mat(0x9fd3f5), x, 2.2, -5.6, false)); add(g, BOX(4.4, 5.2, 0.3), mat(0x2b3a4a), 0, 0, 5.6, false);
       [-4.8, 4.8].forEach(x=> add(g, BOX(2.6, 3, 0.3), mat(0x9fd3f5), x, 2.4, 5.6, false));
       const signM = new THREE.MeshBasicMaterial({map:signTex('DOROLAND 선착장', {bg:'#1d2f55', fg:'#ffd400', size:60, w:640, h:90}), side:THREE.DoubleSide});
-      add(g, new THREE.PlaneGeometry(13, 1.8), signM, 0, 6.8, 6.2, false); add(g, new THREE.PlaneGeometry(13, 1.8), signM, 0, 6.8, -6.2, false);   // below the pyramid roof's base (7.8), which otherwise covers the top of the letters
+      add(g, new THREE.PlaneGeometry(13, 1.8), signM, 0, 6.8, 6.2, false); add(g, new THREE.PlaneGeometry(13, 1.8), signM, 0, 6.8, -6.2, false).rotation.y=Math.PI;   // below the pyramid roof's base (7.8), which otherwise covers the top of the letters
       add(g, new THREE.CylinderGeometry(1.5, 1.5, 0.4, 20).rotateX(Math.PI/2), mat(0xffffff), 0, 5, 5.8); add(g, BOX(0.2, 1.1, 0.1), mat(C.navy), 0, 5.2, 6.05); add(g, BOX(0.8, 0.2, 0.1), mat(C.navy), 0.3, 5, 6.05);
       add(g, CYL(0.3, 0.3, 6, 6), mat(0x3a3f4a), 0, 12.4, 0); add(g, new THREE.ConeGeometry(0.9, 1.6, 10).rotateX(Math.PI), mat(0xd9a441), 0, 13.6, 0);
       [-5, -1.7, 1.7, 5].forEach(x=>{ const b = new THREE.Group(); b.position.set(x, DY, 181); P.add(b); add(b, BOX(3, 0.25, 1.1), mat(0x9a6b45), 0, 1, 0); add(b, BOX(3, 1, 0.2), mat(0x9a6b45), 0, 1.2, 0.5).rotation.x = 0.15; [-1.2, 1.2].forEach(k=> add(b, BOX(0.25, 1, 1), mat(0x2f3540), k, 0, 0)); }); }
@@ -10308,10 +10424,10 @@ pickable(course, {n:'운전면허 시험장', c:'ride', sub:'챕터 1', cx:472/K
       add(g, BOX(6, 5.5, 5), mat(0xf4efe4)); add(g, BOX(6.6, 0.4, 5.6), mat(C.navy), 0, 5.5, 0); add(g, BOX(5.4, 1.6, 0.1), mat(0x9fd3f5), 0, 2.3, 2.55, false);
       add(g, new THREE.PlaneGeometry(5.4, 1.2), new THREE.MeshBasicMaterial({map:signTex('승선권', {bg:'#ffffff', fg:'#1d2f55', size:64, w:384, h:90})}), 0, 4.65, 2.62, false); }   // clear of the window pane below (its top is 3.9)
     // the ferry alongside, a gangway onto the deck, buoys out in the water
-    { const ferry = boat(0xf7f7f2, C.navy); ferry.scale.setScalar(1.6); ferry.position.set(HW + 9.5, -1.5, 150); ferry.rotation.y = Math.PI/2; P.add(ferry); boats.push(ferry); pier.userData.ferry=ferry; pier.userData.dressing=P;
+    { const ferry = boat(0xf7f7f2, C.navy,true); ferry.scale.setScalar(1.6); ferry.position.set(HW + 9.5, -1.5, 150); ferry.rotation.y = Math.PI/2; P.add(ferry); boats.push(ferry); pier.userData.ferry=ferry; pier.userData.dressing=P;
       add(ferry, BOX(12, 0.4, 7), mat(C.navy), 2, 8.4, 0); [[-3,-3],[7,-3],[-3,3],[7,3]].forEach(([x,z])=> add(ferry, CYL(0.15, 0.15, 3, 6), mat(0xffffff), x, 5.4, z));
       parkBoard(ferry,3.5,3.4,-4.2,5,1.1,'ISLAND FERRY','#1d2f55','#ffd400',Math.PI);
-      for(let i=0;i<6;i++) add(ferry, new THREE.TorusGeometry(0.5, 0.14, 6, 12), mat(0xf39a3b), -8 + i*4, 3.2, -4.15, false);
+      for(let i=0;i<6;i++)if(i!==2) add(ferry, new THREE.TorusGeometry(0.5, 0.14, 6, 12), mat(0xf39a3b), -8 + i*4, 3.2, -4.15, false);
       const gw = add(P, BOX(7, 0.3, 2.6), mat(0x9a6b45), HW + 3, DY + 0.3, 150); gw.rotation.z = -0.1; pier.userData.gangway=gw; [-1.2, 1.2].forEach(z=> add(P, BOX(7, 0.06, 0.06), mat(0xc9b48a), HW + 3, DY + 1.4, 150 + z).rotation.z = -0.1);
       [[-26, 215],[30, 226],[-40, 190],[46, 176]].forEach(([x,z],i)=>{ const b = new THREE.Group(); b.position.set(x, 0.2, z); P.add(b); add(b, SPH(1.6, 10, 8), mat(i%2 ? 0xe2574c : 0xffd400)); add(b, CYL(0.1, 0.1, 3.2, 5), mat(0x3a3f4a), 0, 1.4, 0); add(b, new THREE.PlaneGeometry(1.4, 0.9), new THREE.MeshLambertMaterial({color:0xffffff, side:THREE.DoubleSide}), 0.7, 4.2, 0, false);
         islAnim.push(t=>{ b.position.y = 0.2 + Math.sin(t*1.4 + i)*0.5; b.rotation.z = Math.sin(t*1.1 + i)*0.08; }); }); }
@@ -10431,6 +10547,15 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
   castle.updateMatrix();const phantomDoor=new THREE.Vector3(0,0,37).applyMatrix4(castle.matrix);
   const nearDoor=pathSamples.reduce((a,b)=>Math.hypot(a[0]-phantomDoor.x,a[1]-phantomDoor.z)<Math.hypot(b[0]-phantomDoor.x,b[1]-phantomDoor.z)?a:b,pathSamples[0]);
   walkway([nearDoor,[phantomDoor.x,phantomDoor.z]],5,'phantom-gate-link');
+  walkway([[-257.54,38.26],[-263.4,42.2],[-270,56],[-273,84.3]],3.6,'canopy-exit');
+  const siteXZ=(obj,x,z)=>{
+    obj.updateMatrix();
+    const q=new THREE.Vector3(x,0,z).applyMatrix4(obj.matrix);
+    return [q.x,q.z];
+  };
+  const foodSpur=islRoot.userData.spurs.find(p=>Math.hypot(p[0][0]-475.2,p[0][1]+64.8)<1);
+  if(foodSpur)walkway([foodSpur[foodSpur.length-1],...[[22,-8],[20,-3.6],[16,-2.43],[8,-2.43],[0,-2.43]].map(([x,z])=>siteXZ(food,x,z))],2.83,'food-counter');
+  walkway([siteXZ(dorm,-20,97),siteXZ(dorm,-20,106),[433,-27],[448,-12],[452,4]],4.26,'dorm-entry');
   // Steep dormers, heavy buttresses and a crooked weather vane sharpen the skyline.
   [-10,0,10].forEach(x=>{add(castle,BOX(3.7,3,.7),mat(0x4c4554),x,14,3.8);add(castle,CONE(3.1,4.6,4).rotateY(Math.PI/4),mat(0x232029),x,17,3.8);add(castle,BOX(1.3,1.6,.14),glowMat(0x8e4836),x,14.7,4.22,false);});
   [-14.5,14.5].forEach(x=>{for(let y=0;y<12;y+=3)add(castle,BOX(1.5,2.5,2.2),mat(0x49414f),x,y,2.8);});
@@ -10492,17 +10617,19 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
     P.children.filter(o=>o.isMesh&&o.geometry.parameters?.width===7&&o.geometry.parameters?.height===.06&&o.position.x>15).forEach(o=>o.visible=false);
     const wake=new THREE.Group();wake.userData.dynamic=true;ferry.add(wake);
     [-1,1].forEach(side=>{const pts=[new THREE.Vector3(-12,-.1,side*3),new THREE.Vector3(-24,-.15,side*6),new THREE.Vector3(-43,-.2,side*9)];wake.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xd3eff0,transparent:true,opacity:.55})));});
-    const guests=[];
-    for(let i=0;i<12;i++){const g=new THREE.Group();g.userData.dynamic=true;P.add(g);const s=.52;
-      add(g,CAP(.45,.8).translate(0,1.1,0),mat(RC[i%RC.length]));add(g,SPH(.37,8,6),mat(0xe7bf99),0,2,0);
-      const legs=[-.22,.22].map(x=>{const l=add(g,BOX(.23,.85,.28),mat(C.navy),x,0,0);l.userData.dynamic=true;return l;});
-      add(g,BOX(.5,.65,.25),mat(0x7f9c91),0,.65,-.4);g.scale.setScalar(s);g.traverse(o=>{o.castShadow=false;});guests.push({g,legs});parkPolish.passengers.push(g);
-    }
+    const guests=visitorBatch(islRoot,12,'ferry-party');
+    const riders=parkPolish.passengers;
+    for(let i=0;i<12;i++)riders.push({visible:false,position:new THREE.Vector3()});
+
+
+
+
+
     const smooth=u=>u*u*(3-2*u);
-    const route=[new THREE.Vector3(19.7,2.3,150),new THREE.Vector3(15.5,3.85,150),new THREE.Vector3(0,3.85,144),new THREE.Vector3(0,3.85,0)];
+    const route=[[19.66,2.5,150],[15.5,3.87,150],[0,3.87,144],[0,3.87,3],[0,G+.19,0]].map(p=>new THREE.Vector3(...p));
     P.updateMatrixWorld(true);
     const toPier=P.matrixWorld.clone().invert();
-    [[6.48,G+.1,430],[6.48,G+.1,415],[6.48,G+.1,390],[6.48,G+.1,360]].forEach(([x,y,z])=>route.push(new THREE.Vector3(x,y,z).applyMatrix4(toPier)));
+    [[ENTRY_LANE,G+.19,430],[ENTRY_LANE,G+.19,415],[ENTRY_LANE,G+.19,390],[ENTRY_LANE,G+.19,360]].forEach(([x,y,z])=>route.push(new THREE.Vector3(x,y,z).applyMatrix4(toPier)));
     const lengths=route.slice(1).map((p,i)=>p.distanceTo(route[i])),total=lengths.reduce((a,b)=>a+b,0),walkDuration=total/3.1;
     function passengerAt(d){let k=0;while(k<lengths.length-1&&d>lengths[k]){d-=lengths[k];k++;}const dir=route[k+1].clone().sub(route[k]).normalize();return{p:route[k].clone().lerp(route[k+1],Math.min(1,d/lengths[k])),dir};}
     islAnim.push(t=>{const ph=((t%120)+120)%120;let c,u;
@@ -10510,8 +10637,26 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
       const p=c.getPoint(u),dir=c.getTangent(u);ferry.position.copy(p);ferry.position.y=dock.y+Math.sin(t*Math.PI/5)*.12;let heading=Math.atan2(-dir.z,dir.x);if(ph>=72&&ph<80){const turn=Math.atan2(Math.sin(heading-Math.PI/2),Math.cos(heading-Math.PI/2));heading=Math.PI/2+turn*smooth((ph-72)/8);}ferry.rotation.y=heading;ferry.rotation.z=Math.sin(t*Math.PI/4)*.012;
       ramp.visible=ph>=25&&ph<67;
       ramp.scale.x=smooth(Math.min(1,Math.max(0,(ph-25)/2)))*smooth(Math.min(1,Math.max(0,(67-ph)/2)));
+      const level=ferry.position.y+4;
+      const lift=ramp.position.y-.11-level;
+      ramp.rotation.z=-Math.atan2(lift,4.16);
+      ramp.scale.x*=Math.hypot(lift,4.16)/4.5;
+      route[0].y=level+.025;
+      ferry.userData.latch.rotation.y=smooth(Math.min(1,Math.max(0,(ph-23)/2)))*smooth(Math.min(1,Math.max(0,(69-ph)/2)))*Math.PI;
       wake.visible=ph<21||ph>73;
-      guests.forEach(({g,legs},i)=>{const offset=29+i*.65,elapsed=((t-offset)%120+120)%120,q=elapsed/walkDuration;g.visible=t>=offset&&q<1;if(!g.visible)return;const a=passengerAt(q*total);g.position.copy(a.p);g.position.x+=(i%2?1:-1)*.45;g.rotation.y=Math.atan2(a.dir.x,a.dir.z);legs.forEach((leg,j)=>leg.rotation.x=Math.sin(t*6+i+j*Math.PI)*.38);});
+      guests.begin();
+      riders.forEach((r,i)=>{
+        const offset=29+i*.65,elapsed=((t-offset)%120+120)%120;
+        r.visible=t>=offset&&elapsed<walkDuration;
+        if(!r.visible){guests.set(i,0,0,0,0,0,false,0);return;}
+        const a=passengerAt(elapsed*3.1);
+        const lane=(i%2?1:-1)*.32;
+        r.position.copy(a.p).applyMatrix4(P.matrixWorld);
+        r.position.x+=lane*a.dir.z;r.position.z-=lane*a.dir.x;
+        if(r.position.z<410&&r.position.z>392)r.position.x=ENTRY_LANE;
+        guests.set(i,r.position.x,r.position.y,r.position.z,Math.atan2(a.dir.x,a.dir.z),t,true,.4);
+      });
+      guests.flush();
     });
     // Continue from the pier foot to the park gate on the same public approach.
     const shorePoint=new THREE.Vector3(0,0,0).applyMatrix4(P.matrixWorld);
@@ -10772,6 +10917,13 @@ const parkPolish = {amenities:[], borders:[], links:[], animals:[], passengers:[
     if(Math.sin(tx*.07+tz*.03)>.2)for(let j=0;j<16;j++)flowerSites.push([tx+5+(rr()-.5)*8,tz+4+(rr()-.5)*5]);
   }
   clearSafariPond(treeSites);
+  // These small groves were placed independently of the animals and lodge.
+  const openSight=[[ -387,-197,10],[-264,-275,10],[-319,-278,10],[-218,-290,10],[381,-46,9]];
+  for(const [x,z,r] of openSight)clearRoute(x,z,r-5);
+  for(let i=treeSites.length-1;i>=0;i--){
+    const [x,z]=treeSites[i];
+    if(openSight.some(([a,b,r])=>Math.hypot(a-x,b-z)<r))treeSites.splice(i,1);
+  }
   const crowns=new THREE.InstancedMesh(ICO(1,2),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),treeSites.length*2),trunks=new THREE.InstancedMesh(CYL(.45,.7,5,7),mat(C.trunk),treeSites.length);
   treeSites.forEach(([x,z,r],i)=>{dummy.position.set(x,G,z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);[0,1].forEach(k=>{dummy.position.set(x+(k?1.5:-1),G+6+k*1.8,z);dummy.scale.set(r*(k?.8:1),r*(k?.95:1.2),r);dummy.updateMatrix();crowns.setMatrixAt(i*2+k,dummy.matrix);crowns.setColorAt(i*2+k,new THREE.Color(k?0x78a359:0x5b8a45));});});
   /* 2026-12-09 (user: 꽃이 공중부양): every blossom stands on a stem, and none lands on a path */
@@ -13494,6 +13646,7 @@ function createParkScenery(){
    if(rel<pi*1.7&&Math.abs(y-rel/(pi*1.7)*30)<7.2)continue;
    if(Math.abs(a-1.99)<.22)continue;
    const R=y<16?78-y:62-(y-16)*10/14,h=6+11*rnd(),x=Math.cos(a)*R,z=Math.sin(a)*R;
+   if(Math.abs(a-Math.PI*.25)<.175 && y+h*1.2>26)continue;
    cyl(hill,x,y+h*.25,z,.29,.59,h*.86,navy,6);
    for(let j=0;j<3;j++)cyl(hill,x,y+h*(.50+.19*j),z,0,h*(.279-.048*j),h*.64,olive[(i+j)%4],7);
 }
@@ -14126,7 +14279,7 @@ function installIslandArt(){
    root.traverse(o=>{
      if(o===root||o.isGroup)return;
      const m=o.material;
-     if(o.isSprite||m.map){rest.push(o);return;}
+     if(o.isSprite||m.map||m.userData.keep){rest.push(o);return;}
      const key=[m.type,m.emissive?.getHex(),m.side,m.opacity,m.transparent,m.depthWrite].join('/');
      if(!buckets.has(key))buckets.set(key,[]);
      buckets.get(key).push(o);
@@ -14704,14 +14857,17 @@ function installIslandArt(){
    ball(q,0,11.35,0,1.11,berry)
    rod(q,[0,12.26,0],[.36,13.18,0],.13,wood,.072)
    ball(q,-.45,12.65,0,.53,leaf).scale.set(1.45,.45,.6)
+   const rims=[[.46,.17,.14],[.13,.33,.49],[.47,.31,.105],[.304,.174,.409],[.092,.376,.31]].map(rgb=>parkLights.tint(ivory,...rgb));
+   let rimIndex=0;
    for (const o of cups){
       const b=mount(o,235);
+      const rim=rims[rimIndex++%rims.length];
       cyl(b,0,.24,0,3.21,3.61,.4,ivory,28);
       ring(b,0,.31,0,3.53,.115,gold);
-      ring(b,0,3.86,0,3.91,.216,ivory);
+      ring(b,0,3.86,0,3.91,.216,rim);
       ring(b,0,3.48,0,4,.085,gold);
       ring(b,0,1.01,0,3.38,.10,gold);
-      line(b,[[3.76,3.3,0],[4.71,3.47,0],[5.03,3.04,0],[4.85,2.23,0],[4.27,1.72,0],[3.47,1.3,0]],.28,ivory,15);
+      line(b,[[3.76,3.3,0],[4.71,3.47,0],[5.03,3.04,0],[4.85,2.23,0],[4.27,1.72,0],[3.47,1.3,0]],.28,rim,15);
       ball(b,3.97,3.34,0,.342,gold);
       circle(b,8,2.29,3.84,(f,j)=>{
         if(j===2)return;
@@ -14892,6 +15048,7 @@ function installIslandArt(){
 
   function splashRiver(){
    const p=mount(F,760),foam=B(0xe2ffff),aqua=0x42c0cc,chest=0x7e4628,brass=0xd88837;
+   const shape=mount(F,0);
    // Trough follows the live centreline, with a pale cap on the outer rail.
    const U=224,coords=(u,w,h)=>{
     const A=path.getPointAt(u),t=path.getTangentAt(u),n=V(t.z,0,-t.x).normalize();
@@ -14904,7 +15061,7 @@ function installIslandArt(){
      if(i<U){let k=i*2;idx.push(k,k+1,k+2,k+2,k+1,k+3)}
     }
     let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals()
-    mesh(p,g,M(m).clone()).material.side=T.DoubleSide
+    mesh(shape,g,M(m).clone()).material.side=T.DoubleSide
    }
    for(let s of [-1,1]){
      strip(3.09*s,-1,3.09*s,2.72,chest);
@@ -14978,16 +15135,16 @@ function installIslandArt(){
    for(let s of [-1,1])rod(axle,[0,0,1.93],[s*4,-7,1.93],.39,wood)
    for(let i=-2;i<=2;i++){
     const x=-6+i*6.4;
-    for(const z of [25,45])box(p,x,6.1,z,.61,12.14,.62,chest)
-    box(p,x,11.79,36,.4,.35,17.5,cream)
+    for(const z of [25,45])box(shape,x,6.1,z,.61,12.14,.62,chest)
+    box(shape,x,11.79,36,.4,.35,17.5,cream)
    }
    for(let j=0;j<2;j++){
     const s=j?1:-1;
-    box(p,-6,12.43,36+s*4.5,34.21,.7,10.6,0x185858).rotation.x=s*.38
+    box(shape,-6,12.43,36+s*4.5,34.21,.7,10.6,0x185858).rotation.x=s*.38
     for(let i=0;i<11;i++)
       box(p,-22+i*3.2,12.98,36+s*4.5,.26,.43,10.62,0x248e7e).rotation.x=s*.38
    }
-   box(p,-6,10.48,45.31,34.3,.71,.91,0xf3b355)
+   box(shape,-6,10.48,45.31,34.3,.71,.91,0xf3b355)
    box(p,-6,8.43,45.86,20.13,3.73,.64,chest)
    label(p,-6,8.41,46.27,19.46,3.21,'스플래시 리버','#166356')
    for(const s of [-1,1])ring(p,-6+s*13,8.36,45.91,1.56,.33,0xef6239,false)
@@ -15733,7 +15890,40 @@ function walkerOf(label){ return PAIR_NAMES.includes(label) ? PAIR : WALKERS.inc
 const WALK_IMG = {[PAIR]:['rico', 'zero'], '자일로':['xylo'], '코덱스':['codex'], '네이티':['naty'], '보이드':[]};
 const WALK_KEYS = {}, walkPad = {dx:0, dz:0, id:null, run:false};
 function mazeFloorAt(x, z){ const f = islRoot.userData.mazeDeck; if(!f) return null; const dx = x - f.cx, dz = z - f.cz, lx = dx*Math.cos(f.rot) - dz*Math.sin(f.rot), lz = dx*Math.sin(f.rot) + dz*Math.cos(f.rot); return Math.abs(lx) <= f.half && Math.abs(lz) <= f.half ? {x:lx, z:lz, top:f.top} : null; }
-function groundY(x, z){ let y = G; for(const [mx, mz, r, h] of (islRoot.userData.mounds || [])){ const d = Math.hypot(x - mx, z - mz); if(d < r*0.96) y = Math.max(y, G - 1.2 + h*Math.sqrt(1 - (d/r)*(d/r))); } const fc = ferrisClimb(x, z); if(fc) y = Math.max(y, G + fc.y); const floor = mazeFloorAt(x, z); return floor ? Math.max(y, floor.top) : y; }
+function parkWalkSurface(x,z){
+  if(x>233&&x<315&&z>256&&z<312){
+    const u=x-lake.position.x,v=z-lake.position.z;
+    const r=Math.hypot(u-12,v+6);
+    if(r<4.97)return G+2.4;
+    if(u>=2&&u<9&&Math.abs(v+2+(u-2)*.4)<1.8)
+      return G+1.98+Math.min(1,(u-2)/4)*.42;
+    if(u>=-46&&u<=2){
+      const t=2*(u+46)/(52+Math.sqrt(52*52-16*(u+46)));
+      if(Math.abs(v-18+20*t)<2.34)return G+1.06+16.8*t-15.8*t*t;
+    }
+    if(u< -46&&u>=-52&&Math.abs(v-18+(u+46)*.82)<2.25)
+      return G+.14+.92*Math.max(0,1+(u+46)/3);
+    // Follow the full stone approach up to the foot of the first plank.
+    if(v>=18&&v<=31.5&&Math.abs(u+46+(v-18)*.46667)<4.12)
+      return G+.14+.92*Math.max(0,1-Math.hypot(u+46,v-18)/3);
+  }
+  if(Math.abs(x)<16&&z>pier.position.z-2&&z<pier.position.z+156){
+    const d=z-pier.position.z;
+    if(Math.abs(x)<(d<4?3.3:10.9))return G+.17-.32*Math.max(0,Math.min(1,d/3));
+  }
+  if(x>-95&&x< -65&&z> -256&&z< -215){
+    const dx=x-castle.position.x,dz=z-castle.position.z,c=Math.cos(castle.rotation.y),s=Math.sin(castle.rotation.y);
+    const u=dx*c-dz*s,v=dx*s+dz*c;
+    if(v>=5.1&&v<=37.6&&Math.abs(u+3-3*Math.min(1,Math.max(0,(v-9.1)/25.8))**2)<2.04)
+      return G+(v<8.2?1.31-.39*Math.max(0,Math.min(2,Math.floor((v-4.85)/1.1))):.26);
+  }
+  return null;
+}
+function insideShed(x,z){
+  const dx=x-shed.position.x,dz=z-shed.position.z,c=Math.cos(shed.rotation.y),s=Math.sin(shed.rotation.y);
+  return Math.abs(dx*c-dz*s)<8.83&&Math.abs(dx*s+dz*c)<6.68;
+}
+function groundY(x, z){ const surface=parkWalkSurface(x,z);if(surface!==null)return surface;let y = G; for(const [mx, mz, r, h] of (islRoot.userData.mounds || [])){ const d = Math.hypot(x - mx, z - mz); if(d < r*0.96) y = Math.max(y, G - 1.2 + h*Math.sqrt(1 - (d/r)*(d/r))); } const fc = ferrisClimb(x, z); if(fc) y = Math.max(y, G + fc.y); const floor = mazeFloorAt(x, z); return floor ? Math.max(y, floor.top) : y; }
 function characterGroundY(x, z){ const floor = mazeFloorAt(x, z), y = groundY(x, z); if(!floor) return y; return y + 0.025; }
 let walkBlocks = null;
 const WALK_BLOCKS = ()=> walkBlocks || (walkBlocks = IB.filter(b=> b.label === '미러 레이크' || b.label === '키즈 라군').map(b=> ({cx:b.cx, cz:b.cz, rr:(b.r || 20)*0.9})).concat(IB.filter(b=> b.label === '하모니아').map(b=> ({cx:b.cx, cz:b.cz, rr:50}))))   /* + the stepped dais under Harmonia: its sloped rim is no wall for the grid (2026-11-17) */;   // water only: rides are in the walk grid by their real footprint (2026-11-02)
@@ -15819,7 +16009,10 @@ function gridCell(x, z){ const g = WGRID || (WGRID = buildWalkGrid()); const ix 
 let WALK_HOP = false;   /* true while the explorer is in the air: cells marked 2 (bushes) let it through */
 function gridBlocked(x, z){ const i = gridCell(x, z); if(i < 0) return false; const v = WGRID.a[i]; return v === 1 || (v === 2 && !WALK_HOP); }
 function onPath(x, z){ const i = gridCell(x, z); return i >= 0 && WGRID.path[i] === 1; }
-function walkBlocked(x, z){ if(portFenceBlocked(x,z))return true; { const fc = ferrisClimb(x, z); if(fc) return !fc.free; }   /* the wheel stair and the ring round the top are walkable (user, 2026-12-09) */ if(caveBlocked(x, z) || hillBlocked(x, z) || mazeBlocked(x, z)) return true;
+function walkBlocked(x, z){ if(portFenceBlocked(x,z))return true;
+  if(x< -380&&z>62&&z<90&&insideShed(x,z))return true;
+  if(parkWalkSurface(x,z)!==null)return false;
+   { const fc = ferrisClimb(x, z); if(fc) return !fc.free; }   /* the wheel stair and the ring round the top are walkable (user, 2026-12-09) */ if(caveBlocked(x, z) || hillBlocked(x, z) || mazeBlocked(x, z)) return true;
   if(Math.hypot(x-court.x,z-court.z)<court.r)return true;
   if(Math.hypot(x - CAVE_MOUTH[0], z - CAVE_MOUTH[1]) < 16) return false;   // the eye cave sits on the shore: its mouth is always reachable
   if(onPath(x, z)) return false;   // a path is always walkable (2026-11-02)
