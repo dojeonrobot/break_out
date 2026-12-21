@@ -997,6 +997,80 @@ html[data-play-layout="tablet"] #lookout #leaveWheel{margin-left:6px;background:
  #labDlg .in>p,#caveDlg .in>p{max-width:76ch}
 }
 
+/* 조별 진도는 지도 패널이 접혀 있어도 쓸 수 있다. */
+#syncBtn[hidden],body.admin #syncBtn,body.screen #syncBtn{display:none!important}
+#syncBtn:not([hidden]){
+  position:fixed;z-index:248;right:calc(16px + env(safe-area-inset-right,0px));
+  bottom:calc(68px + env(safe-area-inset-bottom,0px));display:inline-flex;
+  height:44px;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;
+  padding:0 13px;border-radius:24px;border:1px solid #173a5726;
+  font:700 14px/1 var(--sans);letter-spacing:-.03em;color:#16324b;background:#fff;
+  box-shadow:0 5px 15px -6px #10263c70;cursor:pointer;touch-action:manipulation;
+  pointer-events:auto;white-space:nowrap;
+}
+#syncBtn svg{width:19px;height:19px;color:#216497;flex:none}
+body.cavestory #admSkip{left:calc(12px + env(safe-area-inset-left,0px));transform:none;top:calc(14px + env(safe-area-inset-top,0px))!important}
+@media(max-width:720px){body.cavestory #admSkip{top:calc(126px + env(safe-area-inset-top,0px))!important}}
+#syncBtn:not([hidden]):active{background:#d8efff}
+#syncBtn:focus-visible,#syncDlg button:focus-visible,#remPlay .keys button:focus-visible{outline:3px solid #0b83fa;outline-offset:3px}
+body.island #syncBtn:not([hidden]){bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+@media (max-width:1000px){
+  body #syncBtn:not([hidden]),body.island #syncBtn:not([hidden]){right:12px;bottom:calc(var(--barH,54px) + 76px + env(safe-area-inset-bottom,0px))}
+}
+body:not(.walk):has(#voidVn[data-on],#qReward[data-on],#remPlay:not([hidden]),#deviceDlg[data-on],#labDlg[data-on],#yardDlg[data-on],#caveDlg[data-on],#sliceDlg[data-on],#cinema:not([hidden])) #syncBtn:not([hidden]){
+  top:calc(14px + env(safe-area-inset-top,0px));bottom:auto;
+}
+body:has(#vn[data-on]):not(.walk) #syncBtn:not([hidden]){top:calc(68px + env(safe-area-inset-top,0px));bottom:auto}
+body.walk #syncBtn:not([hidden]){right:calc(116px + env(safe-area-inset-right,0px));top:calc(78px + env(safe-area-inset-top,0px));bottom:auto}
+body:has(#remPlay:not([hidden])) :is(#walkPad,#walkRun,#walkJump){visibility:hidden!important;pointer-events:none!important}
+body:has(#remPlay:not([hidden])) #remPlay{max-height:calc(100dvh - 134px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain}
+body.walk.admkey #syncBtn:not([hidden]){right:calc(184px + env(safe-area-inset-right,0px))}
+#syncDlg{border:0;margin:auto;padding:0;max-width:100%;max-height:100%;width:fit-content;height:fit-content;background:transparent;color:var(--fg);border-radius:16px;overflow:visible}
+#syncDlg::backdrop{background:rgba(13,22,37,.56)}
+#syncDlg .in{box-sizing:border-box;max-height:calc(100dvh - 40px);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:14px}
+#syncDlg #syList{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:2px}
+#syncDlg .mini{min-height:44px;padding:0 15px}
+#syncDlg #syStatus{font-weight:600;color:var(--fg)}
+#syncDlg #syStatus:empty{display:none}
+#syncDlg #syClose{grid-row:5}
+#syncDlg .in:has(#syStatus:empty){grid-template-rows:auto auto minmax(0,1fr) auto}
+#syncDlg .in:has(#syStatus:empty) #syClose{grid-row:4}
+#syncDlg .syrow b{white-space:normal}
+#syncDlg .syrow{padding:9px 12px}
+#syncDlg [data-sy]{background:#184e7d;color:white;border-color:transparent}
+@media(max-height:560px){#syncDlg .in{gap:7px;padding:12px 16px}#syncDlg .syrow{padding:6px 10px}}
+/* 세 번째 잔재의 네 방향키 */
+html[data-play-layout=laptop] #remPlay .keys{display:none}
+html[data-play-layout=tablet] #remPlay:has(.keys){width:min(760px,93vw);padding:16px 22px 22px;gap:10px;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+html[data-play-layout=tablet] #remPlay:has(.keys) + #remTip{display:none}
+html[data-play-layout=tablet] #remPlay:has(.keys) #rpP{display:block;font-size:17px;font-weight:600;margin:0;line-height:1.3;color:#f1f7ff}
+html[data-play-layout=tablet] #remPlay:has(.keys) #rpBody{display:grid;gap:12px;min-width:0}
+html[data-play-layout=tablet] #remPlay .keys{
+  --key-w:clamp(78px,10vw,108px);--key-h:clamp(60px,10.5dvh,82px);
+  display:grid;grid-template-columns:repeat(3,var(--key-w));grid-template-rows:repeat(2,var(--key-h));
+  justify-content:center;gap:12px;touch-action:none;
+}
+html[data-play-layout=tablet] #remPlay .keys button{
+  width:100%;height:100%;border-radius:14px;display:grid;place-items:center;
+  background:#e8f7ff;color:#102842;border:1px solid #fff;box-shadow:0 5px 0 #82b9d5;
+  padding:0;touch-action:none;-webkit-tap-highlight-color:transparent
+}
+#remPlay .keys button[data-k=Up]{grid-column:2;grid-row:1}
+#remPlay .keys button[data-k=Left]{grid-column:1;grid-row:2}
+#remPlay .keys button[data-k=Down]{grid-column:2;grid-row:2}
+#remPlay .keys button[data-k=Right]{grid-column:3;grid-row:2}
+#remPlay .keys svg{width:35px;height:35px;pointer-events:none}
+#remPlay .keys [data-k=Left] svg{transform:rotate(-90deg)}
+#remPlay .keys [data-k=Right] svg{transform:rotate(90deg)}
+#remPlay .keys [data-k=Down] svg{transform:rotate(180deg)}
+html[data-play-layout=tablet] #remPlay .keys button:active{transform:translateY(4px);background:#9ff6ff;box-shadow:0 1px 0 #82b9d5}
+@media(max-height:620px){
+  html[data-play-layout=tablet] #remPlay:has(.keys){gap:6px;padding:10px 16px 15px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  html[data-play-layout=tablet] #remPlay:has(.keys) #rpBody{gap:8px}
+  html[data-play-layout=tablet] #remPlay .keys{gap:10px;--key-h:56px}
+  html[data-play-layout=tablet] #remPlay:has(.keys) .seq i{max-width:43px;font-size:24px}
+}
+
 </style>
 
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('intro');</script>
@@ -1023,7 +1097,7 @@ html[data-play-layout="tablet"] #lookout #leaveWheel{margin-left:6px;background:
   <div id="iluaBox"></div>
   <div class="team">
     <span class="tlabel">우리 조 <b id="teamTxt"></b><button id="teamPickBtn" class="mini" type="button" hidden>조 고르기</button></span><select id="teamSel" hidden aria-hidden="true" tabindex="-1"><option value="">선택</option><option value="1">1조</option><option value="2">2조</option><option value="3">3조</option><option value="4">4조</option><option value="5">5조</option><option value="6">6조</option><option value="7">7조</option><option value="8">8조</option><option value="9">9조</option><option value="10">10조</option><option value="11">11조</option><option value="12">12조</option></select>
-    <span class="tacts"><button id="syncBtn" class="mini" type="button" hidden>진도 맞추기</button><button id="againBtn" class="mini" type="button" hidden>처음부터</button></span>
+    <span class="tacts"><button id="againBtn" class="mini" type="button" hidden>처음부터</button></span>
   </div>
   <div class="auxnote" id="auxNote" hidden>폰: 스캔·좌표·현황 확인 / 미션: 조 태블릿</div>
   <div class="tabs" role="tablist">
@@ -1127,7 +1201,8 @@ html[data-play-layout="tablet"] #lookout #leaveWheel{margin-left:6px;background:
 <div id="qPop" hidden><b></b></div><div id="qMark" hidden aria-hidden="true"><i></i><b></b></div>
 <div id="vn" aria-live="polite"><button type="button" id="vnSkip">건너뛰기 ›</button><div class="in"><img id="vnImg" alt=""><div class="box"><b id="vnName"></b><span class="dots" id="vnDots"></span><p id="vnText"></p><span class="nav"><button type="button" id="vnPrev" hidden>‹ 이전</button><i id="vnNext">Space</i></span></div></div></div>
 <div id="qReward" role="dialog" aria-modal="true" aria-labelledby="qrT"><div class="in"><small id="qrS">MISSION CLEAR</small><h1 id="qrT">좌표를 받았습니다</h1><p id="qrP"></p><p id="qrCount" role="status" hidden></p><div class="zs" id="qrList"></div><ol class="steps"><li><i>1</i>ERICA 지도 열기</li><li><i>2</i>좌표 자리 찾아가기</li><li><i>3</i>사진 찍고 스캔하기</li></ol><div class="row"><button type="button" class="go" id="qrMap">ERICA 지도에서 보기</button><button type="button" class="later" id="qrStay">계속 탐험</button></div></div></div>
-<div id="syncDlg" role="dialog" aria-modal="true" aria-labelledby="syT"><div class="in"><h2 id="syT">진도 맞추기</h2><p>같은 조 다른 기기의 진도를 이 기기로 가져옵니다.<br>더 나아간 쪽 진도로 합쳐집니다.</p><div id="syList"></div><button type="button" class="mini" id="syClose">닫기</button></div></div>
+<button id="syncBtn" type="button" aria-haspopup="dialog" aria-controls="syncDlg" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 0 1 15-4l3 3m0-6v6h-6M21 14a9 9 0 0 1-15 4l-3-3m0 6v-6h6"/></svg>진도 맞추기</button>
+<dialog id="syncDlg" aria-modal="true" aria-labelledby="syT"><div class="in"><h2 id="syT">진도 맞추기</h2><p>같은 조 다른 기기의 진도를 이 기기로 가져옵니다.<br>더 나아간 쪽 진도로 합쳐집니다.</p><div id="syList"></div><p id="syStatus" role="status"></p><button type="button" class="mini" id="syClose">닫기</button></div></dialog>
 <div id="teamPick" role="dialog" aria-modal="true" aria-labelledby="tpT"><div class="in">
   <small>DOROLAND · CHAPTER 5</small><h2 id="tpT">몇 조인가요?</h2>
   <div class="grid" id="tpGrid"></div>
@@ -1296,6 +1371,7 @@ function tabletUI(){ return document.documentElement.dataset.playLayout === 'tab
 function walkGuide(){
   return tabletUI() ? '패드로 걷기 · 끝까지 밀면 달리기 · 화면 끌어 둘러보기' : '방향키로 걷기 · Shift 달리기 · Space 점프 · 화면 끌어 둘러보기';
 }
+let showTeamTools;
 function wireLayout(){
   const dlg = $('playLayoutDlg'), root = document.documentElement;
   const groups = [$('teamLayout'), $('playLayoutOpts')];
@@ -1329,6 +1405,9 @@ function wireLayout(){
     }
     syncRailHint();
     if(chase && !chase.far) $('qhHint').textContent = chaseHint();
+    if(old!==mode && typeof REM!=='undefined' && REM.game?.kind===2 && !REM.game.done && REM.game.hits===0){
+      remSay(tabletUI() ? '시간 안에 화살표를 순서대로 누르세요' : '시간 안에 <kbd>←↑↓→</kbd> 화살표 키를 순서대로');
+    }
     if(questLive?.ask) $('qhHint').textContent = tabletUI() ? '「네이티를 찾았다!」를 눌러요' : 'Space를 눌러요';
   }
   function releaseControls(){
@@ -1350,17 +1429,28 @@ function wireLayout(){
     });
   }
   // 모달이 열려도 기존 관리자·음량 버튼과 키보드 조작을 유지한다.
-  const utility = [$('sndBtn'), $('adminBtn')];
-  const anchor = document.createComment('sound and admin');
-  utility[0].before(anchor);
-  dlg.addEventListener('close', ()=>{
-    if(!dlg.open) anchor.after(...utility);
-  });
+  const utility = [$('syncBtn'), $('sndBtn'), $('adminBtn')];
+  const anchor = document.createComment('team tools');
+  $('sndBtn').before(anchor);
+  const sync = $('syncDlg');
+  function restoreTools(){
+    if(!dlg.open && !sync.open) anchor.after(...utility);
+  }
+  dlg.addEventListener('close', restoreTools);
+  sync.addEventListener('close', restoreTools);
+  showTeamTools = target=>{
+    if(dlg.open) dlg.close();
+    releaseControls();
+    if(ride) ride.press=false;
+    if(mini) mini.press=false;
+    anchor.after(...utility);
+    target.append(...(target===sync ? utility.slice(1) : utility));
+    if(target===sync) target.dataset.on = '1';
+    target.showModal();
+  };
   for(const b of buttons) b.addEventListener('click', e=>{
     e.stopPropagation();
-    releaseControls();
-    dlg.append(...utility);
-    dlg.showModal();
+    showTeamTools(dlg);
     dlg.querySelector('input:checked').focus({preventScroll:true});
   });
   dlg.addEventListener('click', e=>{
@@ -1374,7 +1464,8 @@ function wireLayout(){
 }
 // 방향키로 배치를 바꾸거나 Esc로 설정을 닫을 때 걷기와 대사가 반응하지 않게 한다.
 addEventListener('keydown', e=>{
-  if($('playLayoutDlg').open || e.target.closest?.('.playLayoutField') ||
+  if($('syncDlg').open || e.target.closest?.('#syncBtn') && ['Enter','Space'].includes(e.code) ||
+      $('playLayoutDlg').open || e.target.closest?.('.playLayoutField') ||
       (e.target.closest?.('.playLayoutBtn') && (e.code==='Enter' || e.code==='Space'))){
     e.stopImmediatePropagation();
   }
@@ -3003,6 +3094,7 @@ function askPw(msg){ return new Promise(res=>{ const old = document.getElementBy
 ['keydown', 'keyup', 'keypress'].forEach(t=> addEventListener(t, e=>{ const d = document.getElementById('pwDlg'); if(!d) return; e.stopImmediatePropagation(); if(t === 'keydown' && e.key === 'Escape'){ e.preventDefault(); d._close(); } }, true));
 $('adminBtn').onclick = async ()=>{
   if($('playLayoutDlg').open) $('playLayoutDlg').close();
+  if($('syncDlg').open) $('syncDlg').close();
   if(LOCAL){ toast('서버에 올라간 페이지에서만 쓸 수 있습니다'); return; }
   const key = ADMIN_KEY || (await askPw('관리자 비밀번호'))?.trim();
   if(!key)return;
@@ -3174,7 +3266,7 @@ if(IOS || !document.documentElement.requestFullscreen) $('lFull').hidden = true;
 /* 2026-11-25 (user): children start in full screen. Browsers allow it only from a tap or a key, so the first one (the opening cover takes a tap anyway) asks for it.
    pointerup, not pointerdown: a touch press does not count as a user gesture until it is released */
 if(!IOS && document.documentElement.requestFullscreen && !/[?&](view=screen|admin=1)/.test(location.search)){
-  const fsFirst = e=>{ if(e.target.closest?.('.playLayoutField,.playLayoutBtn,#playLayoutDlg')) return; if(e.type === 'keydown' && e.key === 'Escape') return; removeEventListener('pointerup', fsFirst, true); removeEventListener('keydown', fsFirst, true);
+  const fsFirst = e=>{ if(e.target.closest?.('.playLayoutField,.playLayoutBtn,#playLayoutDlg,#syncBtn,#syncDlg')) return; if(e.type === 'keydown' && e.key === 'Escape') return; removeEventListener('pointerup', fsFirst, true); removeEventListener('keydown', fsFirst, true);
     if(!document.fullscreenElement) document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{}); };
   addEventListener('pointerup', fsFirst, true); addEventListener('keydown', fsFirst, true); }
 // fold / unfold the two side panels (tablets were mostly covered by them); the choice is remembered on this device
@@ -16385,6 +16477,7 @@ function stopWalk(byUser){ if(PARK_WAKE)finishParkWake(false); leaveTour(); if(M
 }
 const _wt = new THREE.Vector3(), _ct = new THREE.Vector3();
 function walkTick(now){
+  if($('syncDlg').open) return;
   const w = walk, dt = Math.min(0.05, Math.max(0, (now - w.last)/1000)); w.last = now;
   if(w.ride){ (w.ride.rem ? remRideTick : rideTick)(now, dt); questNav(); return; }   // mission 1: the Sky Loop lap drives the camera and the pair
   if(questLive && mini && now - (w.saveAt || 0) > 3000){ w.saveAt = now; miniSavePos(); }
@@ -16685,7 +16778,7 @@ function vnNext(){
   vn.full = L.text; let k = 0;
   $('vn').dataset.typing = '1'; const vnTotal = dlShow(p, L.text, 0); SND.tf = ({'자일로':340, '코덱스':235, '리코':640, '제로':500, '네이티':880})[L.who] || 520; vn.typing = setInterval(()=>{ k++; if(!L.nar && k % 3 === 1) sfx('type'); dlShow(p, L.text, k); if(k >= vnTotal){ clearInterval(vn.typing); vn.typing = null; delete $('vn').dataset.typing; } }, 26);
 }
-$('vn').addEventListener('click', e=>{ e.stopPropagation(); if(e.target.closest('#vnPrev')){ if(e.detail) $('vnPrev').blur(); if(vn && vn.i > 0){ if(vn.typing) clearInterval(vn.typing); vn.typing = null; vn.i -= 2; vnNext(); } return; } if(e.target.closest('#vnSkip')){ if(vn){ if(vn.typing) clearInterval(vn.typing); vn.i = vn.lines.length - 1; vn.typing = null; vnNext(); } return; } vnNext(); });
+$('vn').addEventListener('click', e=>{ e.stopPropagation(); if(e.target.closest('#vnPrev')){ if(e.detail) $('vnPrev').blur(); if(vn && vn.i > 0){ if(vn.typing) clearInterval(vn.typing); vn.typing = null; vn.i -= 2; vnNext(); } return; } if(e.target.closest('#vnSkip')){ if(vn?.cave){ finishCaveTalk(); return; } if(vn){ if(vn.typing) clearInterval(vn.typing); vn.i = vn.lines.length - 1; vn.typing = null; vnNext(); } return; } vnNext(); });
 $('vnNext').textContent = tabletUI() ? '탭 ▸ 다음' : 'Space ▸ 다음';
 document.addEventListener('keydown', e=>{ if(vn && (e.code === 'Space' || e.code === 'Enter')){ if(e.code === 'Enter' && e.target && e.target.closest && e.target.closest('#vnPrev,#vnSkip')) return; e.preventDefault(); vnNext(); } }, true);
 const QUEST_INTRO={q1:()=>STORY.q1intro,q2:()=>STORY.q2intro,q4:()=>STORY.vikIntro,q5:()=>STORY.deviceIntro,q3:()=>STORY.q3intro};
@@ -17142,11 +17235,67 @@ $('againBtn').hidden = $('syncBtn').hidden = !TEAM || SCREEN || LOCAL || AUX; $(
     $('syList').innerHTML = `<div class="syrow me"><div><b>이 기기${mine ? ` · ${devName(mine, Object.assign({kind:DEV_KIND}, me))}` : ''}</b><small>${line(me, true)}</small></div></div>`
       + (others.length ? others.map(l=>{ const e = d[l], ahead = qn(e) > qn(me) || (+e.act || 0) > (+me.act || 0); return `<div class="syrow${ahead ? ' ahead' : ''}"><div><b>${esc(devName(l, e))}</b><small>${line(e)}${ahead ? ' · 더 나아감' : ''}</small></div><button type="button" class="mini" data-sy="${esc(l)}">가져오기</button></div>`; }).join('')
         : '<p class="syempty">같은 조의 다른 기기가 아직 없습니다.<br>다른 기기에서 같은 조로 들어오면 여기에 보입니다.</p>');
-    $('syncDlg').dataset.on = '1'; }
-  $('syncBtn').onclick = ()=>{ sfx('tap'); if(LOCAL || !TEAM) return; api('/state?team=' + TEAM + '&dev=' + DEV).then(st=>{ applyState(st); syncOpen(); }).catch(()=> syncOpen()); };
-  $('syClose').onclick = ()=>{ delete $('syncDlg').dataset.on; };
-  $('syList').onclick = e=>{ const b = e.target.closest('[data-sy]'); if(!b) return; b.disabled = true; b.textContent = '가져오는 중';
-    api('/sync', {team:TEAM, dev:DEV, from:b.dataset.sy}).then(()=>{ toast('진도를 가져왔습니다. 화면을 다시 엽니다'); setTimeout(()=> hardRestart(false), 700); }).catch(err=>{ b.disabled = false; b.textContent = '가져오기'; toast(err.message); }); }; }
+  }
+  const sync = $('syncDlg'), trigger = $('syncBtn'), status = $('syStatus'), close = $('syClose');
+  let version = 0, pulling = false, paused = null;
+  function closeSync(){
+    if(!pulling && sync.open) sync.close();
+  }
+  sync.addEventListener('cancel', e=>{ if(pulling) e.preventDefault(); });
+  sync.addEventListener('close', ()=>{
+    if(sync.open) return;
+    version++;
+    delete sync.dataset.on;
+    if(paused && paused.game === REM.game && !paused.game.done){
+      if(paused.game.kind===2) paused.game.t0 += performance.now() - paused.at;
+      paused.game.last = performance.now();
+    }
+    paused = null;
+    if(document.activeElement===trigger && (walk || vn || $('voidVn').dataset.on)) trigger.blur();
+  });
+  trigger.onclick = async e=>{
+    e.stopPropagation();
+    if(sync.open || LOCAL || !TEAM || SCREEN || AUX) return;
+    sfx('tap');
+    const ticket = ++version, team = TEAM;
+    $('syList').replaceChildren();
+    status.textContent = '같은 조 기기를 확인하고 있어요.';
+    const game = REM.game;
+    if(game && !game.done) paused = {game,at:performance.now()};
+    showTeamTools(sync);
+    close.focus({preventScroll:true});
+    try{
+      const st = await api('/state?team=' + team + '&dev=' + DEV);
+      if(ticket !== version || !sync.open || team !== TEAM) return;
+      applyState(st);
+      if(team !== TEAM || RESTARTING){ closeSync(); return; }
+      syncOpen();
+      status.textContent = '';
+    }catch{
+      if(ticket === version && sync.open) status.textContent = '기기 목록을 불러오지 못했어요. 연결을 확인하고 다시 열어 주세요.';
+    }
+  };
+  close.onclick = closeSync;
+  $('syList').onclick = async e=>{
+    const b = e.target.closest('[data-sy]');
+    if(!b || pulling || !sync.open || !TEAM) return;
+    pulling = true;
+    close.disabled = true;
+    for(const btn of $('syList').querySelectorAll('button')) btn.disabled = true;
+    status.textContent = '진도를 가져오고 있어요.';
+    try{
+      await api('/sync', {team:TEAM, dev:DEV, from:b.dataset.sy});
+      status.textContent = '진도를 가져왔어요. 화면을 다시 열어요.';
+      setTimeout(()=> hardRestart(false), 700);
+    }catch(err){
+      pulling = false;
+      close.disabled = false;
+      for(const btn of $('syList').querySelectorAll('button')) btn.disabled = false;
+      status.textContent = err.message;
+    }
+  };
+}
+
 $('againBtn').onclick = async ()=>{
   if(!TEAM) return;
   const mine = SUBS.filter(s=> s.team === TEAM).length;
@@ -17345,7 +17494,7 @@ const miniRoot = new THREE.Group(); islRoot.add(miniRoot);
 const miniBox = $('miniBox'), miniGo = $('miniGo'), miniDoneBtn = $('miniDone'), miniDots = $('miniDots');
 miniGo.addEventListener('click', ()=>{ natyTalk(); });
 let ride = null, labGame = null, LAB_DOOR = null, STATION = null;
-function miniClear(){ if(caveKeep) caveLeave();if(qRewardEl?.dataset.route){delete qRewardEl.dataset.on;delete qRewardEl.dataset.route;} if(yard?.timer) clearTimeout(yard.timer); yard = null; $('yardDlg').classList.remove('win'); while(miniRoot.children.length) miniRoot.remove(miniRoot.children[0]); if(ride) rideEnd(false); mini = null; try{ if(REM.game){ REM.game.done = true; cancelAnimationFrame(REM.game.raf); REM.game = null; } }catch(e){} if(chase || NATY.userData.run){ chase = null; NATY.userData.run = null; chaseBig(false); chaseTrailStep(null, null, true); } { const cf = $('chaseFail'); if(cf) cf.hidden = true; } $('questHud').classList.remove('far'); miniBox.hidden = true; ['yardDlg', 'labDlg', 'caveDlg', 'rideDlg', 'deviceDlg'].forEach(id=> delete $(id).dataset.on); labStop(); NATY.userData.hold = null; if(MAZE){ MAZE.marks.count = 0; MAZE.marks.instanceMatrix.needsUpdate = true; MAZE.seen.clear(); } }
+function miniClear(){ if(caveKeep || mini?.kind==='cave') caveLeave();if(qRewardEl?.dataset.route){delete qRewardEl.dataset.on;delete qRewardEl.dataset.route;} if(yard?.timer) clearTimeout(yard.timer); yard = null; $('yardDlg').classList.remove('win'); while(miniRoot.children.length) miniRoot.remove(miniRoot.children[0]); if(ride) rideEnd(false); mini = null; try{ if(REM.game){ REM.game.done = true; cancelAnimationFrame(REM.game.raf); REM.game = null; } }catch(e){} if(chase || NATY.userData.run){ chase = null; NATY.userData.run = null; chaseBig(false); chaseTrailStep(null, null, true); } { const cf = $('chaseFail'); if(cf) cf.hidden = true; } $('questHud').classList.remove('far'); miniBox.hidden = true; ['yardDlg', 'labDlg', 'caveDlg', 'rideDlg', 'deviceDlg'].forEach(id=> delete $(id).dataset.on); labStop(); NATY.userData.hold = null; if(MAZE){ MAZE.marks.count = 0; MAZE.marks.instanceMatrix.needsUpdate = true; MAZE.seen.clear(); } }
 function flash(){ const f = $('flash'); f.animate([{opacity:0.95}, {opacity:0}], {duration:420, easing:'ease-out'}); }
 function miniHud(step, title, hint){ if(questLive) $('qhStep').previousSibling.textContent = `미션 ${QUESTS.indexOf(questLive) + 1} `;   /* resumed missions kept the bare 「MISSION」 label */ { const lb = $('questHud').querySelector('.nav small'); if(lb) lb.textContent = mini?.kind === 'chase' ? '네이티까지' : '남은 거리'; } $('qhStep').textContent = `${step} / ${mini?.kind==='loop'||mini?.kind==='maze'?4:mini?.kind==='viking'?2:3}`; $('qhT').textContent = title; $('qhHint').textContent = hint; $('questHud').hidden = false; placeQuestHud(); }
 function miniWalkTo(step, title, hint, target, r, onArrive){ mini.phase = 'walk'; mini.target = target; mini.r = r; mini.onArrive = onArrive; mini.arrived = false; miniBox.hidden = true; miniHud(step, title, hint); }
@@ -18264,6 +18413,7 @@ function remDebris(pos, n){ const bits = [], x = pos.x, y = pos.y, z = pos.z, fl
 function remPlayEl(){ let el = $('remPlay'); if(el) return el; el = document.createElement('div'); el.id = 'remPlay'; el.hidden = true; el.setAttribute('role', 'group'); el.setAttribute('aria-label', '잔재 부수기');
   el.innerHTML = '<div class="hd"><b id="rpT"></b><span id="rpPips" aria-hidden="true"></span></div><p id="rpP"></p><div id="rpBody"></div>'; document.body.appendChild(el);
   el.addEventListener('pointerdown', e=>{ const G2 = REM.game; if(!G2 || G2.done) return; const k = e.target.closest('.keys button'); if(k){ e.preventDefault(); remKey(k.dataset.k); return; } if(G2.kind !== 2){ e.preventDefault(); remTap(); } }); return el; }
+const REM_KEY_LABEL = {Left:'왼쪽',Up:'위',Down:'아래',Right:'오른쪽'};
 const REM_ARROW = {Up:'↑', Down:'↓', Left:'←', Right:'→'}, REM_TOUCH = ()=> tabletUI();
 /* 2026-11-25 (user: on the tablet nothing said where to touch): a big 「치기」 key under the game, lit when the timing is right. The whole panel already took the tap; now it shows */
 const REM_HITBTN = '<button type="button" class="hit" aria-label="치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>치기</button>';
@@ -18280,7 +18430,8 @@ function remGame(i){ const m = REM.models[i], kind = m.kind || 0, el = remPlayEl
   if(kind === 0){ $('rpBody').innerHTML = REM_TOUCH() ? REM_HITBTN : ''; remSay(REM_TOUCH() ? '노란 약점이 앞으로 오면 아래 「치기」 버튼!' : '노란 약점이 앞으로 올 때 <kbd>Space</kbd>');
     if(!m.weak){ m.weak = add(m.g, SPH(0.55, 12, 10), glowMat(0xffe14a, 0.99), 0, m.cy, 0, false); m.weak.userData.dynamic = true; } m.weak.visible = true;
     const aim = remAimEl(), wp = new THREE.Vector3();
-    const loop = ()=>{ if(REM.game !== G2 || G2.done){ aim.hidden = true; return; } const now = performance.now(), dt = Math.min(0.05, (now - G2.last)/1000); G2.last = now;
+    const loop = ()=>{ if(REM.game !== G2 || G2.done){ aim.hidden = true; return; } if($('syncDlg').open){ G2.raf=requestAnimationFrame(loop); return; }
+      const now = performance.now(), dt = Math.min(0.05, (now - G2.last)/1000); G2.last = now;
       G2.ang = (G2.ang + G2.sp*(1 + G2.hits*0.16)*dt) % (Math.PI*2); const r = m.wr || 2.7; m.weak.position.set(Math.cos(G2.ang)*r, m.cy + Math.sin(G2.ang*2)*0.7, Math.sin(G2.ang)*r);
       m.weak.getWorldPosition(wp); const cx = m.g.position.x, cz = m.g.position.z, cd = Math.hypot(camera.position.x - cx, camera.position.z - cz) || 1;
       G2.front = ((wp.x - cx)*(camera.position.x - cx) + (wp.z - cz)*(camera.position.z - cz))/(r*cd) > (reduce ? 0.25 : 0.7); m.weak.material.opacity = G2.front ? 0.99 : 0.22; m.weak.scale.setScalar(G2.front ? 1 + 0.25*Math.sin(now/90) : 0.6); remHitHot(G2.front);
@@ -18288,14 +18439,17 @@ function remGame(i){ const m = REM.models[i], kind = m.kind || 0, el = remPlayEl
       G2.raf = requestAnimationFrame(loop); }; loop(); }
   else if(kind === 1){ $('rpBody').innerHTML = '<div class="bar"><div class="zn"></div><div class="mk"></div></div>' + (REM_TOUCH() ? REM_HITBTN : ''); remSay(REM_TOUCH() ? '흰 표시가 노란 칸에 들어오면 아래 「치기」 버튼!' : '흰 표시가 노란 칸에 들어올 때 <kbd>Space</kbd>');
     const zn = el.querySelector('.zn'), mk = el.querySelector('.mk'); G2.pos = 0; G2.dir = 1; const zone = ()=>{ G2.zw = reduce ? Math.max(0.1, 0.24 - G2.hits*0.03) : Math.max(0.12, 0.17 - G2.hits*0.015); G2.zc = 0.14 + Math.random()*0.72; zn.style.left = ((G2.zc - G2.zw/2)*100).toFixed(1) + '%'; zn.style.width = (G2.zw*100).toFixed(1) + '%'; }; G2.zone = zone; zone();
-    const loop = ()=>{ if(REM.game !== G2 || G2.done) return; const now = performance.now(), dt = Math.min(0.05, (now - G2.last)/1000); G2.last = now;
+    const loop = ()=>{ if(REM.game !== G2 || G2.done) return; if($('syncDlg').open){ G2.raf=requestAnimationFrame(loop); return; }
+      const now = performance.now(), dt = Math.min(0.05, (now - G2.last)/1000); G2.last = now;
       G2.pos += G2.dir*dt*(reduce ? 0.55 : 1.35 + G2.hits*0.13); if(G2.pos > 1){ G2.pos = 1; G2.dir = -1; } if(G2.pos < 0){ G2.pos = 0; G2.dir = 1; }
       G2.front = Math.abs(G2.pos - G2.zc) <= G2.zw/2; mk.style.left = (G2.pos*100).toFixed(1) + '%'; remHitHot(G2.front); m.core.scale.setScalar(G2.front ? 1.5 : 1);
       G2.raf = requestAnimationFrame(loop); }; loop(); }
-  else { const round = ()=>{ const n = reduce ? 4 + G2.hits : 6 + G2.hits, ks = Object.keys(REM_ARROW); G2.seq = Array.from({length:n}, ()=> ks[Math.floor(Math.random()*4)]); G2.at = 0; G2.t0 = performance.now(); G2.limit = reduce ? 9 + n*0.4 : 1.8 + n*0.26;
-      $('rpBody').innerHTML = `<div class="seq">${G2.seq.map((k, j)=> `<i class="${j === 0 ? 'now' : ''}">${REM_ARROW[k]}</i>`).join('')}</div><div class="tm"><b></b></div><div class="keys">${['Left', 'Up', 'Down', 'Right'].map(k=> `<button type="button" data-k="${k}" aria-label="${REM_ARROW[k]}">${REM_ARROW[k]}</button>`).join('')}</div>`; };
+  else { const round = ()=>{ const n = reduce ? 4 + G2.hits : 6 + G2.hits, ks = Object.keys(REM_ARROW); G2.seq = Array.from({length:n}, ()=> ks[Math.floor(Math.random()*4)]); G2.at = 0; G2.t0 = performance.now();
+      G2.limit = (reduce ? 9 + n*0.4 : 1.8 + n*0.26) + 1.5;
+      $('rpBody').innerHTML = `<div class="seq">${G2.seq.map((k, j)=> `<i class="${j === 0 ? 'now' : ''}">${REM_ARROW[k]}</i>`).join('')}</div><div class="tm"><b></b></div><div class="keys">${['Left', 'Up', 'Down', 'Right'].map(k=> `<button type="button" data-k="${k}" aria-label="${REM_KEY_LABEL[k]}"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 27V5M6 15 16 5l10 10"/></svg></button>`).join('')}</div>`; };
     G2.round = round; remSay(REM_TOUCH() ? '시간 안에 화살표를 순서대로 누르세요' : '시간 안에 <kbd>←↑↓→</kbd> 화살표 키를 순서대로'); round();
-    const loop = ()=>{ if(REM.game !== G2 || G2.done) return; const now = performance.now(), k = 1 - (now - G2.t0)/1000/G2.limit; G2.last = now; const b = el.querySelector('.tm b'); if(b) b.style.transform = `scaleX(${Math.max(0, k).toFixed(3)})`;
+    const loop = ()=>{ if(REM.game !== G2 || G2.done) return; if($('syncDlg').open){ G2.raf=requestAnimationFrame(loop); return; }
+      const now = performance.now(), k = 1 - (now - G2.t0)/1000/G2.limit; G2.last = now; const b = el.querySelector('.tm b'); if(b) b.style.transform = `scaleX(${Math.max(0, k).toFixed(3)})`;
       if(k <= 0 && !vn){ sfx('error'); remSay('시간이 다 됐어. 처음부터 다시!'); round(); }
       G2.raf = requestAnimationFrame(loop); }; loop(); } }
 function remLock(ms){ const el = remPlayEl(), aim = remAimEl(); el.classList.add('lock'); aim.classList.add('lock'); clearTimeout(remLock.t); remLock.t = setTimeout(()=>{ el.classList.remove('lock'); aim.classList.remove('lock'); }, ms); }
@@ -18654,7 +18808,16 @@ function caveEnter(){ const room = muralRoom(); room.reset(); const cast = [ZERO
   NATY.userData.caveLift = room.H*1.5; cast.forEach(g=>{ room.scene.add(g); g.visible = true; });
   camera.near = 0.1; camera.fov = 52; camera.updateProjectionMatrix(); controls.minDistance = 0.1; controls.maxDistance = 2000; controls.enabled = false;
   inside = room; document.body.classList.add('cavestory'); return room; }
-function caveLeave(){ torchHud(-1); if(CLAIM_END) CLAIM_END(); if(!caveKeep) return; const k = caveKeep; caveKeep = null; caveTok++;
+function caveLeave(){
+  // 먼저 이전 장면을 무효화한 뒤 대기 중인 대사·증언·선택을 정리한다.
+  caveTok++;
+  torchHud(-1);
+  if(CLAIM_END) CLAIM_END();
+  if(CHOICE_PICK) CHOICE_PICK(-1, true);
+  CHOICE_CUR = null;
+  if(vn?.cave) finishCaveTalk();
+  if(!caveKeep) return;
+  const k = caveKeep; caveKeep = null;
   k.cast.forEach(c=>{ if(c.parent) c.parent.add(c.g); c.g.position.copy(c.p); c.g.rotation.y = c.r; c.g.visible = c.v; });
   if(inside && inside.story) inside = null; camera.near = k.near; camera.fov = k.fov; camera.updateProjectionMatrix(); controls.minDistance = k.min; controls.maxDistance = k.max; controls.enabled = k.en; camera.position.copy(k.pos); controls.target.copy(k.tgt);
   document.body.classList.remove('cavestory'); if(walk) walk.snap = true; }
@@ -18667,12 +18830,12 @@ let CLAIM_END = null;
 function claimBoard(claims){ if(ffOn()) return Promise.resolve(); let d = $('claimBoard'); if(!d){ d = document.createElement('div'); d.id = 'claimBoard'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'cbT'); document.body.appendChild(d); }
   d.innerHTML = `<img src="img/chars/codex.png?v=20261028c" alt=""><div class="in"><div class="hd"><b id="cbT">코덱스의 증언</b><span>이 중 하나는 벽화와 다르다</span></div>${claims.map((c, n)=> `<div class="row"><i>${n + 1}</i><span>${esc(c)}</span></div>`).join('')}<div class="ft" aria-live="polite"><span id="cbF"></span><button type="button" id="cbNext">다음</button></div></div>`;
   return new Promise(done=>{ const rows = [...d.querySelectorAll('.row')]; let k = 0, t0 = 0;
-    const end = ()=>{ removeEventListener('keydown', key, true); d.onclick = null; delete d.dataset.on; CLAIM_END = null; done(); };
+    const end = ()=>{ if(CLAIM_END !== end) return; removeEventListener('keydown', key, true); d.onclick = null; delete d.dataset.on; CLAIM_END = null; d.replaceChildren(); done(); };
     const step = ()=>{ if(performance.now() - t0 < 350) return; t0 = performance.now(); if(k >= rows.length){ sfx('tap'); end(); return; }
       rows.forEach(r=> r.classList.remove('cur')); rows[k].classList.add('on', 'cur'); k++; SND.tf = 235; sfx('type'); sfx('tap');
       $('cbF').textContent = k < rows.length ? `증언 ${k} / ${rows.length}` : '세 말을 모두 들었다. 벽화와 다른 말을 찾아보자.'; $('cbNext').textContent = k < rows.length ? '다음 증언' : '벽화 살펴보기'; };
-    const key = e=>{ if(!d.dataset.on || (e.code !== 'Space' && e.code !== 'Enter')) return; e.preventDefault(); e.stopImmediatePropagation(); step(); };
-    d.onclick = e=>{ e.stopPropagation(); step(); }; addEventListener('keydown', key, true); CLAIM_END = end; d.dataset.on = '1'; step(); t0 = 0; setTimeout(()=>{ const b = $('cbNext'); if(b) b.focus({preventScroll:true}); }, 60); }); }
+    const key = e=>{ if(!d.dataset.on || (e.code !== 'Space' && e.code !== 'Enter')) return; e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat) step(); };
+    d.onclick = e=>{ e.stopPropagation(); step(); }; addEventListener('keydown', key, true); CLAIM_END = end; d.dataset.on = '1'; step(); t0 = 0; setTimeout(()=>{ const b = $('cbNext'); if(b && CLAIM_END === end && d.dataset.on) b.focus({preventScroll:true}); }, 60); }); }
 window.__claim = ()=>{ const d = $('claimBoard'); return d && d.dataset.on ? {shown:d.querySelectorAll('.row.on').length, cur:(d.querySelector('.row.cur span') || {}).textContent || '', foot:$('cbF').textContent} : null; };
 /* the torches are the lives (user, 2026-12-08): n lit out of three; hit = one has just gone out, shown large in the middle of the screen. n < 0 hides it */
 function torchHud(n, hit){ let d = $('torchHud'); if(!d){ if(n < 0) return; d = document.createElement('div'); d.id = 'torchHud'; d.setAttribute('role', 'status'); document.body.appendChild(d); }
@@ -18688,7 +18851,18 @@ function choiceDlg(){ let d = $('choiceDlg'); if(d) return d; d = document.creat
 let CHOICE_CUR = null;
 function choiceAsk(c, trust, of = CAVE_CHOICE.length){ CHOICE_CUR = c; if(ffOn()) return Promise.resolve(c.opts.findIndex(o=> o.ok)); const d = choiceDlg(); $('chQ').textContent = c.q; d.querySelector('.q small').textContent = c.label || '코덱스'; $('chTrust').innerHTML = Array.from({length:of}, (_, i)=> `<i class="${i < trust ? 'ok' : ''}"></i>`).join('');
   $('chOpts').innerHTML = c.opts.map((o, k)=> `<button type="button" data-k="${k}"><span class="who"><img src="img/chars/${VN_IMG[o.who] || 'zero'}.png?v=20261028c" alt="">${esc(o.who)}<b>${k + 1}</b></span><span>${esc(o.text)}</span></button>`).join(''); d.dataset.on = '1'; sfx('open'); const at = performance.now();
-  return new Promise(r=>{ CHOICE_PICK = k=>{ if(performance.now() - at < 600 || !c.opts[k]) return; CHOICE_PICK = null; delete d.dataset.on; sfx('tap'); r(k); }; }); }
+  return new Promise(resolve=>{
+    CHOICE_PICK = (k, immediate=false)=>{
+      if(!immediate && (performance.now()-at < 600 || !c.opts[k])) return;
+      CHOICE_PICK = null;
+      CHOICE_CUR = null;
+      delete d.dataset.on;
+      $('chOpts').replaceChildren();
+      if(k >= 0) sfx('tap');
+      resolve(k);
+    };
+  });
+}
 window.__choiceOk = q=>{ const c = CHOICE_CUR && CHOICE_CUR.q === q ? CHOICE_CUR : CAVE_CHOICE.find(c=> c.q === q); return c ? c.opts.findIndex(o=> o.ok) : 0; }; window.__choice = ()=> $('choiceDlg') && $('choiceDlg').dataset.on ? {q:$('chQ').textContent, n:$('chOpts').children.length, trust:$('chTrust').querySelectorAll('.ok').length} : null; window.__choicePick = k=>{ if(CHOICE_PICK) CHOICE_PICK(k); };
 /* 2026-11-24 (user): at the cave mouth 네이티 floats beside 코덱스, red; while 코덱스 says the Ilua cannot hold, it shakes (alarm edge, its unsteady sound) */
 function natyBeside(){ const c = codexWait(); NATY.userData.run = [c[0] + 3.2, c[1] - 2.4, 3.2, Math.atan2(-c[0], -c[1])]; NATY.userData.heal = null; NATY.userData.hold = {color:0xe05a4e, t:performance.now(), keep:true}; NATY.visible = true; }
@@ -18699,9 +18873,23 @@ function natyShake(on){ const el = $('alarmEdge') || (()=>{ const e = document.c
   el.dataset.on = '1'; try{ sfx('error'); }catch(e){}
   NATY_SHAKE.iv = setInterval(()=>{ const k = (performance.now() - NATY_SHAKE.t0)/1000, b = 0.5 + 0.5*Math.sin(k*9); NATY.scale.setScalar(NATY_SHAKE.s0*(0.72 + 0.5*b*Math.abs(Math.sin(k*2.3)))); if(NATY.userData.run) NATY.userData.run[2] = NATY_SHAKE.h0 + (Math.random() - 0.5)*0.5;
     if(k - NATY_SHAKE.snd > 2.2){ NATY_SHAKE.snd = k; try{ sfx('dark'); }catch(e){} } }, 50); }
-async function caveStory(q){ const tok = ++caveTok, dead = ()=> tok !== caveTok || !mini || mini.kind !== 'cave';
+function finishCaveTalk(){
+  if(!vn) return;
+  clearInterval(vn.typing);
+  vn.typing = null;
+  vn.i = vn.lines.length - 1;
+  delete $('vn').dataset.typing;
+  vnNext();
+}
+async function caveStory(q){
+  FF_UNTIL = 0;
+  const tok = ++caveTok, dead = ()=> tok !== caveTok || !mini || mini.kind !== 'cave';
   miniBox.hidden = true; $('questHud').hidden = true; qNavHide(); miniSave('cave');
-  const cut = f=> new Promise(r=> fadeThrough('#05070c', ()=>{ if(tok === caveTok) f(); setTimeout(r, 420); })), talk = lines=> new Promise(r=> say(lines, r));   /* not the dark dialogue style: its scrim hid the murals */
+  const cut = f=> new Promise(r=> fadeThrough('#05070c', ()=>{ if(tok === caveTok) f(); setTimeout(r, 420); })), talk = lines=> new Promise(r=>{
+    if(dead()){ r(); return; }
+    say(lines,r);
+    if(vn) vn.cave = true;
+  });
   let room = null; const row = [RICO, ZERO, CODEX, XYLO, NATY];
   natyBeside(); natyShake(true); await talk(STORY.q3shake); natyShake(false); if(dead()) return;
   await talk(STORY.q3cave); if(dead()) return;
@@ -18717,7 +18905,7 @@ async function caveStory(q){ const tok = ++caveTok, dead = ()=> tok !== caveTok 
     await talk([{who:'코덱스', text:'내 말을 잘 들어라.'}]); if(dead()) return; await claimBoard(T.claim); if(dead()) return;
     await talk(T.light); if(dead()) return; room.reveal(i); sfx('sparkle'); await wait(reduce ? 200 : 1700); if(dead()) return;
     const miss = async re=>{ lives--; room.torches(lives); torchHud(lives, true); sfx('error'); await talk([{who:'코덱스', img:'codex_dark', text:re}, {who:'', nar:true, text:lives > 0 ? `횃불이 꺼진다. 남은 횃불 ${lives}개.` : '마지막 횃불이 꺼진다.'}]); if(dead()) return;
-      if(lives <= 0){ qPop('설득 실패!'); await talk(CAVE_FAIL); lives = 3; room.torches(3); torchHud(3); } };
+      if(lives <= 0){ qPop('설득 실패!'); await talk(CAVE_FAIL); if(dead()) return; lives = 3; room.torches(3); torchHud(3); } };
     for(;;){ if(dead()) return;
       const a = await choiceAsk({q:'내 말 중에 벽화와 다른 게 있다면 짚어 봐라.', label:'코덱스의 증언', opts:T.claim.map((c, n)=> ({who:'코덱스', text:`${MARK[n]} ${c}`, ok:n === T.lie}))}, lives, 3); if(dead()) return;
       if(a !== T.lie){ await miss(T.claimRe[a]); continue; }
@@ -18736,7 +18924,7 @@ async function caveStory(q){ const tok = ++caveTok, dead = ()=> tok !== caveTok 
   await cut(()=> room.place(4, row)); if(dead()) return; await wait(reduce ? 200 : 1300); if(dead()) return;
   room.zoom(4); await wait(reduce ? 200 : 1500); if(dead()) return;
   await talk(STORY.caveEnd); if(dead()) return;
-  await cut(()=> caveLeave()); if(!mini || mini.kind !== 'cave') return;
+  await cut(()=> caveLeave()); if(caveTok!==tok+1 || mini?.kind!=='cave' || mini.q!==q) return;
   questComplete(q); }
 window.__cave = ()=> ({on:!!caveKeep, room:CAVE_ROOM ? CAVE_ROOM.state() : null, inside:!!(inside && inside.story)});
 function caveOpen(){ miniBox.hidden = true; $('questHud').hidden = true; qNavHide();
@@ -19102,6 +19290,17 @@ function admSkipWhat(){
   if(on('rideDlg')) return {t:'안내 닫고 출발', run:()=> $('rideGo').click()};
   if(on('recDone')) return {t:'완료 카드 닫기', run:()=> { if(rdWait) rdWait(); }};
   if(tutStep >= 0 && tutStep < TUT.length) return {t:'튜토리얼 건너뛰기', run:()=> tutEnd()};
+  // 동굴의 한 장면만 넘긴다. 전환 중에는 미션 전체 건너뛰기로 넘어가지 않는다.
+  if(mini?.kind==='cave' || caveKeep){
+    if(CLAIM_END) return {t:'증언 듣기 건너뛰기', run:CLAIM_END};
+    if(CHOICE_PICK && CHOICE_CUR){
+      const pick = CHOICE_PICK, answer = CHOICE_CUR.opts.findIndex(o=>o.ok);
+      return answer < 0 ? null : {t:CHOICE_CUR.label==='증거' ? '증거 선택 건너뛰기' : '증언 선택 건너뛰기',
+        run:()=>{ if(CHOICE_PICK===pick) pick(answer,true); }};
+    }
+    if(vn) return {t:'대사 건너뛰기', run:finishCaveTalk};
+    return null;
+  }
   if(vn) return {t:'대사 건너뛰기', run:()=> ffFlush()};
   if($('voidVn').dataset.on) return {t:'보이드 대사 건너뛰기', run:()=> ffFlush()};
   if(actBusy) return {t:'연출 건너뛰기', run:()=> { FF_ACT = true; ffFlush(); }};
@@ -19144,8 +19343,14 @@ async function admSkipZone(z, n){ try{ const st = await api('/admin/skip', {team
   document.addEventListener('pointerup', e=>{ if(e.isPrimary || e.pointerType !== 'touch' || !e.target.closest) return; const b = e.target.closest('button') || e.target.closest('#vn,#voidVn,#recDone'); if(!b || b.disabled) return; SYN = {t:performance.now(), el:b}; b.click(); }, true);
   document.addEventListener('click', e=>{ if(!e.isTrusted || !e.target.closest) return; const now = performance.now();
     if(SYN && now - SYN.t < 500 && (SYN.el === e.target || SYN.el.contains(e.target))){ e.stopPropagation(); e.preventDefault(); return; }
-    if(e.pointerType === 'touch' && now - VN_CLOSED < 350 && e.target.closest('button') && !e.target.closest('#vn,#voidVn,#admSkip,#adminDlg')){ e.stopPropagation(); e.preventDefault(); } }, true); }
-$('admSkip').onclick = e=>{ e.stopPropagation(); e.preventDefault(); const w = admSkipWhat(); if(!w) return; sfx('tap'); try{ w.run(); }catch(err){ toast(err.message); } };
+    if(e.pointerType === 'touch' && now - VN_CLOSED < 350 && e.target.closest('button') && !e.target.closest('#vn,#voidVn,#admSkip,#adminDlg,#syncBtn,#syncDlg')){ e.stopPropagation(); e.preventDefault(); } }, true); }
+let caveSkipUntil = 0;
+$('admSkip').onclick = e=>{ e.stopPropagation(); e.preventDefault(); const w = admSkipWhat(); if(!w) return;
+  if(mini?.kind==='cave' || caveKeep){
+    if($('admSkipT').textContent!==w.t || performance.now()<caveSkipUntil) return;
+    caveSkipUntil=performance.now()+360;
+  }
+  sfx('tap'); try{ w.run(); }catch(err){ toast(err.message); } };
 setInterval(()=>{ try{ questPillTick(); }catch(e){} $('walkX').hidden = !!walk && !walkCanLeave();
   if(ADMIN_KEY && TEAM && QS.get('admin') !== '1'){ let at = 0; try{ at = +sessionStorage.getItem('void-admin-at') || 0; }catch(e){} if(at && Date.now() - at > ADMIN_TTL){ try{ adminAct('logout'); toast('관리자 로그인이 30분이 지나 자동으로 풀렸습니다'); }catch(e){} } } if(FF_ACT && !actBusy) FF_ACT = false; document.body.classList.toggle('admkey', !!ADMIN_KEY); document.body.classList.toggle('teamdev', !!TEAM);
   let w = null; try{ w = admSkipWhat(); }catch(e){} $('admSkip').hidden = !w; if(w) $('admSkipT').textContent = w.t;
@@ -19180,10 +19385,10 @@ function fit(el,bl){if(!el)return;el.style.maxHeight='';const r=R(el);if(!r)retu
 function side(el,bl){if(!el)return;el.style.left='';el.style.right='';const r=R(el);if(!r)return;const W=innerWidth;let L=0,Rt=W,n=0;bl.forEach(b=>{const q=R(b);if(!q||b===el||!yo(r,q))return;if(xo(r,q))n++;if(q.left+q.width/2<W/2)L=Math.max(L,q.right+G);else Rt=Math.min(Rt,q.left-G)});if(n&&Rt-L>=r.width){el.style.left=L+'px';el.style.right=(W-Rt)+'px'}}
 function tick(){try{
   down($('panel'),ids(['worlds']));down($('board'),ids(['worlds']));
-  const mb=ids(['bar','restoreBtn','callPill','sndBtn','adminBtn','simBtn','questPill']);side($('meCoord'),mb);lift($('meCoord'),mb);
-  lift($('info'),ids(['bar','meCoord','sndBtn','adminBtn','restoreBtn','callPill','simBtn']));
+  const mb=ids(['bar','restoreBtn','callPill','syncBtn','sndBtn','adminBtn','simBtn','questPill']);side($('meCoord'),mb);lift($('meCoord'),mb);
+  lift($('info'),ids(['bar','meCoord','syncBtn','sndBtn','adminBtn','restoreBtn','callPill','simBtn']));
   fit($('panel'),ids(['restoreBtn','callPill','simBtn','questPill','meCoord','bar','info']));
-  fit($('board'),ids(['info','meCoord','bar','sndBtn','adminBtn']));
+  fit($('board'),ids(['info','meCoord','bar','syncBtn','sndBtn','adminBtn']));
   const a=$('admSkip');if(a){a.style.top='';const r=R(a);if(r){let t=-1;ids(['simHud','questHud','walkHud','worlds']).forEach(b=>{const q=R(b);if(q&&xo(r,q)&&yo(r,q))t=Math.max(t,q.bottom)});if(t>=0)a.style.top=(t+G)+'px'}}
   const j=R($('walkJump')),rb=$('walkRun');if(j)document.documentElement.style.setProperty('--jumpW',Math.round(j.width)+'px');
   if(j&&rb){rb.style.right='';rb.style.bottom='';const r=R(rb),p=R($('walkPad'));if(r&&p&&xo(r,p)&&yo(r,p)){rb.style.right=(innerWidth-j.right)+'px';rb.style.bottom=(innerHeight-j.top+12)+'px'}}   /* narrow screen: RUN goes above JUMP instead of under the joystick */
