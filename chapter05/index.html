@@ -43,7 +43,7 @@ body.admkey.teamdev #adminBtn{width:auto;padding:0 12px;gap:2px}
 @media (prefers-reduced-motion:reduce){#chaseFail .in{animation:none}}
 #heroPick{position:fixed;inset:0;z-index:34;display:none;place-items:center;overflow:auto;background:color-mix(in srgb,var(--void) 88%,transparent);color:var(--void-fg);-webkit-user-select:none;user-select:none}#heroPick[data-on]{display:grid}#heroPick .in{display:grid;gap:18px;justify-items:center;width:min(560px,92vw);margin:16px 0;padding:26px 24px 24px;border-radius:22px;box-sizing:border-box;background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--void-edge) 30%,transparent),transparent 55%),var(--void);border:1px solid color-mix(in srgb,var(--void-edge) 55%,transparent)}#heroPick h2{margin:0;font-size:22px;word-break:keep-all}#heroPick .who,#heroPick .view{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}#heroPick .who button,#heroPick .view button{border:1px solid color-mix(in srgb,var(--void-fg) 18%,transparent);background:color-mix(in srgb,var(--void-fg) 6%,transparent);color:var(--void-fg);border-radius:16px;font:700 16px var(--sans);cursor:pointer;transition:border-color .15s,background .15s,transform .12s}#heroPick .who button{display:grid;justify-items:center;gap:8px;padding:14px 10px 14px}#heroPick .who img{height:clamp(96px,22vh,150px);max-width:100%;object-fit:contain;object-position:bottom}#heroPick .view button{display:grid;gap:4px;min-height:64px;padding:12px 10px;text-align:center}#heroPick .view span{font:500 13px/1.4 var(--sans);color:color-mix(in srgb,var(--void-fg) 72%,transparent);word-break:keep-all}#heroPick button[aria-pressed="true"]{border-color:#9ff6ff;background:color-mix(in srgb,#9ff6ff 12%,transparent);box-shadow:0 0 0 3px rgba(159,246,255,.18)}#heroPick button:active{transform:scale(.98)}#heroPick button:focus-visible{outline:2px solid #9ff6ff;outline-offset:2px}#heroPick .go{border:0;border-radius:999px;min-height:48px;padding:13px 40px;background:#9ff6ff;color:#06111a;font:700 16px var(--sans);cursor:pointer}@media (max-height:520px){#heroPick .in{gap:12px;padding:16px 18px}#heroPick .who img{height:80px}}@media (prefers-reduced-motion:reduce){#heroPick .who button,#heroPick .view button{transition:none}}html.aux #heroPick{display:none!important}
 body.cavestory #walkHud,body.cavestory #walkPad,body.cavestory #questHud,body.cavestory #miniBox,body.cavestory .lbl,body.cavestory #qMark,body.cavestory #questPill,body.cavestory #restoreBtn{display:none!important}
-#board.solo .bbar{display:none}#board.solo #bN{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}#board.solo .bseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:12px}#board.solo .bseg i{height:12px;border-radius:6px;background:color-mix(in srgb,currentColor 14%,transparent)}#board.solo .bseg i.ok{background:var(--restored,#1a9a5a)}#board.solo .bcount{margin:10px 0 0;font-size:13px;opacity:.75}#board.solo .bcount b{font-size:15px;opacity:1}#walkRun{position:fixed;left:166px;bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:21;min-width:76px;height:52px;padding:0 16px;border-radius:26px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:var(--panel-solid);color:inherit;font:inherit;font-weight:700;font-size:15px;touch-action:manipulation;display:none}#walkRun:not([hidden]){display:block}#walkRun[aria-pressed=true]{background:var(--restored,#1a9a5a);color:#fff;border-color:transparent}#walkRun:active{transform:scale(.97)}body.cavestory #walkRun{display:none!important}@media (pointer:fine){#walkRun{display:none!important}}#walkJump{position:fixed;right:24px;bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:21;min-width:76px;height:52px;padding:0 16px;border-radius:26px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:var(--panel-solid);color:inherit;font:inherit;font-weight:700;font-size:15px;touch-action:manipulation;display:none}#walkJump:not([hidden]){display:block}#walkJump:active{transform:scale(.97)}body.cavestory #walkJump{display:none!important}@media (pointer:fine){#walkJump{display:none!important}}
+#board.solo .bbar{display:none}#board.solo #bN{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}#board.solo .bseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:12px}#board.solo .bseg i{height:12px;border-radius:6px;background:color-mix(in srgb,currentColor 14%,transparent)}#board.solo .bseg i.ok{background:var(--restored,#1a9a5a)}#board.solo .bcount{margin:10px 0 0;font-size:13px;opacity:.75}#board.solo .bcount b{font-size:15px;opacity:1}#walkRun{position:fixed;left:166px;bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:21;min-width:76px;height:52px;padding:0 16px;border-radius:26px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:var(--panel-solid);color:inherit;font:inherit;font-weight:700;font-size:15px;touch-action:manipulation;display:none}#walkRun:not([hidden]){display:block}#walkRun[aria-pressed=true]{background:var(--restored,#1a9a5a);color:#fff;border-color:transparent}#walkRun:active{transform:scale(.97)}body.cavestory #walkRun{display:none!important}#walkJump{position:fixed;right:24px;bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:21;min-width:76px;height:52px;padding:0 16px;border-radius:26px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:var(--panel-solid);color:inherit;font:inherit;font-weight:700;font-size:15px;touch-action:manipulation;display:none}#walkJump:not([hidden]){display:block}#walkJump:active{transform:scale(.97)}body.cavestory #walkJump{display:none!important}
 .mk.ok{padding:3px;box-shadow:none}.mk.ok em{margin:0}body.walk .mk.ok{display:none!important}body.cavestory .mk,body.cine .mk{display:none!important}
 #remAim{position:fixed;left:0;top:0;z-index:20;width:88px;height:88px;border-radius:50%;border:4px solid #ffe14a;background:none;padding:0;box-shadow:0 0 0 3px rgba(0,0,0,.4),inset 0 0 0 3px rgba(0,0,0,.4);touch-action:manipulation;cursor:pointer}#remAim[hidden]{display:none}
 #sliceDlg{position:fixed;inset:0;z-index:34;display:none;place-items:center;background:#05080f;-webkit-user-select:none;user-select:none;touch-action:none}#sliceDlg[data-on]{display:grid}#sliceDlg .in{display:grid;grid-template-rows:auto 1fr;gap:12px;width:min(1100px,96vw);height:min(760px,92dvh)}#sliceDlg .hd{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:16px;color:#eaf7ff;padding:0 4px}#sliceDlg h1{margin:0;font-size:22px;font-weight:800}#sliceDlg p{margin:0;font-size:15px;color:#b9cbe0}#sliceDlg b{font-size:26px;font-variant-numeric:tabular-nums;color:#8cecff}#slCv{width:100%;height:100%;border-radius:14px;border:2px solid #2a3a55;background:#061426;touch-action:none;cursor:crosshair}@media (max-width:600px){#sliceDlg .hd{grid-template-columns:1fr auto}#sliceDlg p{grid-column:1 / -1;grid-row:2}}
@@ -656,7 +656,7 @@ body.park-wake :is(#walkHud,#walkPad,#walkJump,#walkRun,#questHud,#qMark,#walkHi
 #walkPad::before,#walkPad::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;border:7px solid transparent}
 #walkPad::before{border-bottom-color:var(--muted);transform:translate(-50%,-56px)}
 #walkPad::after{border-top-color:var(--muted);transform:translate(-50%,42px)}
-@media (pointer:fine){#walkPad{display:none!important}}
+
 body.walk #bar,body.walk #simBtn,body.walk #restoreBtn,body.walk #board,body.walk #panel,body.walk #credit{display:none}
 #walkPick{position:fixed;inset:0;z-index:34;display:none;place-items:center;background:color-mix(in srgb,var(--void) 88%,transparent);color:var(--void-fg)}
 #walkPick[data-on]{display:grid}
@@ -842,6 +842,161 @@ body.scenic #stage canvas:active{cursor:grabbing!important}
   #lookout button:nth-child(n+4){grid-column:span 3}
 }
 
+/* 화면 설정 */
+#teamPick .in{width:min(468px,94vw)}
+#teamPick .grid button{min-height:48px}
+.playLayoutField{display:grid;width:100%;min-width:0;gap:10px;box-sizing:border-box;padding:0;text-align:left;letter-spacing:0;font:500 14px/1.35 var(--sans);color:#f8faff}
+#teamLayout{margin-top:4px;border-top:1px solid #ffffff29;padding-top:15px}
+.playLayoutField header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
+.playLayoutField strong{font-size:15px}
+.playLayoutField output{font-size:13px;color:#cbd5eb;word-break:keep-all}
+.playLayoutField .choices{display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:6px}
+.playLayoutField label{position:relative;min-width:0;cursor:pointer;touch-action:manipulation}
+.playLayoutField input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.playLayoutField label span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:1px solid #ffffff45;border-radius:11px;box-sizing:border-box;background:#ffffff09;color:#e7edff;font-size:14px;font-weight:650;white-space:nowrap}
+.playLayoutField label:hover span{background:#ffffff18}
+.playLayoutField input:checked+span{color:#181935;background:#d9d2ff;border-color:#efeaff;box-shadow:inset 0 0 0 1px #f2f0ff}
+.playLayoutField input:focus-visible+span,.playLayoutBtn:focus-visible,#playLayoutClose:focus-visible{outline:3px solid #65def5;outline-offset:2px}
+.playLayoutField svg,.playLayoutBtn svg{flex:none;width:19px;height:19px;pointer-events:none}
+#playLayoutDlg{position:fixed;inset:0;width:min(440px,94vw);max-height:94dvh;border:none;background:none;box-sizing:border-box;padding:0;color:#fff;overflow:auto;overscroll-behavior:contain;border-radius:18px}
+#playLayoutDlg::backdrop{background:#0b1127aa}
+#playLayoutDlg .layoutBox{padding:24px;background:var(--void);border-radius:18px;border:1px solid #a5abe06b}
+#playLayoutDlg .choices{margin:8px 0 10px}
+#playLayoutDlg strong{font-size:19px}
+#playLayoutClose{display:block;width:100%;border-radius:10px;border:1px solid #a89af0;background:#453b75;color:#fff;font:700 15px var(--sans);min-height:48px}
+#playLayoutClose:hover{background:#564997}
+#bar .playLayoutBtn,body.walk #walkHud .playLayoutBtn{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;touch-action:manipulation}
+#bar .playLayoutBtn{font-size:14px;padding:6px 10px}
+body.walk #walkHud .playLayoutBtn{width:44px;padding:0}
+@media(max-width:1100px){#mapLayout span{display:none}}
+@media(min-width:1001px) and (max-width:1160px){
+ body.island #islandActions{bottom:calc(var(--barH,64px) + 24px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:730px){
+ body:has(#teamPick[data-on]) :is(#sndBtn,#adminBtn){top:calc(8px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
+ #teamPick{padding-top:calc(58px + env(safe-area-inset-top,0px));box-sizing:border-box}
+ #teamPick .in{max-height:calc(100dvh - 70px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+}
+@media(max-height:545px){
+ #teamPick .in{padding:14px 18px;gap:9px}
+ #teamPick .grid button{padding:6px;min-height:44px}
+ #teamLayout{margin-top:1px;padding-top:10px;gap:6px}
+}
+@media(max-width:450px){
+ .playLayoutField label span{gap:4px;font-size:13px}
+ #teamPick .in,#playLayoutDlg .layoutBox{padding-inline:13px}
+ .playLayoutField output{font-size:12px}
+ body.walk #walkHud{gap:4px;padding-inline:5px}
+}
+@media(max-width:369px){.playLayoutField svg,body.walk #walkHud>div:first-child{display:none}}
+/* 입력 방식과 창 크기는 독립적으로 적용한다. */
+html[data-play-layout="laptop"] :is(#walkPad,#walkJump,#walkRun){display:none!important}
+html[data-play-layout="tablet"] :is(#worlds,#bar) button{min-height:48px;min-width:44px;font-size:14px}
+html[data-play-layout="tablet"] #bar{gap:12px;padding:8px 10px}
+html[data-play-layout="tablet"] #hr{height:44px}
+html[data-play-layout="tablet"] body.walk #walkHud :is(b,button){font-size:14px}
+html[data-play-layout="tablet"] body.walk #walkHud button{min-height:48px}
+html[data-play-layout="tablet"] #chimeKeys small{display:none}
+html[data-play-layout="tablet"] #chimeKeys button{min-height:52px}
+html[data-play-layout="tablet"] #lookout{gap:5px}
+html[data-play-layout="tablet"] #lookout button{font-size:14px;min-height:48px}
+html[data-play-layout="tablet"] #lookout #leaveWheel{margin-left:6px;background:#ffffff20}
+@media(max-width:700px){
+ html[data-play-layout="tablet"] #walkChime{bottom:calc(186px + env(safe-area-inset-bottom,0px))}
+ html[data-play-layout="tablet"] #lookout{gap:2px}
+ html[data-play-layout="tablet"] #lookout button{padding-inline:7px;font-size:12px}
+ html[data-play-layout="tablet"] #lookout #leaveWheel{margin-left:2px}
+ html[data-play-layout="tablet"] #bar{gap:6px}
+}
+@media(max-width:480px){
+ html[data-play-layout="tablet"] #lookout button{font-size:11px;padding-inline:5px}
+ html[data-play-layout="tablet"] body.walk #walkHud button{font-size:12px;min-height:44px}
+}
+@media(max-width:375px){html[data-play-layout="tablet"] #lookout button{min-width:0;padding-inline:3px}}
+/* 대사가 끝난 뒤 화면을 돌려도 문장이 카드 안에서 다시 줄을 바꾼다. */
+:is(#voidTxt,#vnTxt) .vsen{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#voidVn .box:has(#tutPrev:not([hidden])),#voidVn .box:has(#voidCard:not(:empty)),#vn .box:has(#vnPrev:not([hidden])){padding-bottom:64px}
+#voidVn .box #tutPrev,#vn .box #vnPrev{min-height:44px;min-width:68px;padding-inline:12px;font-size:14px}
+#voidVn .box .nav,#vn .box .nav{align-items:center}
+#voidVn .box .dots{left:28px;bottom:30px;right:215px;max-width:432px;gap:clamp(2px,.4vw,5px)}
+#voidVn .dots i{flex:1;min-width:0}
+#voidVn .box #voidNext,#vn .box #vnNext{font-size:13px}
+@media(max-width:500px){#voidVn .box .dots{left:14px;right:197px;gap:2px}}
+@media(max-height:740px) and (min-width:720px){
+ #voidVn[data-top] .in{padding-top:clamp(44px,calc(30dvh - 112px),104px)}
+ #voidVn[data-top] .in>img{height:clamp(70px,calc(30dvh - 84px),132px)}
+ #voidVn[data-top] .box{min-height:0;padding-top:16px;padding-bottom:58px}
+ #voidVn[data-top] .box p{line-height:1.4;min-height:0}
+}
+@media(max-height:620px) and (min-width:720px){
+ body:has(#meCoord.tut-up) #tutSpot[data-below="1"] b{left:calc(100% + 16px);top:50%;transform:translateY(-50%)}
+ body:has(#meCoord.tut-up) #tutSpot[data-below="1"] b::after{top:50%;left:0;transform:translate(-100%,-50%);border:8px solid transparent;border-right-color:#ffd84a}
+}
+#info:has(.enter[data-view]){max-height:min(420px,calc(100dvh - var(--barH,64px) - 168px));scroll-padding-bottom:60px}
+#iIsl:not([hidden]):has(.enter[data-view]){display:flex;flex-direction:column;min-width:0;gap:10px}
+#iIsl .enter[data-view]{order:-1;align-self:flex-start;min-height:48px;font-size:15px;margin-top:0}
+#qReward{overflow-y:auto;overscroll-behavior:contain;align-items:safe center;padding-block:12px;box-sizing:border-box}
+#qReward[data-route] .in{gap:12px;width:min(720px,94vw);padding:24px}
+#qReward[data-route] h1{font-size:clamp(24px,3.2vw,34px)}
+#qReward[data-route] p{font-size:16px}
+#qReward[data-route] #qrList{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:10px}
+#qReward[data-route] #qrList .z{margin:0;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;word-break:keep-all;font-size:15px;padding:14px 8px;line-height:1.5}
+#qReward[data-route] .row{margin-top:2px}
+@media(max-width:710px){#qReward[data-route] #qrList{grid-template-columns:1fr}}
+@media(max-height:625px){
+ #qReward[data-route] .in{gap:8px;padding:14px 18px}
+ #qReward[data-route] h1{font-size:clamp(22px,3vw,29px)}
+ #qReward[data-route] #qrList .z{padding:8px;font-size:14px}
+ #qReward[data-route] .go{min-height:48px}
+}
+@media(max-height:480px){
+ #qReward[data-route] .in{max-height:calc(100dvh - 24px);grid-template-rows:auto auto auto minmax(0,1fr) auto}
+ #qReward[data-route] #qrList{overflow-y:auto;overscroll-behavior:contain}
+ #qReward[data-route] #qrS{display:none}
+}
+@media(max-height:720px){
+ #labDlg .room,#caveDlg{align-items:safe center}
+ #labDlg .room{padding-block:12px}
+ #labDlg .in,#caveDlg .in{gap:8px}
+ #caveDlg .in{padding-block:12px}
+ #labDlg :is(h1,p),#caveDlg :is(h1,p){margin:0}
+ #labDlg h1,#caveDlg h1{font-size:26px}
+ #labDlg #lbMons svg{max-height:26dvh}
+ #caveDlg #cvIsl{max-height:26dvh;width:auto;max-width:100%;justify-self:center}
+ #labDlg #lbGo,#caveDlg #cvGo{min-height:46px}
+}
+@media(min-width:865px) and (max-height:750px){
+ #caveDlg .in:has(#cvTest:not([hidden])){width:min(870px,calc(100vw - 170px));padding-block:6px}
+ #caveDlg #cvTest:not([hidden]){display:grid;grid-template-columns:1.18fr 1fr;align-items:start;gap:12px 20px}
+ #caveDlg #cvTest .sets{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #caveDlg #cvTest .device-status{grid-column:1/-1}
+ #caveDlg #cvTest .run{grid-template-columns:minmax(0,1fr);gap:5px}
+ #caveDlg #cvTest .log{grid-column:1;grid-row:auto;max-height:66px}
+ #caveDlg #cvTest>.row{grid-column:1/-1}
+ #caveDlg #cvTest .opts button{padding-block:10px;min-height:48px}
+ #caveDlg #cvTest #cvIsl{width:min(100%,320px);height:auto;max-height:none}
+}
+@media(min-width:850px) and (max-height:670px){
+ #panel:not(.closed):has(.cardsub) .ph{padding:12px 15px}
+ #panel:has(.cardsub) :is(.team,.tabs){padding-top:4px}
+ #panel #list:has(.cardsub){padding-top:3px;scroll-padding-block:8px}
+ #panel #list .ms:has(.cardsub){gap:4px;padding:7px 10px;margin-top:4px}
+ #panel #list .ms:has(.cardsub) .coord{padding-block:2px}
+ #panel #list .capwrap{gap:2px;padding-top:3px}
+ #panel #list .cardsub .urlbox{padding-block:1px}
+ #panel #list .cardsub .urlbox .pre{font-size:12px}
+ #panel #list .cardsub .urlbox input{font:500 14px/1.3 var(--sans)}
+}
+@media(max-height:600px) and (min-width:810px){
+ #yardDlg .room{padding:10px 14px}
+ #yardDlg .in{gap:8px}
+ #yardDlg h1{font-size:26px}
+ #yardDlg .board{width:min(780px,90vw,calc((100dvh - 236px)*1.2));padding:10px}
+ #labDlg #lbMons{gap:14px}
+ #labDlg #lbMons>section{padding:10px}
+ #labDlg .in>p,#caveDlg .in>p{max-width:76ch}
+}
+
 </style>
 
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('intro');</script>
@@ -927,6 +1082,7 @@ body.scenic #stage canvas:active{cursor:grabbing!important}
     <button id="openWheel" type="button" hidden>관람차</button>
     <button id="lWalk" class="island-only" type="button" hidden>미션 시작하기</button>
     <button id="bBtn" class="erica-only" type="button" aria-pressed="false">현황</button>
+    <button type="button" id="mapLayout" class="playLayoutBtn" aria-label="화면 설정" aria-haspopup="dialog" aria-controls="playLayoutDlg"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M17 6V5a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8M5 20h6M8 16v4"/><rect x="14" y="9" width="8" height="12" rx="1.7"/><path d="M17.5 18h1"/></svg><span>화면</span></button>
     <button id="lFull" type="button" aria-pressed="false">전체 화면</button>
   </div>
 </div>
@@ -958,7 +1114,7 @@ body.scenic #stage canvas:active{cursor:grabbing!important}
   <button type="button" class="skip" id="wpSkip">나중에</button>
 </div></div>
 <div id="heroPick" role="dialog" aria-modal="true" aria-labelledby="hpT"><div class="in"><h2 id="hpT">누구로 탐험할까요?</h2><div class="who" id="hpWho"></div><div class="view" id="hpView" role="group" aria-label="시점" hidden></div><button type="button" class="go" id="hpGo">시작</button></div></div>
-<section id="walkHud" class="glass" hidden aria-live="polite"><div><small>EXPLORE</small><b id="walkName"></b></div><button type="button" id="walkHelp" aria-label="조작법" title="조작법" aria-expanded="false" aria-controls="walkHint">?</button><span class="hint" id="walkHint" hidden></span><button type="button" id="walkWho" hidden>캐릭터</button><button type="button" id="walkTeam" hidden>조 고르기</button><button type="button" id="walkX">나가기</button></section>
+<section id="walkHud" class="glass" hidden aria-live="polite"><div><small>EXPLORE</small><b id="walkName"></b></div><button type="button" id="walkLayout" class="playLayoutBtn" aria-label="화면 설정" aria-haspopup="dialog" aria-controls="playLayoutDlg"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M17 6V5a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8M5 20h6M8 16v4"/><rect x="14" y="9" width="8" height="12" rx="1.7"/><path d="M17.5 18h1"/></svg></button><button type="button" id="walkHelp" aria-label="조작법" title="조작법" aria-expanded="false" aria-controls="walkHint">?</button><span class="hint" id="walkHint" hidden></span><button type="button" id="walkWho" hidden>캐릭터</button><button type="button" id="walkTeam" hidden>조 고르기</button><button type="button" id="walkX">나가기</button></section>
 <div id="walkPad" hidden aria-hidden="true"><i></i></div><button type="button" id="walkRun" hidden aria-pressed="false" aria-label="달리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg>RUN</button><button type="button" id="walkJump" hidden aria-label="점프"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>JUMP</button>
 <div id="miniBox" hidden><div class="dots" id="miniDots"></div><button type="button" id="miniGo">찍기</button><button type="button" id="miniDone" class="alt" hidden>완료</button></div><div id="flash"></div>
 <div id="yardDlg" role="dialog" aria-modal="true" aria-labelledby="ydT"><div class="room"><i class="lamp"></i><div class="in"><small>MAINTENANCE · SPARE BREAKER</small><h1 id="ydT">예비 배전선</h1><p id="ydP">칸을 눌러 돌리세요. 발전기에서 모든 칸까지 선이 이어지면 선로에 불이 들어옵니다.</p><div class="board" id="ydBoard"></div><p id="ydSuccess" role="status" hidden><b>전력 복구 완료</b><span>섬 전체의 놀이기구와 조명에 전원이 들어왔어요</span></p><button type="button" class="go" id="ydContinue" hidden>Space ▸ 계속</button><div class="row"><span class="lamps" id="ydLamps"></span><button type="button" class="later" id="ydLeave">나가기</button><button type="button" class="later" id="ydMix">다시 섞기</button></div></div></div></div><div id="rideDlg" role="dialog" aria-modal="true" aria-labelledby="rdT2"><div class="in"><small class="k">ISLAND EXPRESS · HOW TO</small><h1 id="rdT2">아일랜드 익스프레스에서 네 좌표를 확보해요</h1><ol><li><i>1</i><b>열차가 섬을 한 바퀴 돌아요</b><span>열차를 타고 이동하며 남은 촬영 좌표를 확인해요. 열차는 저절로 달려요.</span></li><li><i>2</i><b>노선의 표시 지점 네 곳을 확인해요</b><span>표시 지점에서 좌표 카드를 받아요. 캠퍼스 두 곳과 섬 두 곳의 좌표예요.</span></li><li><i>3</i><b>열차가 고리 안에 있을 때 「좌표 확인」을 꾹</b><span>버튼이 차면 좌표 확보 완료. 놓쳤다면 다음 바퀴에 다시 확인해요. 실제 기록은 내려서 그 자리에서 찍어요.</span></li></ol><div class="demo" aria-hidden="true"><div class="cap"><span>고리 밖 · 아직 흐려요, 기다리기</span><span>고리 안 · 지금 「좌표 확인」을 꾹!</span><span>좌표 확보 ✓</span></div><div class="rail"></div><div class="ring"></div><div class="tr"></div><div class="btn"><b>좌표 확인</b></div></div><p class="sub">네 좌표를 모두 확보하면 역으로 돌아와요. 좌표만 얻었을 때는 기록 수가 늘지 않아요.</p><button type="button" id="rideGo">출발 · 한 바퀴 돌기</button></div></div>
@@ -976,7 +1132,28 @@ body.scenic #stage canvas:active{cursor:grabbing!important}
   <small>DOROLAND · CHAPTER 5</small><h2 id="tpT">몇 조인가요?</h2>
   <div class="grid" id="tpGrid"></div>
   <button type="button" class="skip" id="tpSkip">섬 탐험하기 <span>(미션 진행 X)</span></button>
+  <div id="teamLayout" class="playLayoutField" role="radiogroup" aria-labelledby="teamLayoutLabel">
+    <header><strong id="teamLayoutLabel">화면 설정</strong><output aria-live="polite"></output></header>
+    <div class="choices">
+      <label><input type="radio" name="teamLayoutMode" value="auto" checked><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 21h8M12 18v3m-4-10 2.7 2.5L16 8"/></svg>자동 감지</span></label>
+      <label><input type="radio" name="teamLayoutMode" value="tablet"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="4.5" y="2" width="15" height="20" rx="2.8"/><path d="M11 18.5h2"/></svg>태블릿</span></label>
+      <label><input type="radio" name="teamLayoutMode" value="laptop"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M4 16l-2 3a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1l-2-3M10 16h4"/></svg>노트북</span></label>
+    </div>
+  </div>
 </div></div>
+<dialog id="playLayoutDlg" aria-labelledby="playLayoutOptsLabel">
+<div class="layoutBox">
+  <div id="playLayoutOpts" class="playLayoutField" role="radiogroup" aria-labelledby="playLayoutOptsLabel">
+    <header><strong id="playLayoutOptsLabel">화면 설정</strong><output aria-live="polite"></output></header>
+    <div class="choices">
+      <label><input type="radio" name="playLayoutOptsMode" value="auto" checked><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 21h8M12 18v3m-4-10 2.7 2.5L16 8"/></svg>자동 감지</span></label>
+      <label><input type="radio" name="playLayoutOptsMode" value="tablet"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="4.5" y="2" width="15" height="20" rx="2.8"/><path d="M11 18.5h2"/></svg>태블릿</span></label>
+      <label><input type="radio" name="playLayoutOptsMode" value="laptop"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M4 16l-2 3a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1l-2-3M10 16h4"/></svg>노트북</span></label>
+    </div>
+  </div>
+  <button type="button" id="playLayoutClose">닫기</button>
+</div>
+</dialog>
 <section id="adminDlg" hidden aria-label="관리자">
   <div class="ah"><div><h2>보이드의 기록 관리자</h2></div><div class="acts" id="adminActs"></div><div class="acts"><button type="button" class="mini danger" data-aact="reset">전체 초기화</button><button type="button" class="mini" data-aact="logout">관리자 종료</button><button type="button" class="x" id="adminX">지도로 돌아가기</button></div></div>
   <div class="scroll" id="adminBody"></div>
@@ -1093,6 +1270,116 @@ const IOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.userAgent.in
 if(PHONE) document.documentElement.classList.add('phone');
 const phoneUI = ()=> matchMedia('(max-width:600px),(max-height:480px)').matches;   // the phone layout: narrow, or a landscape phone
 const $ = id => document.getElementById(id);
+// 화면 배치는 기기 등록과 렌더링 품질에 영향을 주지 않는다.
+const layoutKey = 'doroland-ch5-layout';
+const layoutPointer = matchMedia('(pointer: coarse)');
+const layoutMouse = matchMedia('(pointer: fine) and (hover: hover)');
+const layoutNames = {tablet:'태블릿', laptop:'노트북'};
+function layoutRead(){
+  try {
+    const v = localStorage.getItem(layoutKey);
+    if(v === 'tablet' || v === 'laptop') return v;
+  } catch {}
+  return 'auto';
+}
+let layoutPref = layoutRead();
+function layoutDetected(){
+  if(layoutPointer.matches) return 'tablet';
+  if(layoutMouse.matches) return 'laptop';
+  return navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 1200 ? 'tablet' : 'laptop';
+}
+function layoutResolve(){
+  return layoutPref === 'auto' ? layoutDetected() : layoutPref;
+}
+document.documentElement.dataset.playLayout = layoutResolve();
+function tabletUI(){ return document.documentElement.dataset.playLayout === 'tablet'; }
+function walkGuide(){
+  return tabletUI() ? '패드로 걷기 · 끝까지 밀면 달리기 · 화면 끌어 둘러보기' : '방향키로 걷기 · Shift 달리기 · Space 점프 · 화면 끌어 둘러보기';
+}
+function wireLayout(){
+  const dlg = $('playLayoutDlg'), root = document.documentElement;
+  const groups = [$('teamLayout'), $('playLayoutOpts')];
+  const buttons = [$('mapLayout'), $('walkLayout')];
+  let saved = true;
+  function update(){
+    const old = root.dataset.playLayout, mode = layoutResolve();
+    root.dataset.playLayout = mode;
+    if(old !== mode){
+      releaseControls();
+      if(phoneUI()) closePanel();
+      if(!phoneUI() && !document.body.classList.contains('sheet')){
+        let hasPref=false;
+        try{ hasPref=!!localStorage.getItem('void-board'); }catch{}
+        if(!hasPref) setBoard(!tabletUI(),false);
+      }
+      if(!CTRL) $('ctrlCard')?.remove();
+    }
+    const desc = layoutNames[mode] + ' · ' + (tabletUI() ? '터치 조작' : '키보드와 마우스');
+    for(const group of groups){
+      for(const input of group.querySelectorAll('input')) input.checked = input.value === layoutPref;
+      group.querySelector('output').textContent = desc + (saved ? '' : ' · 이번 화면만 적용');
+    }
+    for(const b of buttons){
+      b.title = '화면 설정 · ' + desc;
+      b.setAttribute('aria-label', b.title);
+    }
+    $('walkHint').textContent = walkGuide();
+    for(const id of ['voidNext','vnNext','ydContinue','rdNext']){
+      $(id).textContent = (tabletUI() ? '탭' : 'Space') + ' ▸ ' + (id.endsWith('Next') && id!=='rdNext' ? '다음' : '계속');
+    }
+    syncRailHint();
+    if(chase && !chase.far) $('qhHint').textContent = chaseHint();
+    if(questLive?.ask) $('qhHint').textContent = tabletUI() ? '「네이티를 찾았다!」를 눌러요' : 'Space를 눌러요';
+  }
+  function releaseControls(){
+    for(const k in WALK_KEYS) delete WALK_KEYS[k];
+    if(walk) walk.drag = null;
+    const pad=$('walkPad');
+    if(walkPad.id!=null && pad.hasPointerCapture(walkPad.id)) pad.releasePointerCapture(walkPad.id);
+    Object.assign(walkPad,{id:null,dx:0,dz:0,run:false,lock:false});
+    pad.querySelector('i').style.transform = '';
+    pad.classList.remove('run');
+    $('walkRun').setAttribute('aria-pressed','false');
+  }
+  for(const group of groups){
+    group.addEventListener('change', e=>{
+      if(!e.target.matches('input[type=radio]')) return;
+      layoutPref=e.target.value;
+      try{ localStorage.setItem(layoutKey,layoutPref); saved=true; }catch{ saved=false; }
+      update();
+    });
+  }
+  // 모달이 열려도 기존 관리자·음량 버튼과 키보드 조작을 유지한다.
+  const utility = [$('sndBtn'), $('adminBtn')];
+  const anchor = document.createComment('sound and admin');
+  utility[0].before(anchor);
+  dlg.addEventListener('close', ()=>{
+    if(!dlg.open) anchor.after(...utility);
+  });
+  for(const b of buttons) b.addEventListener('click', e=>{
+    e.stopPropagation();
+    releaseControls();
+    dlg.append(...utility);
+    dlg.showModal();
+    dlg.querySelector('input:checked').focus({preventScroll:true});
+  });
+  dlg.addEventListener('click', e=>{
+    if(e.target===dlg || e.target.closest('#playLayoutClose')) dlg.close();
+  });
+  for(const mq of [layoutPointer,layoutMouse]) mq.addEventListener('change',()=>{ if(layoutPref==='auto') update(); });
+  addEventListener('storage', e=>{
+    if(e.key===layoutKey || e.key===null){ layoutPref=layoutRead(); update(); }
+  });
+  update();
+}
+// 방향키로 배치를 바꾸거나 Esc로 설정을 닫을 때 걷기와 대사가 반응하지 않게 한다.
+addEventListener('keydown', e=>{
+  if($('playLayoutDlg').open || e.target.closest?.('.playLayoutField') ||
+      (e.target.closest?.('.playLayoutBtn') && (e.code==='Enter' || e.code==='Space'))){
+    e.stopImmediatePropagation();
+  }
+},true);
+
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tok = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const col = name => new THREE.Color(tok(name));
@@ -2715,6 +3002,7 @@ function askPw(msg){ return new Promise(res=>{ const old = document.getElementBy
 /* while the password dialog is open every key belongs to it: the page's own key handlers (dialogue Space/Enter, walking, games) are registered after this one and would swallow Enter and letters */
 ['keydown', 'keyup', 'keypress'].forEach(t=> addEventListener(t, e=>{ const d = document.getElementById('pwDlg'); if(!d) return; e.stopImmediatePropagation(); if(t === 'keydown' && e.key === 'Escape'){ e.preventDefault(); d._close(); } }, true));
 $('adminBtn').onclick = async ()=>{
+  if($('playLayoutDlg').open) $('playLayoutDlg').close();
   if(LOCAL){ toast('서버에 올라간 페이지에서만 쓸 수 있습니다'); return; }
   const key = ADMIN_KEY || (await askPw('관리자 비밀번호'))?.trim();
   if(!key)return;
@@ -2886,7 +3174,7 @@ if(IOS || !document.documentElement.requestFullscreen) $('lFull').hidden = true;
 /* 2026-11-25 (user): children start in full screen. Browsers allow it only from a tap or a key, so the first one (the opening cover takes a tap anyway) asks for it.
    pointerup, not pointerdown: a touch press does not count as a user gesture until it is released */
 if(!IOS && document.documentElement.requestFullscreen && !/[?&](view=screen|admin=1)/.test(location.search)){
-  const fsFirst = e=>{ if(e.type === 'keydown' && e.key === 'Escape') return; removeEventListener('pointerup', fsFirst, true); removeEventListener('keydown', fsFirst, true);
+  const fsFirst = e=>{ if(e.target.closest?.('.playLayoutField,.playLayoutBtn,#playLayoutDlg')) return; if(e.type === 'keydown' && e.key === 'Escape') return; removeEventListener('pointerup', fsFirst, true); removeEventListener('keydown', fsFirst, true);
     if(!document.fullscreenElement) document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{}); };
   addEventListener('pointerup', fsFirst, true); addEventListener('keydown', fsFirst, true); }
 // fold / unfold the two side panels (tablets were mostly covered by them); the choice is remembered on this device
@@ -2902,7 +3190,7 @@ $('bBtn').onclick = ()=> setSheet(!document.body.classList.contains('sheet'));
 $('bMin').addEventListener('click', ()=>{ if(document.body.classList.contains('sheet')) setSheet(false); });
 { let pv = null, bv = null; try{ pv = localStorage.getItem('void-panel'); bv = localStorage.getItem('void-board'); }catch(e){}
   if(phoneUI()) closePanel(); else if(pv) setPanel(pv === 'open', false);
-  if(bv) setBoard(bv === 'open', false); }
+  if(bv) setBoard(bv === 'open', false); else if(tabletUI() && !phoneUI()) setBoard(false,false); }
 
 // ---------- labels & markers ----------
 const LBL = $('labels');
@@ -16062,7 +16350,7 @@ function startWalk(name){
   fly = null; if(follow) setFollow(false); hovered = -1; renderer.domElement.style.cursor = '';
   camera.near = 0.2; camera.fov = 68; camera.updateProjectionMatrix(); controls.enabled = false;
   document.body.classList.add('walk'); $('walkName').textContent = name === PAIR ? '제로·리코' : name; $('walkWho').hidden = true; $('walkHud').setAttribute('aria-label', `${name} 시점`);
-  $('walkHint').textContent = matchMedia('(pointer:coarse)').matches ? '패드로 걷기 · 끝까지 밀면 달리기 · 화면 끌어 둘러보기' : '방향키로 걷기 · Shift 달리기 · Space 점프 · 화면 끌어 둘러보기';
+  $('walkHint').textContent = walkGuide();
   $('walkHint').hidden = true; $('walkHelp').setAttribute('aria-expanded', 'false');
   $('walkHud').hidden = false; $('walkPad').hidden = false; markers.forEach(mk=> mk.el.style.display = 'none'); placeQuestHud();
   if(phoneUI()) closePanel();
@@ -16398,7 +16686,7 @@ function vnNext(){
   $('vn').dataset.typing = '1'; const vnTotal = dlShow(p, L.text, 0); SND.tf = ({'자일로':340, '코덱스':235, '리코':640, '제로':500, '네이티':880})[L.who] || 520; vn.typing = setInterval(()=>{ k++; if(!L.nar && k % 3 === 1) sfx('type'); dlShow(p, L.text, k); if(k >= vnTotal){ clearInterval(vn.typing); vn.typing = null; delete $('vn').dataset.typing; } }, 26);
 }
 $('vn').addEventListener('click', e=>{ e.stopPropagation(); if(e.target.closest('#vnPrev')){ if(e.detail) $('vnPrev').blur(); if(vn && vn.i > 0){ if(vn.typing) clearInterval(vn.typing); vn.typing = null; vn.i -= 2; vnNext(); } return; } if(e.target.closest('#vnSkip')){ if(vn){ if(vn.typing) clearInterval(vn.typing); vn.i = vn.lines.length - 1; vn.typing = null; vnNext(); } return; } vnNext(); });
-$('vnNext').textContent = matchMedia('(pointer:coarse)').matches ? '탭 ▸ 다음' : 'Space ▸ 다음';
+$('vnNext').textContent = tabletUI() ? '탭 ▸ 다음' : 'Space ▸ 다음';
 document.addEventListener('keydown', e=>{ if(vn && (e.code === 'Space' || e.code === 'Enter')){ if(e.code === 'Enter' && e.target && e.target.closest && e.target.closest('#vnPrev,#vnSkip')) return; e.preventDefault(); vnNext(); } }, true);
 const QUEST_INTRO={q1:()=>STORY.q1intro,q2:()=>STORY.q2intro,q4:()=>STORY.vikIntro,q5:()=>STORY.deviceIntro,q3:()=>STORY.q3intro};
 const QUEST_FOUND={q1:()=>STORY.q1found,q2:()=>STORY.q2found,q4:()=>STORY.vikFound,q5:()=>STORY.deviceFound,q3:()=>STORY.q3found};
@@ -16412,9 +16700,12 @@ function miniLoad(){ try{ const o = JSON.parse(localStorage.getItem(MINI_KEY()) 
 function miniSave(step, patch){ if(!questLive) return; const cur = miniLoad(), o = Object.assign(cur && cur.q === questLive.id ? cur : {q:questLive.id}, {step}, patch || {}); if(walk && !walk.ride) o.pos = [walk.x, walk.z, walk.yaw, walk.pitch]; o.t = Date.now(); try{ localStorage.setItem(MINI_KEY(), JSON.stringify(o)); }catch(e){} }
 function miniSavePos(){ const cur = miniLoad(); if(!cur || !questLive || cur.q !== questLive.id || !walk || walk.ride) return; cur.pos = [walk.x, walk.z, walk.yaw, walk.pitch]; try{ localStorage.setItem(MINI_KEY(), JSON.stringify(cur)); }catch(e){} }
 function miniForget(){ try{ localStorage.removeItem(MINI_KEY()); }catch(e){} }
-const TAP_DET = COARSE ? '화면의 「탐지」 버튼을 손가락으로 한 번 눌러 줘.' : '「탐지」를 한 번 눌러 줘.';   /* tablets: the button on the screen is tapped (user, 2026-12-08) */
-if(COARSE) STORY.remRail[1].text = '화면에 ‘지금!’이 뜨면 ' + TAP_DET;
-const STEP_LINE = {rail:'아일랜드 익스프레스를 타고 돌면서 찾자. 화면에 ‘지금!’이 뜨면 ' + TAP_DET, vik:'우리 조가 만든 바이킹 모델을 올려 줘.', hunt:'빨간 원 안으로 가 봐. 내 신호 소리가 빨라지는 쪽에 잔재가 있어.', mid:'관람차 아래 연구실로 가자.', 'device-return':'연구실로 돌아가서 흐름을 다시 확인하자.', found:'찾았던 자리에서 이어서 하자.', yard:'정비동 문으로 가자. 예비 배전선을 이어야 해.', station:'아일랜드 익스프레스 역으로 가자.', record:'네이티와 함께 연구실로 가자.', lab:'관람차 아래 연구실로 가자.', cave:'동굴로 들어가자.'};
+const tapDetection = ()=>tabletUI() ? '화면의 「탐지」 버튼을 손가락으로 한 번 눌러 줘.' : '「탐지」를 한 번 눌러 줘.';
+const remRailDefault = STORY.remRail[1].text;
+function syncRailHint(){
+  STORY.remRail[1].text = tabletUI() ? '화면에 ‘지금!’이 뜨면 ' + tapDetection() : remRailDefault;
+}
+const STEP_LINE = {get rail(){return '아일랜드 익스프레스를 타고 돌면서 찾자. 화면에 ‘지금!’이 뜨면 ' + tapDetection();}, vik:'우리 조가 만든 바이킹 모델을 올려 줘.', hunt:'빨간 원 안으로 가 봐. 내 신호 소리가 빨라지는 쪽에 잔재가 있어.', mid:'관람차 아래 연구실로 가자.', 'device-return':'연구실로 돌아가서 흐름을 다시 확인하자.', found:'찾았던 자리에서 이어서 하자.', yard:'정비동 문으로 가자. 예비 배전선을 이어야 해.', station:'아일랜드 익스프레스 역으로 가자.', record:'네이티와 함께 연구실로 가자.', lab:'관람차 아래 연구실로 가자.', cave:'동굴로 들어가자.'};
 // put the walker back where the mission was left and jump straight to its step (the intro and the finding are already done)
 function miniResume(q, cp){ const w = walk; if(!w) return false;
   if(cp.pos && !walkBlocked(cp.pos[0], cp.pos[1])){ w.x = cp.pos[0]; w.z = cp.pos[1]; if(cp.pos[2] != null) w.yaw = cp.pos[2]; if(Number.isFinite(cp.pos[3])) w.pitch=cp.pos[3]; w.snap=true; }
@@ -16472,7 +16763,7 @@ function missionCard(q0, ov){ if(MCARD_SKIP && !ov){ MCARD_SKIP = false; if(q0.i
   let el = $('missionCard'); if(!el){ el = document.createElement('div'); el.id = 'missionCard'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'mcT');
     el.innerHTML = '<div class="in"><div class="face"><b id="mcNo"></b><img id="mcWho" alt=""></div><div class="body"><small id="mcN"></small><h1 id="mcT"></h1><p id="mcH"></p><button type="button" id="mcGo"></button></div></div>'; document.body.appendChild(el); el.addEventListener('click', e=>{ e.stopPropagation(); if(e.target.closest('#mcGo') && MCARD) MCARD(); }); }
   $('mcN').textContent = `MISSION ${QUESTS.indexOf(q0) + 1}`; $('mcNo').textContent = QUESTS.indexOf(q0) + 1; const C = (ov && ov.card) || MCARDS[q0.id]; $('mcWho').src = `img/chars/${(C && C.who) || MCARD_WHO[q.id] || 'void'}.png?v=20261028c`;
-  if(C){ $('mcT').className = 'two'; $('mcT').innerHTML = `<span class="sit">${esc(C.sit)}</span><span class="act">${esc(C.act)}</span>`; $('mcH').textContent = C.hint ? '위치 : ' + C.hint : ''; } else { $('mcT').className = ''; $('mcT').textContent = q.title0 || q.title; $('mcH').textContent = q.hint ? (q.plain ? q.hint : '위치 : ' + q.hint) : ''; } $('mcGo').textContent = (q.go || '미션 시작') + (matchMedia('(pointer:coarse)').matches ? '' : ' · Space'); if(q.label) $('mcN').textContent = q.label; $('mcN').classList.toggle('ko', /[가-힣]/.test($('mcN').textContent));
+  if(C){ $('mcT').className = 'two'; $('mcT').innerHTML = `<span class="sit">${esc(C.sit)}</span><span class="act">${esc(C.act)}</span>`; $('mcH').textContent = C.hint ? '위치 : ' + C.hint : ''; } else { $('mcT').className = ''; $('mcT').textContent = q.title0 || q.title; $('mcH').textContent = q.hint ? (q.plain ? q.hint : '위치 : ' + q.hint) : ''; } $('mcGo').textContent = (q.go || '미션 시작') + (tabletUI() ? '' : ' · Space'); if(q.label) $('mcN').textContent = q.label; $('mcN').classList.toggle('ko', /[가-힣]/.test($('mcN').textContent));
   for(const k in WALK_KEYS) delete WALK_KEYS[k]; delete el.dataset.on; void el.offsetWidth; el.dataset.on = '1'; sfx('open'); const at = performance.now();
   return new Promise(r=>{ MCARD_R = ()=>{ MCARD_R = null; r(); }; MCARD = ()=>{ if(performance.now() - at < 700) return; MCARD = null; delete el.dataset.on; sfx('tap'); MCARD_R && MCARD_R(); }; setTimeout(()=>{ try{ $('mcGo').focus(); }catch(e){} }, 60); }); }
 addEventListener('keydown', e=>{ if(!MCARD) return; e.preventDefault(); e.stopImmediatePropagation(); if((e.code === 'Space' || e.code === 'Enter') && !e.repeat) MCARD(); }, true);
@@ -16482,7 +16773,7 @@ const CTRL_ROWS = [['`','1','2','3','4','5','6','7','8','9','0','-','=',['←',2
 function ctrlKb(){ const WK = ['W','A','S','D','◀','▶']; return '<div class="kb" aria-hidden="true">' + CTRL_ROWS.map(r=> '<div class="row">' + r.map(c=>{ const t = Array.isArray(c) ? c[0] : c, u = Array.isArray(c) ? c[1] : 1; if(t === 'UD') return '<div class="stack"><div class="k half walk">▲</div><div class="k half walk">▼</div></div>'; return `<div class="k${WK.includes(t) ? ' walk' : t === 'Shift' ? ' run' : ''}" style="--u:${u}">${t === 'Space' ? '' : esc(t)}</div>`; }).join('') + '</div>').join('') + '</div>'; }
 function ctrlCard(force){ let auto = false, seen = false; try{ auto = !!navigator.webdriver && !localStorage.getItem('void-card-test'); seen = !!localStorage.getItem('void-ctrl-seen'); }catch(e){} if(ffOn() || auto || CTRL || !walk || walk.ride || (!force && seen)) return;
   if(vn || MCARD){ setTimeout(()=>{ if(walk) ctrlCard(force); }, 400); return; }
-  let el = $('ctrlCard'); if(!el){ const touch = matchMedia('(pointer:coarse)').matches; el = document.createElement('div'); el.id = 'ctrlCard'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ccT');
+  let el = $('ctrlCard'); if(el && !!el.querySelector('.tab')!==tabletUI()){ el.remove(); el=null; } if(!el){ const touch = tabletUI(); el = document.createElement('div'); el.id = 'ctrlCard'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ccT');
     el.innerHTML = '<div class="in"><h1 id="ccT">이렇게 움직여요</h1>' + (touch ? '<div class="tab" aria-hidden="true"><div class="pad"><i></i></div><span class="tag a">밀어서 걷기</span><i class="swipe"></i><span class="tag b">화면을 끌어 둘러보기</span></div><div class="legend"><span><i class="c"></i>걷기 <em>왼쪽 아래 동그라미 밀기</em></span><span>달리기 <em>끝까지 밀기</em></span></div><button type="button" id="ccGo">알겠어요</button>' : ctrlKb() + '<div class="legend"><span><i class="c"></i>걷기 <em>W A S D 또는 방향키</em></span><span><i class="y"></i>달리기 <em>Shift와 함께</em></span><span>둘러보기 <em>마우스로 화면 끌기</em></span></div><button type="button" id="ccGo">알겠어요 · Space</button>') + '</div>';
     document.body.appendChild(el); el.addEventListener('click', e=>{ e.stopPropagation(); if(e.target.closest('#ccGo') && CTRL) CTRL(); }); }
   try{ localStorage.setItem('void-ctrl-seen', '1'); }catch(e){}
@@ -16490,7 +16781,7 @@ function ctrlCard(force){ let auto = false, seen = false; try{ auto = !!navigato
   CTRL = ()=>{ if(performance.now() - at < 700) return; CTRL = null; delete el.dataset.on; sfx('tap'); }; setTimeout(()=>{ try{ $('ccGo').focus(); }catch(e){} }, 60); }
 addEventListener('keydown', e=>{ if(!CTRL) return; e.preventDefault(); e.stopImmediatePropagation(); if((e.code === 'Space' || e.code === 'Enter') && !e.repeat) CTRL(); }, true);
 window.__ctrl = ()=> !!CTRL;
-function natyAsk(q, on){ if(!!q.ask === on) return; q.ask = on; if(on){ miniGo.textContent = '네이티를 찾았다!'; miniGo.disabled = false; miniGo.classList.remove('hot'); miniDoneBtn.hidden = true; miniDots.innerHTML = ''; miniBox.hidden = false; $('qhHint').textContent = matchMedia('(pointer:coarse)').matches ? '「네이티를 찾았다!」를 눌러요' : 'Space를 눌러요'; sfx('open'); } else { miniBox.hidden = true; $('qhHint').textContent = '검붉은 연기가 피어오르는 곳까지 가기'; } }
+function natyAsk(q, on){ if(!!q.ask === on) return; q.ask = on; if(on){ miniGo.textContent = '네이티를 찾았다!'; miniGo.disabled = false; miniGo.classList.remove('hot'); miniDoneBtn.hidden = true; miniDots.innerHTML = ''; miniBox.hidden = false; $('qhHint').textContent = tabletUI() ? '「네이티를 찾았다!」를 눌러요' : 'Space를 눌러요'; sfx('open'); } else { miniBox.hidden = true; $('qhHint').textContent = '검붉은 연기가 피어오르는 곳까지 가기'; } }
 function natyTalk(){ const q = questLive; if(!q || !q.ask || q.found || mini || vn || !walk) return false; q.ask = false; q.talk = true; miniBox.hidden = true; sfx('tap'); questTick(); return true; }
 addEventListener('keydown', e=>{ if(e.code !== 'Space' || e.repeat || !questLive || !questLive.ask) return; if(e.target.matches && e.target.matches('input,textarea,select')) return; if(natyTalk()){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 // Separate the shot of the arch from the chase start at the hedge.
@@ -16752,7 +17043,7 @@ function flowHeld(){ try{ return !ADMIN_KEY && !!walk && !!questLive && !questDo
 function voidSay(text, ms=5200, pose='say', own){ voidLast = text; if(tutStep >= 0 && tutStep < 99) return; if(voidWait) return; if(!own && flowHeld()) return; voidShow(text, pose, ms); }
 let voidWait = null;
 function voidAsk(text, pose='say'){ voidLast = text; if(ffOn()) return Promise.resolve(); voidShow(text, pose, 0); return new Promise(r=>{ voidWait = r; }); }   // nothing moves until the child advances the line
-$('voidNext').textContent = matchMedia('(pointer:coarse)').matches ? '탭 ▸ 다음' : 'Space ▸ 다음'; $('ydContinue').textContent = matchMedia('(pointer:coarse)').matches ? '탭 ▸ 계속' : 'Space ▸ 계속';
+$('voidNext').textContent = tabletUI() ? '탭 ▸ 다음' : 'Space ▸ 다음'; $('ydContinue').textContent = tabletUI() ? '탭 ▸ 계속' : 'Space ▸ 계속';
 $('voidVn').addEventListener('click', e=>{ e.stopPropagation(); if(e.target.closest('#tutSkip')){ tutEnd(); return; }
   if(e.target.closest('#tutPrev')){ if(tutStep > 0 && tutStep < 99){ tutStep--; tutShow(); return; }
     const i = voidView < 0 ? voidHist.length - 2 : voidView - 1; if(i < 0) return; voidView = i; if(voidTyping){ clearInterval(voidTyping); voidTyping = null; } dlShow($('voidTxt'), voidHist[i], 1e9); $('voidNext').hidden = false; $('tutPrev').hidden = i === 0; return; }
@@ -16818,7 +17109,7 @@ function activityHelp(q){
   if(step==='maze')return '이 미로 어딘가에 네이티가 있을지도 몰라. 한가운데까지 가 보자.';
   return '네이티가 사라졌어. 네이티가 흩어지는 건 일루아가 흔들린다는 뜻이야. 정문 동쪽 길부터 찾아보자.';
  }
- if(q.id==='q5')return step==='device-return'?'잔재 세 개를 모두 없앴어. 시뮬레이션을 다시 돌려 보자.':(step==='hunt'||step==='rail')?`아일랜드 익스프레스를 타고 돌면서 찾자. 화면에 ‘지금!’이 뜨면 ${TAP_DET} 지금 ${3-((m?.got||cp?.got||[]).length)}개 남았어.`:'관람차 아래 연구실로 가자. 지금까지 모은 기록으로 일루아의 흐름을 분석해 볼 거야.';
+ if(q.id==='q5')return step==='device-return'?'잔재 세 개를 모두 없앴어. 시뮬레이션을 다시 돌려 보자.':(step==='hunt'||step==='rail')?`아일랜드 익스프레스를 타고 돌면서 찾자. 화면에 ‘지금!’이 뜨면 ${tapDetection()} 지금 ${3-((m?.got||cp?.got||[]).length)}개 남았어.`:'관람차 아래 연구실로 가자. 지금까지 모은 기록으로 일루아의 흐름을 분석해 볼 거야.';
  if(q.id==='q4')return step==='vik'?'우리 조가 만든 바이킹 모델을 올려 줘.':'바이킹 공사장으로 가자. 자일로가 기다리고 있어.';
  if(step==='cave')return '내 불빛으로 벽을 비춰 봐. 닳아서 비어 있는 장면이 아직 남아 있어.';
  return '누락된 내용을 모두 채웠어. 환원하기 전에 코덱스를 만나러 동굴로 가자.';
@@ -16904,7 +17195,7 @@ function stageAt(zoneId, cast, ms=1600){
 let rdWait = null;
 function recDone(n){ const z = campusZone(n), k = Math.max(1, recordCount()); $('rdK').textContent = `RECORD RESTORED`; $('rdT').textContent = `캠퍼스 기록 ${n} 수집 완료`; $('rdP').textContent = z && z.place ? `${z.name}의 누락된 기록을 채웠습니다.` : `${n}번째 캠퍼스 기록을 채웠습니다.`;
   $('rdCells').innerHTML = Array.from({length:3}, (_, i)=> `<i class="${i < k ? 'ok' : ''}${i === k - 1 ? ' now' : ''}"></i>`).join('') + `<b>확보한 기록 ${k} / 3</b>`;
-  $('rdNext').textContent = matchMedia('(pointer:coarse)').matches ? '탭 ▸ 계속' : 'Space ▸ 계속'; $('recDone').dataset.on = '1'; sfx('clear');
+  $('rdNext').textContent = tabletUI() ? '탭 ▸ 계속' : 'Space ▸ 계속'; $('recDone').dataset.on = '1'; sfx('clear');
   const p = new Promise(r=>{ rdWait = ()=>{ rdWait = null; delete $('recDone').dataset.on; r(); }; }); if(ffOn()) rdWait(); return p; }
 $('recDone').addEventListener('click', e=>{ e.stopPropagation(); if(rdWait && performance.now() - rdShownAt > 900) rdWait(); });
 let rdShownAt = 0; new MutationObserver(()=>{ if($('recDone').dataset.on) rdShownAt = performance.now(); }).observe($('recDone'), {attributes:true, attributeFilter:['data-on']});
@@ -17098,7 +17389,8 @@ function chaseBegin(q){ const w = walk; if(!w) return; const R = chasePath(); q.
   w.x = p0[0]; w.z = p0[1]; w.yaw = Math.atan2(ahead[0] - p0[0], ahead[1] - p0[1]); w.pitch = -0.2; w.snap = true; w.imx = w.imz = 0; w.mates.forEach(m=>{ m.g.userData.fx = null; });
   chase = {q, R, s:CHASE.lead, x:p[0], z:p[1], seg:0, last:performance.now(), over:false, max:0, tries:(chase && chase.q === q ? chase.tries : 0) + 1};
   NATY.userData.run = [p[0], p[1], 3, p[2]]; chaseBig(true); chaseTrailStep(p[0], p[1], true); const f = $('chaseFail'); if(f) f.hidden = true; $('questHud').classList.remove('far');
-  miniHud(3, '네이티를 놓치지 마라', COARSE ? '멀어지면 놓쳐요 · 「달리기」를 누르면 달려요' : '멀어지면 놓쳐요 · Shift를 누르면 달려요'); qPop('네이티를 쫓아라!'); }
+  miniHud(3, '네이티를 놓치지 마라', chaseHint()); qPop('네이티를 쫓아라!'); }
+function chaseHint(){return tabletUI() ? '멀어지면 놓쳐요 · 「달리기」를 누르면 달려요' : '멀어지면 놓쳐요 · Shift를 누르면 달려요';}
 function chaseTick(now){ const c = chase, w = walk; if(!c || !w) return; const dt = Math.min(0.05, Math.max(0, (now - c.last)/1000)); c.last = now; if(c.over || vn || $('voidVn').dataset.on) return;   /* nothing runs while a line covers the screen */
   const gap = Math.hypot(w.x - c.x, w.z - c.z), seg = c.s < c.R.len/3 ? 0 : c.s < c.R.len*2/3 ? 1 : 2; c.max = Math.max(c.max, gap);
   if(seg !== c.seg){ c.seg = seg; sfx('sparkle'); qPop(seg === 1 ? '네이티가 더 빨라졌다!' : '네이티가 또 빨라졌다!'); }
@@ -17106,7 +17398,7 @@ function chaseTick(now){ const c = chase, w = walk; if(!c || !w) return; const d
   else if(gap < CHASE.catchR){ chaseWin(); return; }
   chaseTrailStep(c.x, c.z);
   if(gap > CHASE.lose){ chaseFail(); return; }
-  const far = gap > CHASE.lose*0.7; if(far !== c.far){ c.far = far; $('questHud').classList.toggle('far', far); $('qhHint').textContent = far ? '네이티가 멀어지고 있어요!' : COARSE ? '멀어지면 놓쳐요 · 「달리기」를 누르면 달려요' : '멀어지면 놓쳐요 · Shift를 누르면 달려요'; } }
+  const far = gap > CHASE.lose*0.7; if(far !== c.far){ c.far = far; $('questHud').classList.toggle('far', far); $('qhHint').textContent = far ? '네이티가 멀어지고 있어요!' : chaseHint(); } }
 function chaseFail(){ const c = chase; if(!c || c.over) return; if(!voidWait && $('voidVn').dataset.on)voidHide(); c.over = true; sfx('tap'); $('questHud').classList.remove('far'); for(const k in WALK_KEYS) delete WALK_KEYS[k];
   let el = $('chaseFail'); if(!el){ el = document.createElement('div'); el.id = 'chaseFail'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'chaseFailT');
     el.innerHTML = '<div class="in"><h2 id="chaseFailT">네이티를 놓쳤습니다</h2><p>너무 멀어져서 네이티가 보이지 않습니다.<br>미로 입구에서 다시 따라가세요.</p><button type="button" id="chaseRetry">다시 하기</button><button type="button" id="chaseLeave">나가기</button></div>'; document.body.appendChild(el);
@@ -17841,7 +18133,7 @@ function remRideTick(now, dt){
     if(inside){ best.wasIn = true; if(edge){ best.wasIn = false; remRideFound(best); } }
     else if(edge && now - (R.missAt || 0) > 700){ R.missAt = now; remMiss('여기가 아니야!'); }   /* one press, right beside it; a press anywhere else costs a chance (user, 2026-11-17) */
     miniGo.classList.toggle('hot', inside); miniGo.style.setProperty('--p', inside ? 1 : 0);
-    $('qhHint').textContent = !best ? '역으로 돌아가는 중' : inside ? (COARSE ? '지금! 화면의 「탐지」 버튼을 터치해요' : '지금! 「탐지」') : k > 0.45 ? `신호가 강해지고 있어요 · 기회 ${R.life}` : COARSE ? `신호가 가장 강한 곳에서 화면의 「탐지」 버튼을 터치 · 기회 ${R.life}` : `신호가 가장 강한 곳에서 「탐지」 · 기회 ${R.life}`; }
+    $('qhHint').textContent = !best ? '역으로 돌아가는 중' : inside ? (tabletUI() ? '지금! 화면의 「탐지」 버튼을 터치해요' : '지금! 「탐지」') : k > 0.45 ? `신호가 강해지고 있어요 · 기회 ${R.life}` : tabletUI() ? `신호가 가장 강한 곳에서 화면의 「탐지」 버튼을 터치 · 기회 ${R.life}` : `신호가 가장 강한 곳에서 「탐지」 · 기회 ${R.life}`; }
   /* the camera rides behind the locomotive; while a remnant is being dismantled it turns to look at it */
   c.getPointAt(R.u, _rp); c.getPointAt((R.u + 0.004) % 1, _rq); const dx = _rq.x - _rp.x, dz = _rq.z - _rp.z, L = Math.hypot(dx, dz) || 1, ux = dx/L, uz = dz/L;
   if(R.down){ R.ct = null; const sp = R.down, m = REM.models[sp.i], vp = sp.vp || (sp.vp = c.getPointAt((sp.u - 0.0125 + 1) % 1).clone()), tx = vp.x - sp.x, tz = vp.z - sp.z, tl = Math.hypot(tx, tz) || 1, far = m.far || 9.5 + Math.max(0, (m.cy || 3.6) - 3.6)*1.3, gx = sp.x + tx/tl*far, gz = sp.z + tz/tl*far, sh = REM.game && REM.game.shake > performance.now() ? 0.4 : 0;
@@ -17972,7 +18264,7 @@ function remDebris(pos, n){ const bits = [], x = pos.x, y = pos.y, z = pos.z, fl
 function remPlayEl(){ let el = $('remPlay'); if(el) return el; el = document.createElement('div'); el.id = 'remPlay'; el.hidden = true; el.setAttribute('role', 'group'); el.setAttribute('aria-label', '잔재 부수기');
   el.innerHTML = '<div class="hd"><b id="rpT"></b><span id="rpPips" aria-hidden="true"></span></div><p id="rpP"></p><div id="rpBody"></div>'; document.body.appendChild(el);
   el.addEventListener('pointerdown', e=>{ const G2 = REM.game; if(!G2 || G2.done) return; const k = e.target.closest('.keys button'); if(k){ e.preventDefault(); remKey(k.dataset.k); return; } if(G2.kind !== 2){ e.preventDefault(); remTap(); } }); return el; }
-const REM_ARROW = {Up:'↑', Down:'↓', Left:'←', Right:'→'}, REM_TOUCH = ()=> matchMedia('(pointer:coarse)').matches;
+const REM_ARROW = {Up:'↑', Down:'↓', Left:'←', Right:'→'}, REM_TOUCH = ()=> tabletUI();
 /* 2026-11-25 (user: on the tablet nothing said where to touch): a big 「치기」 key under the game, lit when the timing is right. The whole panel already took the tap; now it shows */
 const REM_HITBTN = '<button type="button" class="hit" aria-label="치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>치기</button>';
 function remHitHot(on){ const b = $('remPlay') && $('remPlay').querySelector('.hit'); if(b) b.classList.toggle('hot', !!on); }
@@ -18110,7 +18402,7 @@ function sliceGame(gate){ return new Promise(done=>{ if(ffOn()){ done(); return;
     if(S.hold > 0 && S.banner && !S.done){ const a = Math.min(1, S.hold/0.3, (1.4 - S.hold)/0.2); g.globalAlpha = Math.max(0, a); g.fillStyle = 'rgba(5,8,15,.55)'; g.fillRect(0, H2*0.36, W2, H2*0.28); g.fillStyle = '#8cecff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${Math.round(84*k)}px sans-serif`; g.fillText(S.banner, W2/2, H2*0.47); g.fillStyle = '#eaf7ff'; g.font = `600 ${Math.round(28*k)}px sans-serif`; g.fillText(`아이콘 ${STG[S.stage].need}개 · ${STG[S.stage].time}초`, W2/2, H2*0.57); g.globalAlpha = 1; }
     if(S.trail.length > 1){ g.lineCap = 'round'; g.lineJoin = 'round'; for(let i = 1; i < S.trail.length; i++){ const a = S.trail[i - 1], b2 = S.trail[i], f = 1 - (S.t - b2.t)/0.22; g.strokeStyle = `rgba(255,255,255,${(0.9*f).toFixed(2)})`; g.lineWidth = (3 + 9*f)*k; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b2.x, b2.y); g.stroke(); } }
     S.raf = requestAnimationFrame(draw); };
-  const TUT = [(matchMedia('(pointer:coarse)').matches ? '아이콘이 날아오면 손가락으로 그어서 베세요' : '아이콘이 날아오면 마우스를 누른 채 그어서 베세요'), '보이드 얼굴은 베면 안 돼요. 베면 목숨이 하나 줄어요', '아이콘을 놓쳐도 목숨이 줄어요. 시간 안에 정해진 개수를 베면 다음 판이에요'];
+  const TUT = [(tabletUI() ? '아이콘이 날아오면 손가락으로 그어서 베세요' : '아이콘이 날아오면 마우스를 누른 채 그어서 베세요'), '보이드 얼굴은 베면 안 돼요. 베면 목숨이 하나 줄어요', '아이콘을 놓쳐도 목숨이 줄어요. 시간 안에 정해진 개수를 베면 다음 판이에요'];
   const tutShow = ()=>{ $('slP').textContent = TUT[S.tut]; $('slTut').hidden = false; $('slTut').textContent = S.tut < TUT.length - 1 ? '다음' : '시작'; $('slLife').classList.toggle('pt', S.tut > 0); $('slBar').classList.toggle('pt', S.tut === 2); };
   const tutNext = ()=>{ if(S.tut == null || S.tut < 0) return; sfx('tap'); if(S.tut < TUT.length - 1){ S.tut++; S.tt = 0; tutShow(); return; } S.tut = null; $('slTut').hidden = true; $('slLife').classList.remove('pt'); $('slBar').classList.remove('pt'); removeEventListener('keydown', tutKey, true); stageStart(0); };
   const tutKey = e=>{ if(S.tut != null && S.tut >= 0 && (e.code === 'Space' || e.code === 'Enter')){ e.preventDefault(); e.stopPropagation(); tutNext(); } };
@@ -18570,7 +18862,12 @@ function resumeAsk(){ if(RESUME_ASKED || !TEAM || AUX || SCREEN || W.id !== 'eri
 function askTeamLater(){ if(!ASK_TEAM) return; ASK_TEAM = false; setTimeout(()=>{ if(!ADMIN_KEY&&!TEAM&&!guestWalk()) $('teamPick').dataset.on = '1'; }, 1400); }
 const INTRO_HOLD = 3700;
 function startIntro(short){
-  if(reduce) return;
+  if(reduce){
+    // 애니메이션을 생략할 때도 첫 표지가 지도와 조작 버튼을 덮지 않게 한다.
+    $('intro').classList.add('out');
+    document.body.classList.remove('intro');
+    return;
+  }
   intro = {t0: short ? performance.now() - 700 : Math.max(performance.now(), INTRO_HOLD)}; $('intro').classList.toggle('first', !short);   /* 2026-11-18 (user): the first screen stays about 5 s so slow laptops can finish loading behind it */
   controls.enabled = false; fly = null;
   $('intro').classList.remove('out'); document.body.classList.add('intro');
@@ -18866,6 +19163,7 @@ parkScenery.update();
     fill.visible = fv; scene.add(sun, sun.target, hemi, fill, fill.target); }
   catch(e){ console.warn('island prewarm', e); scene.add(sun, sun.target, hemi, fill, fill.target); }
   culled.forEach(o=> o.frustumCulled = true); shadowDirty = labelsDirty = true; })();
+wireLayout();
 startIntro(false);
 if(!intro) askTeamLater();   // reduced motion: no entrance, ask right away
 $('loading').hidden = true;
