@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOROLAND - 토론 주제 뽑기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--ink:#2d2a3c;--wax:#b4234c;--teal:#1f6f68}
+body{font-family:Hahmlet,sans-serif;color:var(--ink);height:100dvh;overflow:hidden;word-break:keep-all;background:#b9a9b4}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.sky{position:fixed;inset:-2%;background:url(images/debate/sky.jpg) center/cover}
+.gem{position:fixed;top:9%;width:26vw;pointer-events:none;animation:bob 9s ease-in-out infinite}
+.gem.l{left:1%;clip-path:inset(0 58% 0 0);width:46vw}.gem.r{right:1%;clip-path:inset(0 0 0 58%);width:46vw;animation-delay:-4s}
+.star{position:fixed;width:170px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,transparent);opacity:0;transform:rotate(-34deg);animation:fall 9s linear infinite;pointer-events:none}
+@keyframes fall{0%{opacity:0;translate:0 0}3%{opacity:1}10%,100%{opacity:0;translate:-420px 283px}}
+@keyframes bob{50%{translate:0 -16px}}
+header{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:24px clamp(16px,3vw,48px)}
+header img{height:58px;filter:drop-shadow(0 2px 8px rgba(30,40,50,.35))}
+nav{display:flex;gap:10px}
+.tool{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(60,40,60,.18)}
+.tool svg{width:20px;height:20px}
+.title{position:absolute;z-index:4;left:0;right:0;top:12vh;text-align:center;transition:opacity .35s}
+h1{font-size:clamp(34px,4.6vw,68px);font-weight:900;line-height:1.2;color:#fff;text-shadow:0 3px 18px rgba(40,50,60,.45)}
+.title p{margin-top:10px;font-size:clamp(20px,2vw,30px);font-weight:700;color:#fff;text-shadow:0 1px 10px rgba(40,40,60,.6)}
+.busy .title{opacity:0}
+/* 봉투: 그림(760x900) 안에서 봉투가 차지하는 자리에 버튼을 맞춘다 */
+.row{position:absolute;inset:31vh 0 4vh;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:var(--g);padding:0 calc((100% - var(--w))/2)}
+.no{position:absolute;left:50%;top:56.5%;translate:-50% -50%;font-size:calc(var(--e)*.155);font-weight:900;line-height:1;color:#ffe9ee;text-shadow:0 2px 3px rgba(80,5,30,.7);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .12s}
+.env:hover .no{transform:translateY(-18px) scale(1.03)}.pick:hover .no,.pick:hover canvas{transform:none}.open .no{opacity:0}
+.teams{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:5vh;padding:0 20px}.teams[hidden]{display:none}
+.teams button{width:min(168px,27vw);min-height:104px;border:0;border-radius:12px;background:#fff;font-size:30px;font-weight:900;box-shadow:0 12px 26px rgba(50,35,60,.28);transition:transform .2s,background .2s,color .2s}
+.teams button:hover{transform:translateY(-4px);background:var(--wax);color:#fff}
+.board{display:grid;gap:12px;margin-top:20px}.match{display:grid;grid-template-columns:150px 1fr 190px 190px;gap:16px;align-items:center}
+.match img{width:100%;display:block;border-radius:12px}.match h3{font-size:clamp(20px,1.9vw,27px);font-weight:900}
+.vs{display:flex;align-items:baseline;gap:12px;padding:16px 18px;border-radius:12px;background:var(--b);font-size:26px;font-weight:900}.vs b{font-size:17px;color:var(--c)}
+.env{position:relative;width:var(--e);aspect-ratio:276/188;border:0;background:none;padding:0;transition:transform .75s cubic-bezier(.3,.9,.3,1),opacity .4s}
+.env i{position:absolute;inset:0;display:block;rotate:var(--r);animation:bob 6s ease-in-out infinite;animation-delay:var(--d)}
+.env canvas{position:absolute;width:165.2%;left:-32.6%;top:-129.3%;pointer-events:none;filter:drop-shadow(0 26px 22px rgba(50,35,60,.34));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.env:hover canvas{transform:translateY(-18px) scale(1.03)}
+.busy .env{pointer-events:none}.busy .env:not(.pick){opacity:0;transform:translateY(60px) scale(.9)}
+.pick{z-index:6}.pick i{animation:none;rotate:0deg;transition:rotate .6s}
+.full header,.full .title{visibility:hidden}
+.list .match{width:100%;border:0;padding:0;background:none;text-align:left;border-radius:12px;transition:transform .2s}.list .match:hover{transform:translateX(6px)}
+.list .vs{display:block;font-size:clamp(16px,1.35vw,22px);font-weight:700;line-height:1.45;text-wrap:pretty}.list .vs b{display:block;margin-bottom:2px;font-weight:900}
+/* 보고서 */
+.dim{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:clamp(12px,2.4vw,32px)}
+.dim.on{display:flex}
+.paper{width:min(1280px,100%);max-height:100%;overflow:auto;background:#fffdf9;border-radius:20px;box-shadow:0 30px 80px rgba(50,35,60,.42);padding:clamp(18px,2.4vw,36px);animation:rise .7s cubic-bezier(.2,.9,.25,1)}
+@keyframes rise{from{transform:translateY(-12vh) scale(.24);opacity:.6}}
+.top{display:grid;grid-template-columns:1.12fr 1fr;gap:clamp(18px,2.6vw,38px);align-items:center}
+.top img{width:100%;display:block;border-radius:12px}
+h2{font-size:clamp(28px,3vw,44px);font-weight:900;line-height:1.28}
+.top p{text-wrap:pretty;margin-top:14px;font-size:clamp(17px,1.4vw,20px);line-height:1.7;font-weight:500}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:clamp(16px,2.2vw,28px)}
+.side{position:relative;border-radius:12px;padding:20px 26px 22px;background:var(--b);transition:opacity .3s,box-shadow .12s}
+.pro{--c:#1f6f68;--b:#e6f3ef}.con{--c:#a81f47;--b:#fbeaee}
+.side b{font-size:19px;font-weight:900;color:var(--c)}
+.side h3{font-size:clamp(20px,1.8vw,26px);font-weight:900;line-height:1.4;margin:4px 0 8px;text-wrap:balance}
+.side p{text-wrap:pretty;font-size:clamp(16px,1.3vw,19px);line-height:1.65;font-weight:500}
+.side.hit{box-shadow:inset 0 0 0 4px var(--c)}.side.off{opacity:.6}
+.stamp{float:right;margin:0 -8px 4px 16px;width:92px;height:92px;border-radius:50%;display:none;align-items:center;justify-content:center;border:4px solid var(--c);box-shadow:inset 0 0 0 3px var(--b),inset 0 0 0 5px var(--c);color:var(--c);font-weight:900;font-size:26px;rotate:-12deg;background:var(--b)}
+.mine .stamp{display:flex;animation:stamp .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{from{scale:2.4;opacity:0}}
+.foot{display:flex;justify-content:flex-end;gap:12px;margin-top:clamp(16px,2vw,24px)}
+.foot button{min-height:56px;padding:0 30px;border:0;border-radius:12px;font-size:19px;font-weight:800;background:#ece6ea}
+.foot .main{background:var(--wax);color:#fff}
+.foot button:active,.tool:active{transform:scale(.98)}
+.foot button:focus-visible,.paper :focus-visible{outline-color:var(--ink)}
+@media(max-width:820px) and (min-height:481px){.teams{max-width:600px;margin-left:auto;margin-right:auto}}
+@media(max-width:820px){.top,.sides{grid-template-columns:1fr}.gem{display:none}.match{grid-template-columns:1fr 1fr;gap:8px 12px;padding-bottom:12px}.match img{display:none}.match h3{grid-column:1/-1}}
+@media(max-width:560px){header img{height:42px}.tool span{display:none}.tool{padding:0 13px;font-size:14px}.title{top:12vh}.row{top:28vh}.teams button{min-height:68px;font-size:24px}.vs{font-size:21px;padding:12px 14px}.foot button{flex:1;padding:0 10px}.stamp{width:74px;height:74px;font-size:17px}}
+@media(max-height:480px){.tool span{display:none}header{padding:14px 16px}.title{top:4vh;right:110px}h1{font-size:26px}.title p{margin-top:2px;font-size:18px}.row{top:34vh}.teams{gap:10px;margin-top:14px}.teams button{width:110px;min-height:54px;font-size:20px}}
+@media(min-width:561px) and (max-width:820px) and (min-height:481px){.wide h2{font-size:44px}.wide .match h3{font-size:30px}.wide:not(.list) .vs{font-size:40px;padding:22px 24px}.wide:not(.list) .vs b{font-size:22px}}
+@media(min-width:821px) and (min-height:481px){
+.wide{width:min(1720px,100%)}.wide h2{font-size:clamp(34px,3.6vw,60px)}
+.wide .board{--h:min(200px,calc((100dvh - 300px)/var(--n) - 14px));gap:14px}
+.wide .match{grid-template-columns:calc(var(--h)*1.86) 1fr minmax(0,21%) minmax(0,21%);gap:clamp(14px,1.6vw,28px)}
+.wide .match img{height:var(--h);object-fit:cover}.wide .match h3{font-size:clamp(24px,2.7vw,46px);line-height:1.25}
+.wide .vs{height:var(--h);align-items:center;justify-content:center;padding:0 12px;gap:clamp(10px,1vw,18px);font-size:clamp(28px,3.3vw,58px);line-height:1.15}.wide .vs{white-space:nowrap}
+.wide.list .match{grid-template-columns:calc(var(--h)*1.86) minmax(0,1fr) minmax(0,31%) minmax(0,31%)}.wide.list h3{font-size:clamp(20px,2vw,36px)}
+.wide.list .vs{white-space:normal;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:0 18px;font-size:clamp(14px,min(1.4vw,2.05vh),24px);line-height:1.38}.wide.list .vs b{margin:0;font-size:clamp(15px,1.2vw,20px)}
+.wide .vs b{flex:none;font-size:clamp(18px,1.7vw,28px)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<img class="gem l" src="images/debate/gems.webp" alt=""><img class="gem r" src="images/debate/gems.webp" alt="">
+<span class="star" style="left:62%;top:12%"></span><span class="star" style="left:34%;top:20%;animation-delay:-3.4s"></span><span class="star" style="left:88%;top:26%;animation-delay:-6.2s"></span>
+<header>
+  <img src="../images/logo.png" alt="도로랜드">
+  <nav>
+    <button class="tool" onclick="showTopics()"><i data-lucide="layout-list"></i>주제 모두 보기</button>
+    <button class="tool" onclick="reset()" aria-label="처음부터"><i data-lucide="rotate-ccw"></i><span>처음부터</span></button>
+    <a class="tool" href="../index.html" aria-label="메인"><i data-lucide="house"></i><span>메인</span></a>
+  </nav>
+</header>
+<div class="title"><h1>토론 주제 뽑기</h1><p id="lead"></p><div class="teams" id="teams"></div></div>
+<div class="row" id="row"></div>
+<div class="dim" id="dim" role="dialog" aria-modal="true"><div class="paper" id="paper"></div></div>
+
+<script>
+/* 안건은 챕터 3 토론 뽑기 종이와 같은 글이다. 고칠 때는 종이와 함께 고친다. pro·con = [할 일, 좋은 점과 걱정되는 점] */
+const TOPICS = [
+  { name: '동물 돌봄 자동 시스템', img: 'images/debate/a1.webp',
+    text: ['도로랜드에는 동물들이 숲을 돌아다니며 먹이와 물을 찾을 수 있는 돌봄 구역들이 있어요.', '이 방식 덕분에 동물들은 자연스럽게 숲에서 생활할 수 있었어요.', '하지만 계절이 바뀌면서 일부 구역에서는 먹이와 물을 찾기 어려운 상황이 생겼어요.'],
+    pro: ['먹이와 물을 정해진 장소에서 자동으로 제공해요.', '동물들이 먹이 걱정 없이 편하게 지낼 수 있지만, 숲을 돌아다니던 원래의 습관이 사라질 수 있어요.'],
+    con: ['먹이와 물을 숲 곳곳에 두어 스스로 찾게 해요.', '동물들이 원래의 생활 방식대로 지낼 수 있지만, 먹이를 바로 찾지 못해 힘들 수도 있어요.'] },
+  { name: '동물 이동 다리 건설', img: 'images/debate/a4.webp',
+    text: ['도로랜드 뒤쪽 숲에는 동물들이 길을 건너야 하는 위험한 장소들이 있어요.', '이 때문에 동물의 이동이 어렵거나 사고가 날 가능성이 있어요.', '동시에 이 숲은 동물들이 쉬고 머무는 조용한 공간이기도 해요.'],
+    pro: ['다리를 놓아 동물들이 막힘없이 안전하게 건널 수 있어요.', '동물들이 마음 놓고 이동할 수 있지만, 공사하는 동안 숲의 일부가 훼손될 수 있고, 소음과 사람의 흔적이 늘어날 수 있어요.'],
+    con: ['공사를 하지 않아 숲의 조용한 모습을 그대로 지켜요.', '동물들이 편안하게 쉴 수 있는 공간은 남지만, 길을 건너야 할 때 겪는 어려움이 계속될 수 있어요.'] },
+  { name: 'AI 나무 병해 진단 드론', img: 'images/debate/a2.webp',
+    text: ['도로랜드 숲에 있는 일부 나무에 병해(곰팡이, 해충)가 퍼지고 있어요.', '병든 나무가 늘어나면서 숲의 건강 상태가 좋지 않다는 관찰이 이어지고 있어요.', '이 숲은 그동안 스스로 병에 적응하고 회복해온 공간이기도 해요.'],
+    pro: ['드론으로 병든 나무를 빨리 발견해서 더 퍼지지 않게 막아요.', '나무들을 빠르게 지킬 수는 있지만, 숲이 스스로 병을 이겨내는 힘은 약해질 수 있어요.'],
+    con: ['인위적으로 치료하지 않고 숲이 스스로 회복하도록 기다려요.', '숲이 병에 적응하는 힘은 길러지겠지만, 치료가 늦어져 병이 더 넓게 퍼질 수도 있어요.'] },
+  { name: '서식 환경 최적화 시스템', img: 'images/debate/a5.webp',
+    text: ['도로랜드 숲에는 동물들이 생활하는 여러 환경이 있어요.', '기술을 활용하면 온도, 습도와 같은 환경을 조절해 동물에게 더 편안한 공간을 제공할 수 있어요.', '하지만 이 숲의 동물들은 그동안 환경 변화에 스스로 적응해 왔어요.'],
+    pro: ['기술로 온도와 습도를 조절해 동물들에게 편안한 환경을 만들어줘요.', '동물들이 쾌적하게 지낼 수 있지만, 변화에 스스로 적응하는 힘은 약해질 수 있어요.'],
+    con: ['인위적으로 조절하지 않고 자연의 날씨와 변화를 그대로 둬요.', '동물들이 환경에 적응하며 강하게 살아가겠지만, 날씨가 나쁠 때는 지내기 힘들 수도 있어요.'] },
+  { name: 'AI 서식지 관리', img: 'images/debate/a3.webp',
+    text: ['도로랜드 숲에서는 가끔 특정 구역에 동물들이 많이 모이는 현상이 관찰되고 있어요.', '이로 인해 어떤 구역에는 동물들이 많이 머무르고, 다른 구역은 비어 있는 경우가 있어요.'],
+    pro: ['AI로 동물들을 분산시켜 숲 전체를 골고루 넓게 쓰게 해요.', '숲의 모든 공간이 건강하게 유지되지만, 동물들이 원하지 않는 환경에 머물게 될 수도 있어요.'],
+    con: ['동물들이 원하는 곳에서 자유롭게 모여 살도록 둬요.', '동물들의 자연스러운 선택을 존중할 수 있지만, 한 곳에 너무 많이 모여서 지내기 좁고 불편해질 수도 있어요.'] },
+];
+const FRAMES = ['images/debate/env00.webp','images/debate/env01.webp','images/debate/env02.webp','images/debate/env03.webp','images/debate/env04.webp','images/debate/env05.webp','images/debate/env06.webp','images/debate/env07.webp','images/debate/env08.webp','images/debate/env09.webp','images/debate/env10.webp','images/debate/env11.webp','images/debate/env12.webp','images/debate/env13.webp','images/debate/env14.webp','images/debate/env15.webp','images/debate/env16.webp','images/debate/env17.webp'];
+
+const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const SIDE = { pro: '찬성', con: '반대' };
+let run = 0, frames = [], G = null;   // G = { slips: [{t, s, team}] } 봉투 번호 순서, team이 있으면 연 봉투
+
+/* 조 수만큼 봉투를 만든다. 한 안건에 찬성 봉투 하나와 반대 봉투 하나를 넣어 두 조가 맞붙는다.
+   토론은 찬반이 짝이어야 하므로 조 수는 짝수만 고를 수 있다. */
+function deal(n) {
+  const ts = shuffle(TOPICS.map((_, i) => i)).slice(0, n / 2);
+  return shuffle(ts.flatMap(t => [{ t, s: 'pro' }, { t, s: 'con' }]));
+}
+const turn = () => G.slips.filter(x => x.team).length + 1;
+function save() { try { G ? sessionStorage.setItem('debate', JSON.stringify(G)) : sessionStorage.removeItem('debate'); } catch (e) {} }
+function reset() { run++; G = null; save(); draw(); }
+function start(n) { run++; G = { slips: deal(n) }; save(); draw(); }
+
+function draw() {
+  $('dim').classList.remove('on'); document.body.classList.remove('busy', 'full');
+  const all = G && turn() > G.slips.length;
+  $('lead').textContent = !G ? '몇 조가 토론하나요?' : all ? '' : `${turn()}조, 봉투를 하나 고르세요`;
+  $('teams').hidden = !!G;
+  $('row').innerHTML = !G ? '' : G.slips.map((x, k) => x.team ? '' : `<button class="env" style="--r:${[-4, 2, 4, -2, 3][k % 5]}deg;--d:${-k * 1.3}s" aria-label="${k + 1}번 봉투" onclick="openEnv(this,${k})"><i><canvas width="760" height="900"></canvas><b class="no">${k + 1}</b></i></button>`).join('');
+  document.querySelectorAll('.env canvas').forEach(c => paint(c, 0)); fit();
+  if (all) showBoard();
+}
+/* 남은 봉투가 화면에 가장 크게 들어가는 줄 수를 고른다 */
+function fit() {
+  const n = document.querySelectorAll('.env').length, r = $('row'), W = r.clientWidth * .92, H = r.clientHeight, g = Math.max(14, Math.min(44, innerWidth * .026)); if (!n) return;
+  let best = [0, 1]; for (let c = 1; c <= n; c++) { const k = Math.ceil(n / c), e = Math.min(390, (W - (c - 1) * g) / c, (H * .94 - (k - 1) * g) / k * 276 / 188); if (e > best[0] + 1) best = [e, c]; }
+  r.style.setProperty('--e', best[0] + 'px'); r.style.setProperty('--g', g + 'px'); r.style.setProperty('--w', best[0] * best[1] + g * (best[1] - 1) + 2 + 'px');
+}
+addEventListener('resize', fit);
+function paint(c, i) { const g = c.getContext('2d'); g.clearRect(0, 0, 760, 900); if (frames[i]) g.drawImage(frames[i], 0, 0); }
+
+async function openEnv(el, k) {
+  if (document.body.classList.contains('busy')) return;
+  const me = ++run, x = G.slips[k]; x.team = turn(); save(); document.body.classList.add('busy'); el.classList.add('pick');
+  if (!still) {
+    const b = el.getBoundingClientRect(), w = Math.min(560, innerWidth * .8, innerHeight * .4 * 276 / 188);
+    el.style.transform = `translate(${innerWidth / 2 - b.left - b.width / 2}px,${innerHeight * .66 - b.top - b.height / 2}px) scale(${w / el.offsetWidth})`;
+    await wait(780); if (me !== run) return; el.classList.add('open');
+    const c = el.querySelector('canvas');
+    for (let i = 0; i < FRAMES.length; i++) { if (me !== run) return; paint(c, i); await wait(i === 2 ? 160 : 42); }
+    await wait(120);
+  }
+  if (me === run) showPaper(x);
+}
+function showPaper(x) {
+  $('paper').className = 'paper';
+  const t = TOPICS[x.t], side = k => `<div class="side ${k} ${k === x.s ? 'hit mine' : 'off'}"><b>${SIDE[k]}</b><span class="stamp">${x.team}조</span><h3>${t[k][0]}</h3><p>${t[k][1]}</p></div>`;
+  $('paper').innerHTML = `<div class="top"><img src="${t.img}" alt=""><div><h2>${t.name}</h2><p>${t.text.join('<br>')}</p></div></div>
+    <div class="sides">${side('pro')}${side('con')}</div>
+    <div class="foot"><button class="main" onclick="draw()">${turn() > G.slips.length ? '대진 보기' : '다음 조'}</button></div>`;
+  $('dim').classList.add('on'); $('dim').scrollTop = 0;
+}
+/* 뽑기와 상관없이 안건 전체를 본다. 닫으면 하던 화면으로 돌아간다. */
+function showTopics() {
+  if (document.body.classList.contains('busy')) return;
+  $('paper').className = 'paper wide list'; document.body.classList.add('full');
+  $('paper').innerHTML = `<h2>토론 주제</h2><div class="board" style="--n:${TOPICS.length}">${TOPICS.map((t, i) => `<button class="match" onclick="showTopic(${i})"><img src="${t.img}" alt=""><h3>${t.name}</h3>${['pro', 'con'].map(k => `<div class="vs ${k}"><b>${SIDE[k]}</b>${t[k][0]}</div>`).join('')}</button>`).join('')}</div>
+    <div class="foot"><button class="main" onclick="draw()">닫기</button></div>`;
+  $('dim').classList.add('on'); $('paper').scrollTop = 0;
+}
+function showTopic(i) {
+  const t = TOPICS[i]; $('paper').className = 'paper';
+  $('paper').innerHTML = `<div class="top"><img src="${t.img}" alt=""><div><h2>${t.name}</h2><p>${t.text.join('<br>')}</p></div></div>
+    <div class="sides">${['pro', 'con'].map(k => `<div class="side ${k}"><b>${SIDE[k]}</b><h3>${t[k][0]}</h3><p>${t[k][1]}</p></div>`).join('')}</div>
+    <div class="foot"><button class="main" onclick="showTopics()">목록</button></div>`;
+  $('paper').scrollTop = 0;
+}
+function showBoard() {
+  $('paper').className = 'paper wide'; document.body.classList.add('full');
+  const ts = [...new Set(G.slips.map(x => x.t))].sort((a, b) => a - b), who = (t, s) => G.slips.find(x => x.t === t && x.s === s).team + '조';
+  $('paper').innerHTML = `<h2>토론 대진</h2><div class="board" style="--n:${ts.length}">${ts.map(t => `<div class="match"><img src="${TOPICS[t].img}" alt=""><h3>${TOPICS[t].name}</h3>${['pro', 'con'].map(k => `<div class="vs ${k}"><b>${SIDE[k]}</b>${who(t, k)}</div>`).join('')}</div>`).join('')}</div>
+    <div class="foot"><button class="main" onclick="reset()">처음부터</button></div>`;
+  $('dim').classList.add('on');
+}
+$('teams').innerHTML = TOPICS.map((_, i) => (i + 1) * 2).map(n => `<button onclick="start(${n})">${n}조</button>`).join('');
+try { G = JSON.parse(sessionStorage.getItem('debate')); } catch (e) {}
+lucide.createIcons();
+Promise.all(FRAMES.map(u => new Promise(r => { const m = new Image(); m.onload = () => r(m); m.onerror = () => r(null); m.src = u; }))).then(f => { frames = f; document.querySelectorAll('.env canvas').forEach(c => paint(c, 0)); document.body.dataset.ready = 1; });
+draw();
+</script>
+</body>
+</html>

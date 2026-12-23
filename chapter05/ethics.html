@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOROLAND - 임베디드 에틱스 주제 뽑기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--ink:#43202b;--red:#c22f3a}
+body{font-family:Hahmlet,sans-serif;color:var(--ink);height:100dvh;overflow:hidden;word-break:keep-all;background:#f8d3c4}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.bg,.fore{position:fixed;inset:-2%;background:url(images/ethics/park.jpg) center/cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.fore{background-image:url(images/ethics/fore.webp);pointer-events:none;z-index:3}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+header{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:24px clamp(16px,3vw,48px)}
+header img{height:58px;filter:drop-shadow(0 2px 10px rgba(67,32,43,.75))}
+nav{display:flex;gap:10px}
+.tool{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(120,50,50,.18)}
+.tool svg{width:20px;height:20px}
+.home{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:11vh 20px 5vh;text-align:center;transition:opacity .35s;pointer-events:none}
+h1{text-wrap:balance;font-size:clamp(32px,4.2vw,62px);font-weight:900;line-height:1.2}
+.go{pointer-events:auto;min-height:72px;min-width:280px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:26px;font-weight:900;box-shadow:0 14px 30px rgba(150,40,50,.35);transition:transform .2s}
+.go:hover{transform:translateY(-3px)}.go:active,.tool:active,.next:active{transform:scale(.98)}
+.busy .home{opacity:0}.busy .go{pointer-events:none}
+.view{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(20px,3.4vw,56px);align-items:center;width:min(1320px,100%);margin:auto;padding:90px clamp(16px,3vw,48px) 40px;visibility:hidden}
+.pic{width:100%;aspect-ratio:1400/1086;object-fit:contain;opacity:0;transition:opacity .5s}
+.card{background:#fff;border-radius:20px;padding:clamp(22px,3vw,44px);box-shadow:0 26px 60px rgba(120,50,50,.24);opacity:0;transform:translateX(40px);transition:opacity .45s,transform .6s cubic-bezier(.2,.9,.25,1)}
+.shown .view{visibility:visible}.shown .pic{opacity:1}.shown .card{opacity:1;transform:none;transition-delay:.15s}
+h2{font-size:clamp(34px,4vw,58px);font-weight:900;line-height:1.2}
+.card p{text-wrap:pretty;margin-top:18px;font-size:clamp(18px,1.65vw,24px);line-height:1.65;font-weight:500}
+.card .ask{margin-top:26px;padding-top:24px;border-top:2px solid #f3d6cf;color:var(--red);font-weight:800;font-size:clamp(20px,1.85vw,27px);line-height:1.5}
+.next{margin-top:32px;min-height:56px;padding:0 34px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:19px;font-weight:800}
+@media(max-width:820px){.view{grid-template-columns:1fr;align-content:center;gap:16px;overflow:auto}.pic{max-height:42vh}.next{width:100%}}
+@media(max-width:560px){header img{height:42px}.tool{padding:0 13px;font-size:14px}}
+@media(max-height:480px){.home{padding:6vh 20px 5vh}h1{font-size:26px}.go{min-height:52px;font-size:20px}.view{grid-template-columns:.8fr 1.2fr;padding-top:70px;padding-bottom:12px}.card{padding:16px 22px}.card p{margin-top:6px;font-size:16px}.card .ask{margin-top:8px;padding-top:8px;font-size:17px}h2{font-size:26px}.next{margin-top:10px;min-height:44px}}
+/* 결과 화면 크게: 교실 뒤에서도 읽히는 크기 */
+.view{--u:min(1vw,1.78vh);width:100%;grid-template-columns:1.32fr 1fr;gap:1.6vw;padding:92px 1.4vw 22px}
+.pic{max-height:calc(100dvh - 114px)}
+.card{padding:calc(var(--u)*2.3) calc(var(--u)*2.6)}
+h2{font-size:calc(var(--u)*5.5);line-height:1.15}
+.card p{margin-top:calc(var(--u)*1.3);font-size:calc(var(--u)*2.55);line-height:1.45;font-weight:600}
+.card .ask{margin-top:calc(var(--u)*1.7);padding-top:calc(var(--u)*1.6);font-size:calc(var(--u)*3);line-height:1.35}
+.next{margin-top:calc(var(--u)*1.9);min-height:calc(var(--u)*4.6);padding:0 calc(var(--u)*3.2);font-size:calc(var(--u)*1.9)}
+@media(max-width:820px),(orientation:portrait){.view{--u:min(1.8vw,1.1vh);grid-template-columns:1fr;gap:14px;padding:92px 16px 16px;align-content:center;overflow:auto}.pic{max-height:40vh}.next{width:100%}}
+@media(max-width:560px){.view{--u:2.25vw}.pic{max-height:38vh}h2{font-size:40px}.card p{font-size:20px}.card .ask{font-size:23px}.next{min-height:54px;font-size:20px}}
+@media(max-height:480px){.view{--u:min(1vw,1.95vh);grid-template-columns:.9fr 1.1fr;gap:16px;padding:58px 16px 8px}.pic{max-height:calc(100dvh - 66px)}h2{font-size:28px}.card{padding:12px 20px}.card p{margin-top:6px;font-size:18px;line-height:1.35}.card .ask{margin-top:8px;padding-top:8px;font-size:19px}.next{width:auto;margin-top:8px;min-height:44px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<canvas id="gl"></canvas>
+<div class="fore" id="fore"></div>
+<header>
+  <img src="../images/logo.png" alt="도로랜드">
+  <nav>
+    <a class="tool" href="../index.html"><i data-lucide="house"></i>메인</a>
+  </nav>
+</header>
+<div class="home"><h1>임베디드 에틱스 주제 뽑기</h1><button class="go" id="go" onclick="draw()">주제 뽑기</button></div>
+<div class="view" id="view" aria-live="polite">
+  <img class="pic" id="pic" alt="">
+  <div class="card"><h2 id="name"></h2><p id="text"></p><p class="ask" id="ask"></p><button class="next" onclick="back()">확인</button></div>
+</div>
+
+<script>
+/* 주제는 챕터 5 임베디드 에틱스 수업 PPT 3~7쪽의 다섯 가지 문제와 같은 글·그림이다. 고칠 때는 PPT와 함께 고친다. */
+const TOPICS = [
+  { name: '사생활 노출', img: 'images/ethics/p1.webp', text: ['학교 앞 거리를 스캔한 트윈에', '이웃의 얼굴과 차 번호판이 그대로 보입니다.'], ask: '올리기 전에 무엇을 확인해야 할까요?' },
+  { name: '위험한 공개', img: 'images/ethics/p2.webp', text: ['학교 건물을 스캔한 트윈에', '연구실 내부와 출입문, 비상구 위치까지 공개됩니다.'], ask: '보여 주면 안 되는 곳은 누가 정해야 할까요?' },
+  { name: '오래된 기록', img: 'images/ethics/p3.webp', text: ['트윈에서는 뚫린 길인데', '실제로는 몇 달째 공사 중이라 막혀 있습니다.'], ask: '트윈은 누가, 언제 고쳐야 할까요?' },
+  { name: '가짜 트윈', img: 'images/ethics/p4.webp', text: ['누군가 트윈에 없는 다리를 그려 넣어', '사람들이 길을 잃었습니다.'], ask: '트윈을 고칠 수 있는 사람은 누구여야 할까요?' },
+  { name: '허락 없는 스캔', img: 'images/ethics/p5.webp', text: ['동네 빵집 안을 주인에게 묻지 않고 스캔해서', '모두에게 공개했습니다.'], ask: '남의 공간을 스캔하기 전에 무엇을 해야 할까요?' },
+];
+
+const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), B = document.body.classList;
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let run = 0;
+
+/* ── 점구름: 스캔한 3D 점들이 관람차를 이루다가 뽑힌 장면으로 다시 모인다 ── */
+const N = 46000, cv = $('gl'), gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+let clouds = [], P = null, buf = {}, S = { from: 0, to: 0, t: 1, ms: 1, t0: 0, fade: 1, fadeTo: 1 };
+const VS = `attribute vec3 a,b;attribute vec3 ca,cb;attribute float s;attribute vec3 h;uniform float t,time,dpr,fa,fb,size;uniform vec2 res;uniform vec4 ra,rb;varying vec3 c;
+vec3 put(vec3 p,vec4 r,float flat_){if(flat_>.5)return vec3(r.x+p.x*r.z,r.y+p.y*r.w,1.);
+float w=.13+time*.22,cy=-.08;vec2 q=h.xy-vec2(0.,cy);q=vec2(q.x*cos(w)-q.y*sin(w),q.x*sin(w)+q.y*cos(w))+vec2(0.,cy);p.xy=mix(p.xy,q+p.xy-h.xy,h.z);
+float g=.42,x=p.x*cos(g)+p.z*sin(g),z=p.z*cos(g)-p.x*sin(g),k=1./(1.-z*.55);return vec3(r.x+x*k*r.z,r.y+p.y*k*r.w,.74+.26*smoothstep(-.3,.25,z));}
+void main(){float k=clamp(t*1.5-s*.5,0.,1.);k=k*k*(3.-2.*k);vec3 pa=put(a,ra,fa),pb=put(b,rb,fb),p=mix(pa,pb,k);
+float m=sin(k*3.1416);float an=s*61.+k*3.;p.xy+=m*vec2(cos(an),sin(an))*(14.+86.*fract(s*17.))*res.y/900.;
+gl_Position=vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0.,1.);gl_PointSize=size*dpr*(1.+m*.5);c=mix(ca*pa.z,cb*pb.z,k);}`;
+const FS = `precision mediump float;varying vec3 c;uniform float al;void main(){vec2 d=gl_PointCoord-.5;if(dot(d,d)>.25)discard;gl_FragColor=vec4(c*al,al);}`;
+const loadImg = u => new Promise((r, j) => { const m = new Image(); m.onload = () => r(m); m.onerror = j; m.src = u; });
+/* 관람차: 테·살·칸·다리를 선과 상자로 두고 그 위에 점을 뿌린다. h = (매달린 자리 x, y, 도는지). 바퀴와 칸만 축을 중심으로 돌고 다리·받침은 땅에 고정한다 */
+function wheel() {
+  const R = .4, CY = -.08, D = .075, K = 12, hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), parts = [];
+  const line = (a, b, t, c, spin, w = 1) => parts.push({ len: w * Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), c: hex(c), spin, f: () => { const u = Math.random(); return a.map((v, i) => v + (b[i] - v) * u + (Math.random() - .5) * t); } });
+  const ring = (r, z, t, c, w = 1) => parts.push({ len: w * 6.283 * r, c: hex(c), spin: 1, f: () => { const u = Math.random() * 6.2832; return [Math.cos(u) * r + (Math.random() - .5) * t, CY + Math.sin(u) * r + (Math.random() - .5) * t, z + (Math.random() - .5) * t]; } });
+  for (const z of [-D, D]) {
+    ring(R, z, .013, '#a8283a', 1.7); ring(R * .87, z, .007, '#d9606a'); ring(R * .3, z, .008, '#d9606a');
+    for (let k = 0; k < K; k++) { const a = k * 6.2832 / K, b = a + 3.1416 / K; line([0, CY, z], [Math.cos(a) * R, CY + Math.sin(a) * R, z], .006, '#8a2435', 1); line([Math.cos(a) * R * .87, CY + Math.sin(a) * R * .87, z], [Math.cos(b) * R, CY + Math.sin(b) * R, z], .005, '#d9606a', 1); line([Math.cos(b) * R, CY + Math.sin(b) * R, z], [Math.cos(a + 6.2832 / K) * R * .87, CY + Math.sin(a + 6.2832 / K) * R * .87, z], .005, '#d9606a', 1); }
+    for (const x of [-.24, .24]) line([0, CY, z * 1.5], [x, .49, z * 2.1], .018, '#5b2a3a', 0, 2.2);
+    line([-.15, .25, z * 1.85], [.15, .25, z * 1.85], .01, '#5b2a3a', 0, 1.4);
+  }
+  for (let i = 0; i < 9; i++) { const z = -.17 + i * .0425; line([-.31, .495, z], [.31, .495, z], .012, i % 2 ? '#7a3546' : '#5b2a3a', 0, 1.1); }
+  parts.push({ len: .5, c: hex('#f2b13c'), spin: 1, f: () => { const u = Math.random() * 6.2832, q = .045 * Math.sqrt(Math.random()); return [Math.cos(u) * q, CY + Math.sin(u) * q, (Math.random() < .5 ? -1 : 1) * D * 1.25]; } });
+  for (let k = 0; k < K; k++) {   // 칸: 창이 뚫린 상자와 지붕
+    const a = k * 6.2832 / K, hx = Math.cos(a) * R, hy = CY + Math.sin(a) * R, c = hex(['#e8483f', '#f2b13c', '#2f9c95', '#f7efe6'][k % 4]), W = .042, Hh = .07;
+    parts.push({ len: 1.05, c, spin: 1, h: [hx, hy], f: () => { for (;;) { const u = Math.random() * 2 - 1, v = Math.random(), e = Math.random() * 4 | 0; if (v > .2 && v < .58 && Math.abs(u) < .72) continue; const o = e < 2 ? [u * W, v * Hh, (e ? 1 : -1) * .05] : [(e - 2 ? 1 : -1) * W, v * Hh, u * .05]; return [hx + o[0], hy + .018 + o[1], o[2]]; } } });
+    parts.push({ len: .4, c: hex('#5b2a3a'), spin: 1, h: [hx, hy], f: () => [hx + (Math.random() * 2 - 1) * W * 1.15, hy + .014 + Math.random() * .006, (Math.random() * 2 - 1) * .058] });
+  }
+  const sum = parts.reduce((t, q) => t + q.len, 0), pos = new Float32Array(N * 3), col = new Float32Array(N * 3), h = new Float32Array(N * 3), all = [];
+  parts.forEach(q => { for (let i = Math.round(q.len / sum * N); i > 0; i--) all.push(q); });
+  shuffle(all).slice(0, N).forEach((q, i) => { const v = q.f(), m = .9 + Math.random() * .16; pos.set(v, i * 3); col.set(q.c.map(x => Math.min(1, x * m)), i * 3); h.set([...(q.h || [v[0], v[1]]), q.spin], i * 3); });
+  return { pos, col, h, ratio: 1, flat: 0 };
+}
+function sample(im) {
+  let w = 300, h = Math.round(w * im.height / im.width); const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, ok = [];
+  for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 140) ok.push(i);
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), order = shuffle(ok);
+  for (let i = 0; i < N; i++) { const q = order[i % order.length], j = i < order.length ? 0 : 1, x = q % w + j * Math.random(), y = Math.floor(q / w) + j * Math.random();
+    pos.set([x / w - .5, y / h - .5, 0], i * 3); col.set([d[q * 4] / 255, d[q * 4 + 1] / 255, d[q * 4 + 2] / 255], i * 3); }
+  return { pos, col, ratio: im.width / im.height, flat: 1 };
+}
+function rect(i) {   // 관람차는 화면 가운데, 장면은 결과 그림 자리
+  if (!i) { const h = Math.min(innerHeight * .57, innerWidth * .86), w = h * clouds[0].ratio; return [innerWidth / 2, innerHeight * .505, w, h]; }
+  const b = $('pic').getBoundingClientRect(), r = clouds[i].ratio, w = Math.min(b.width, b.height * r); return [b.left + b.width / 2, b.top + b.height / 2, w, w / r];
+}
+function initGL() {
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+  P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); gl.useProgram(P);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const mk = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; };
+  clouds.forEach(c => { c.bp = mk(c.pos); c.bc = mk(c.col); }); buf.h = mk(clouds[0].h); buf.s = mk(Float32Array.from({ length: N }, Math.random));
+}
+const at = (n, b, k) => { const l = gl.getAttribLocation(P, n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 0, 0); };
+const U = (n, ...v) => gl['uniform' + v.length + 'f'](gl.getUniformLocation(P, n), ...v);
+function frame(now) {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+  S.t = Math.min(1, (now - S.t0) / S.ms); S.fade += (S.fadeTo - S.fade) * .12; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  if (S.fade > .01) {
+    const A = clouds[S.from], C = clouds[S.to]; at('a', A.bp, 3); at('b', C.bp, 3); at('ca', A.bc, 3); at('cb', C.bc, 3); at('s', buf.s, 1); at('h', buf.h, 3);
+    const rb = rect(S.to); U('t', S.t); U('time', still ? 0 : now / 1000 % (2 * Math.PI / .22)); U('dpr', dpr); U('fa', A.flat); U('fb', C.flat); U('size', S.to ? Math.max(1.8, rb[2] / 300 * 1.45) : 2.1); U('res', innerWidth, innerHeight); U('ra', ...rect(S.from)); U('rb', ...rb); U('al', S.fade);
+    gl.drawArrays(gl.POINTS, 0, N);
+  }
+  requestAnimationFrame(frame);
+}
+const morph = (to, ms) => { S = { from: S.to, to, t: 0, ms, t0: performance.now(), fade: S.fade, fadeTo: 1 }; return wait(ms); };
+
+/* ── 뽑기 ── */
+async function draw() {
+  if (B.contains('busy')) return;
+  const me = ++run; B.add('busy');
+  const n = Math.floor(Math.random() * TOPICS.length), t = TOPICS[n];   // 매번 다섯 주제 중에서 뽑는다(중복 가능)
+  if (P && !still) {
+    for (const k of shuffle(TOPICS.map((_, i) => i).filter(i => i !== n)).slice(0, 2)) { await morph(k + 1, 850); if (me !== run) return; }
+    await morph(n + 1, 1300); if (me !== run) return; await wait(150);
+  }
+  $('pic').src = t.img; $('name').textContent = t.name; $('text').innerHTML = t.text.join(' '); $('ask').textContent = t.ask;
+  try { await $('pic').decode(); } catch (e) {}
+  if (me !== run) return; B.add('shown'); setTimeout(() => { if (me === run) S.fadeTo = 0; }, 400);
+}
+function back() { run++; B.remove('shown'); S.fade = 1; if (P) morph(0, still ? 1 : 1100); setTimeout(() => B.remove('busy'), still ? 0 : 500); }
+
+addEventListener('pointermove', e => { if (still) return; const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; $('bg').style.transform = `translate(${x * -10}px,${y * -6}px)`; $('fore').style.transform = `translate(${x * 18}px,${y * 10}px)`; });
+lucide.createIcons();
+(async () => {
+  try { const im = await Promise.all(TOPICS.map(t => loadImg(t.img))); clouds = [wheel(), ...im.map(sample)]; if (gl) { initGL(); requestAnimationFrame(frame); } }
+  catch (e) { P = null; console.warn(e); }   // 점구름을 못 그려도 뽑기는 된다
+  document.body.dataset.ready = 1;
+})();
+</script>
+</body>
+</html>
