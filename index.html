@@ -151,17 +151,10 @@
             </p>
           </div>
 
-          <!-- 챕터 1도 진입로가 둘 (암호 해독 / 라인트레이서) - 챕터 3 카드와 같은 반반 버튼 구성 -->
-          <div class="mt-auto flex gap-2.5">
-            <!-- 브레이크 아웃(도트매트릭스 암호 해독): 카드 클릭과 동일 동작이라 별도 핸들러 없이 버블링에 맡김 -->
-            <div class="flex-1 py-3.5 px-2 flex items-center justify-center space-x-1.5 font-bold text-white text-[13px] whitespace-nowrap rounded-xl transition-all duration-300 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 shadow-md shadow-emerald-500/20 group-hover:shadow-emerald-500/40 transform group-hover:-translate-y-0.5">
-              <span>브레이크 아웃</span>
-              <i data-lucide="arrow-right" class="w-4 h-4 shrink-0 transform group-hover:translate-x-1 transition-transform"></i>
-            </div>
-            <div onclick="event.stopPropagation(); handleEnterChapter('1-linetracer', 'active', this)"
-                 class="flex-1 py-3.5 px-2 flex items-center justify-center space-x-1.5 font-bold text-emerald-600 text-[13px] whitespace-nowrap rounded-xl transition-all duration-300 bg-white border-2 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-300 shadow-md shadow-emerald-500/10 transform group-hover:-translate-y-0.5">
-              <i data-lucide="route" class="w-4 h-4 shrink-0"></i>
-              <span>라인트레이서</span>
+          <div class="mt-auto">
+            <div class="w-full py-3.5 flex items-center justify-center space-x-2 font-bold text-white rounded-xl transition-all duration-300 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 shadow-md shadow-emerald-500/20 group-hover:shadow-emerald-500/40 transform group-hover:-translate-y-0.5">
+              <span>입장하기</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"></i>
             </div>
           </div>
         </div>
@@ -230,17 +223,10 @@
             </p>
           </div>
 
-          <!-- 챕터 3만 진입로가 둘이라 버튼을 반반으로 나눔 (카드 높이는 기존과 동일) -->
-          <div class="mt-auto flex gap-2.5">
-            <!-- 시그널 브레이크: 카드 클릭과 동일 동작이라 별도 핸들러 없이 버블링에 맡김 -->
-            <div class="flex-1 py-3.5 px-2 flex items-center justify-center space-x-1.5 font-bold text-white text-[13px] whitespace-nowrap rounded-xl transition-all duration-300 bg-gradient-to-r from-rose-500 to-pink-400 hover:from-rose-400 hover:to-pink-300 shadow-md shadow-rose-500/20 group-hover:shadow-rose-500/40 transform group-hover:-translate-y-0.5">
-              <span>시그널 브레이크</span>
-              <i data-lucide="arrow-right" class="w-4 h-4 shrink-0 transform group-hover:translate-x-1 transition-transform"></i>
-            </div>
-            <div onclick="event.stopPropagation(); handleEnterChapter('3-gap', 'active', this)"
-                 class="flex-1 py-3.5 px-2 flex items-center justify-center space-x-1.5 font-bold text-rose-600 text-[13px] whitespace-nowrap rounded-xl transition-all duration-300 bg-white border-2 border-rose-200 hover:bg-rose-50 hover:border-rose-300 shadow-md shadow-rose-500/10 transform group-hover:-translate-y-0.5">
-              <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
-              <span>기억의 틈</span>
+          <div class="mt-auto">
+            <div class="w-full py-3.5 flex items-center justify-center space-x-2 font-bold text-white rounded-xl transition-all duration-300 bg-gradient-to-r from-rose-500 to-pink-400 hover:from-rose-400 hover:to-pink-300 shadow-md shadow-rose-500/20 group-hover:shadow-rose-500/40 transform group-hover:-translate-y-0.5">
+              <span>입장하기</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"></i>
             </div>
           </div>
         </div>
@@ -282,7 +268,7 @@
         </div>
       </div>
 
-      <!-- Chapter 5 (코덱스의 선택) - 진입로 둘: 보이드의 기록(3D 디지털 트윈) / 도로그램(가짜뉴스 피드) -->
+      <!-- Chapter 5 (코덱스의 선택) -->
       <div class="group flex flex-col bg-transparent rounded-3xl overflow-hidden shadow-2xl transition-all duration-500 cursor-pointer hover:-translate-y-3 hover:shadow-red-500/30" onclick="handleEnterChapter(5, 'active', this)">
         <!-- Banner (챕터 4 로고 카드를 빨간 계열로 바꾼 임시본. 공식 배너가 나오면 images/chapter5-logo.png 를 같은 이름으로 덮어쓰기) -->
         <div class="h-48 w-full relative overflow-hidden border-b border-red-100 bg-red-50">
@@ -308,16 +294,10 @@
             </p>
           </div>
 
-          <div class="mt-auto flex gap-2.5">
-            <!-- 보이드의 기록: 카드 클릭과 동일 동작이라 별도 핸들러 없이 버블링에 맡김 -->
-            <div class="flex-1 py-3.5 px-2 flex items-center justify-center space-x-1.5 font-bold text-white text-[13px] whitespace-nowrap rounded-xl transition-all duration-300 bg-gradient-to-r from-red-600 to-red-400 hover:from-red-500 hover:to-red-300 shadow-md shadow-red-500/20 group-hover:shadow-red-500/40 transform group-hover:-translate-y-0.5">
-              <span>보이드의 기록</span>
-              <i data-lucide="arrow-right" class="w-4 h-4 shrink-0 transform group-hover:translate-x-1 transition-transform"></i>
-            </div>
-            <div onclick="event.stopPropagation(); handleEnterChapter('5-feed', 'active', this)"
-                 class="flex-1 py-3.5 px-2 flex items-center justify-center space-x-1.5 font-bold text-red-600 text-[13px] whitespace-nowrap rounded-xl transition-all duration-300 bg-white border-2 border-red-200 hover:bg-red-50 hover:border-red-300 shadow-md shadow-red-500/10 transform group-hover:-translate-y-0.5">
-              <i data-lucide="radio-tower" class="w-4 h-4 shrink-0"></i>
-              <span>도로그램</span>
+          <div class="mt-auto">
+            <div class="w-full py-3.5 flex items-center justify-center space-x-2 font-bold text-white rounded-xl transition-all duration-300 bg-gradient-to-r from-red-600 to-red-400 hover:from-red-500 hover:to-red-300 shadow-md shadow-red-500/20 group-hover:shadow-red-500/40 transform group-hover:-translate-y-0.5">
+              <span>입장하기</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"></i>
             </div>
           </div>
         </div>
@@ -333,6 +313,23 @@
       <p>© DOROLAND Break Out Adventure. All rights reserved.</p>
     </div>
   </footer>
+
+  <!-- 활동 선택 창: 활동이 둘 이상인 챕터에서 입장하기를 누르면 뜬다. 버튼은 아래 chapterData의 activities로 만든다 -->
+  <div id="activityModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="activityTitle">
+    <div class="absolute inset-0 bg-[#040813]/80 backdrop-blur-sm" onclick="closeActivityModal()"></div>
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm max-h-full overflow-y-auto relative z-10 border border-slate-100 p-8">
+      <div class="flex justify-between items-start mb-6">
+        <div>
+          <span id="activityChapter" class="text-xs font-bold"></span>
+          <h3 id="activityTitle" class="text-2xl font-black text-slate-800 mt-1">활동 선택</h3>
+        </div>
+        <button onclick="closeActivityModal()" aria-label="닫기" class="text-slate-500 hover:text-slate-700 transition-colors p-3 -mt-2 -mr-2 bg-slate-100 rounded-full">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="activityList" class="flex flex-col gap-3"></div>
+    </div>
+  </div>
 
   <!-- 비밀번호 입력 모달 -->
   <div id="passwordModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
@@ -389,33 +386,86 @@
     // Lucide 아이콘 초기화
     lucide.createIcons();
 
-    // 챕터별 정보 (이름 추가)
+    // 챕터별 활동 목록. 활동을 늘릴 때는 activities에 한 줄만 추가하면 선택 창에 버튼이 생긴다.
+    // 활동이 하나면 선택 창 없이 바로 비밀번호 창이 뜬다. 첫 줄이 색이 채워진 대표 버튼이다.
+    // icon은 lucide 아이콘 이름.
     const chapterData = {
-      1: { url: './chapter01/index.html', name: 'Chapter 01 : 사파리 구역' },
-      2: { url: './chapter02/index.html', name: 'Chapter 02 : 하모니아 구역' },
-      3: { url: './chapter03/index.html', name: 'Chapter 03 : 회전목마 구역' },
-      4: { url: './chapter04/index.html', name: 'Chapter 04 : 중앙관리실 구역' },
-      5: { url: './chapter05/index.html', name: 'Chapter 05 : 보이드의 기록' },
-      // 챕터 5의 두 번째 진입로 (도로그램: 가짜뉴스 피드). 서버(server/ch5_feed_server.py)가 떠 있어야 동작.
-      '5-feed': { url: './chapter05/feed.html', name: 'Chapter 05 : 도로그램' },
-      // 챕터 3의 두 번째 진입로 (기억의 틈: 머지큐브 접속 QR). 미션 뽑기는 시그널 브레이크 화면 안의 버튼으로 옮겼다.
-      '3-gap': { url: './chapter03/gap.html', name: 'Chapter 03 : 기억의 틈' },
-      // 챕터 1의 두 번째 진입로 (라인트레이서 매뉴얼 안내). 잠금 방식은 챕터와 동일.
-      '1-linetracer': { url: './chapter01/linetracer.html', name: 'Chapter 01 : 라인트레이서' }
+      1: { zone: '사파리 구역', color: 'emerald', activities: [
+        { name: '브레이크 아웃', icon: 'grid-3x3', url: './chapter01/index.html' },
+        { name: '라인트레이서', icon: 'route', url: './chapter01/linetracer.html' },
+      ] },
+      2: { zone: '하모니아 구역', color: 'purple', activities: [
+        { name: '진술서 데이터 분석', icon: 'file-text', url: './chapter02/index.html' },
+      ] },
+      3: { zone: '회전목마 구역', color: 'rose', activities: [
+        // 미션 뽑기는 시그널 브레이크 화면 안의 버튼으로 연다
+        { name: '시그널 브레이크', icon: 'box', url: './chapter03/index.html' },
+        { name: '기억의 틈', icon: 'qr-code', url: './chapter03/gap.html' },
+      ] },
+      4: { zone: '중앙관리실 구역', color: 'sky', activities: [
+        { name: '트레이스 브레이크', icon: 'search', url: './chapter04/index.html' },
+      ] },
+      5: { zone: '코덱스의 선택', color: 'red', activities: [
+        { name: '보이드의 기록', icon: 'map', url: './chapter05/index.html' },
+        // 도로그램은 서버(server/ch5_feed_server.py)가 떠 있어야 동작
+        { name: '도로그램', icon: 'radio-tower', url: './chapter05/feed.html' },
+      ] },
     };
 
-    // 현재 선택된 챕터 ID 저장 변수
+    // 선택 창의 챕터별 색 (Tailwind가 읽도록 클래스 이름을 통째로 적는다)
+    const activityColors = {
+      emerald: { text: 'text-emerald-700', main: 'from-emerald-500 to-teal-400', sub: 'text-emerald-700 border-emerald-200 hover:bg-emerald-50' },
+      purple: { text: 'text-purple-700', main: 'from-purple-500 to-fuchsia-400', sub: 'text-purple-700 border-purple-200 hover:bg-purple-50' },
+      rose: { text: 'text-rose-700', main: 'from-rose-500 to-pink-400', sub: 'text-rose-700 border-rose-200 hover:bg-rose-50' },
+      sky: { text: 'text-sky-700', main: 'from-sky-500 to-cyan-400', sub: 'text-sky-700 border-sky-200 hover:bg-sky-50' },
+      red: { text: 'text-red-700', main: 'from-red-600 to-red-400', sub: 'text-red-700 border-red-200 hover:bg-red-50' },
+    };
+
+    // 현재 선택된 챕터 번호와 이동할 주소
     let currentTargetChapterId = null;
+    let currentTargetUrl = null;
 
-    // 카드 클릭 이벤트 핸들러 수정
+    // 카드 클릭: 활동이 하나면 바로 비밀번호 창, 둘 이상이면 활동 선택 창
     function handleEnterChapter(id, status, element) {
-      if (status === 'locked') return;
-
-      if (chapterData[id]) {
-        currentTargetChapterId = id;
-        openModal(chapterData[id].name);
-      }
+      if (status === 'locked' || !chapterData[id]) return;
+      const list = chapterData[id].activities;
+      if (list.length === 1) enterActivity(id, 0);
+      else openActivityModal(id);
     }
+
+    function openActivityModal(id) {
+      const ch = chapterData[id];
+      const color = activityColors[ch.color];
+      const label = document.getElementById('activityChapter');
+      label.textContent = 'Chapter 0' + id + ' ' + ch.zone;
+      label.className = 'text-xs font-bold ' + color.text;
+      document.getElementById('activityList').innerHTML = ch.activities.map((a, i) => `
+        <button onclick="enterActivity(${id}, ${i})" class="w-full min-h-[56px] shrink-0 px-5 flex items-center gap-3 rounded-xl font-bold text-base text-left break-keep transition-all active:scale-[0.98] shadow-md ${i === 0 ? 'text-white bg-gradient-to-r ' + color.main : 'bg-white border-2 ' + color.sub}">
+          <i data-lucide="${a.icon}" class="w-5 h-5 shrink-0"></i>
+          <span class="flex-1">${a.name}</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 shrink-0"></i>
+        </button>`).join('');
+      lucide.createIcons();
+      document.getElementById('activityModal').classList.remove('hidden');
+      document.querySelector('#activityList button').focus({ preventScroll: true });
+    }
+
+    function closeActivityModal() {
+      document.getElementById('activityModal').classList.add('hidden');
+    }
+
+    // 활동을 고르면 비밀번호 창으로 넘어간다
+    function enterActivity(id, index) {
+      const activity = chapterData[id].activities[index];
+      closeActivityModal();
+      currentTargetChapterId = id;
+      currentTargetUrl = activity.url;
+      openModal('Chapter 0' + id + ' : ' + activity.name);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeActivityModal(); closeModal(); }
+    });
 
     // 모달 열기
     function openModal(chapterName) {
@@ -439,6 +489,7 @@
       const modal = document.getElementById('passwordModal');
       modal.classList.add('hidden');
       currentTargetChapterId = null;
+      currentTargetUrl = null;
     }
 
     // 비밀번호 확인 및 처리 (2026-10-30)
@@ -455,12 +506,12 @@
       const password = input.value.trim();
       const ch = parseInt(currentTargetChapterId, 10);
 
-      if (password && ch >= 1 && ch <= 5 && chapterData[currentTargetChapterId]) {
+      if (password && ch >= 1 && ch <= 5 && currentTargetUrl) {
         if (!(window.crypto && crypto.subtle)) { alert('https 주소로 접속해 주세요.'); return; }
         const t = await sha256('doroland-gate:' + ch + ':' + password);
         const secure = location.protocol === 'https:' ? '; Secure' : '';
         document.cookie = 'doro_ch' + ch + '=' + t + '; Path=/; Max-Age=15552000; SameSite=Lax' + secure;   // 180일
-        window.location.href = chapterData[currentTargetChapterId].url;
+        window.location.href = currentTargetUrl;
       } else {
         // 비어 있음: 에러 메시지 표시 및 흔들림 애니메이션 효과
         errorMsg.classList.remove('hidden');
